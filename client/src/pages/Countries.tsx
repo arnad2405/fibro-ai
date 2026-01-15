@@ -9,7 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSession } from "@/lib/sessionContext";
 import { primaryCountries, allCountries } from "@/lib/countryData";
 import Select from "react-select";
-import { ArrowLeft, ArrowRight, Globe } from "lucide-react";
+import { ArrowLeft, ArrowRight, Globe, CheckCircle2 } from "lucide-react";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
@@ -81,10 +81,10 @@ export default function Countries() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+    <div className="min-h-screen bg-background flex flex-col">
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
             <Button 
               variant="ghost" 
               size="icon" 
@@ -93,7 +93,7 @@ export default function Countries() {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
+            <a href="/" className="text-xl font-bold text-foreground tracking-tight" data-testid="link-logo">
               TaxBridge
             </a>
           </div>
@@ -101,80 +101,93 @@ export default function Countries() {
         </div>
       </header>
 
-      <div className="border-b border-border bg-card">
-        <ProgressBar currentStep={0} steps={steps} />
+      <div className="border-b border-border bg-muted/30">
+        <div className="max-w-3xl mx-auto">
+          <ProgressBar currentStep={0} steps={steps} />
+        </div>
       </div>
 
-      <main className="max-w-2xl mx-auto px-6 py-12">
-        <div className="text-center mb-10">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-countries-title">
-            Which countries do you have financial assets in?
+      <main className="flex-1 max-w-3xl mx-auto px-6 py-12 w-full">
+        <div className="text-center mb-12">
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground" data-testid="text-countries-title">
+            Which countries do you have financial ties to?
           </h1>
-          <p className="text-lg text-muted-foreground">
-            Select all countries where you have bank accounts, property, investments, or other assets
+          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+            Select all countries where you have bank accounts, investments, property, or other assets
           </p>
         </div>
 
-        <div className="space-y-4 mb-8">
-          <div className="grid grid-cols-2 gap-4">
-            {primaryCountries.map((country) => (
-              <Card
-                key={country.code}
-                className={`cursor-pointer transition-all duration-200 hover-elevate ${
-                  selectedPrimary.includes(country.name) 
-                    ? "ring-2 ring-primary bg-primary/5" 
-                    : ""
-                }`}
-                onClick={() => handlePrimaryToggle(country.name)}
-                data-testid={`card-country-${country.code.toLowerCase()}`}
-              >
-                <CardContent className="p-4 flex items-center gap-4">
-                  <div onClick={(e) => e.stopPropagation()}>
-                    <Checkbox
-                      id={country.code}
-                      checked={selectedPrimary.includes(country.name)}
-                      onCheckedChange={() => handlePrimaryToggle(country.name)}
-                      className="h-5 w-5"
-                    />
-                  </div>
-                  <span className="text-4xl" role="img" aria-label={country.name}>
-                    {country.flag}
-                  </span>
-                  <Label htmlFor={country.code} className="text-lg font-medium cursor-pointer">
-                    {country.name}
-                  </Label>
-                </CardContent>
-              </Card>
-            ))}
+        <div className="space-y-4 mb-10">
+          <div className="grid md:grid-cols-2 gap-4">
+            {primaryCountries.map((country) => {
+              const isSelected = selectedPrimary.includes(country.name);
+              return (
+                <Card
+                  key={country.code}
+                  className={`cursor-pointer border-2 shadow-md hover-elevate ${
+                    isSelected 
+                      ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30" 
+                      : "border-transparent"
+                  }`}
+                  onClick={() => handlePrimaryToggle(country.name)}
+                  data-testid={`card-country-${country.code.toLowerCase()}`}
+                >
+                  <CardContent className="p-5 flex items-center gap-4">
+                    <div 
+                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                        isSelected 
+                          ? "bg-teal-500 border-teal-500" 
+                          : "border-muted-foreground/30 bg-background"
+                      }`}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {isSelected && <CheckCircle2 className="h-5 w-5 text-white" />}
+                    </div>
+                    <span className="text-4xl" role="img" aria-label={country.name}>
+                      {country.flag}
+                    </span>
+                    <div className="flex-1">
+                      <Label className="text-lg font-semibold cursor-pointer text-foreground">
+                        {country.name}
+                      </Label>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
           <Card
-            className={`cursor-pointer transition-all duration-200 hover-elevate ${
-              showOther ? "ring-2 ring-primary bg-primary/5" : ""
+            className={`cursor-pointer border-2 shadow-md hover-elevate ${
+              showOther 
+                ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30" 
+                : "border-transparent"
             }`}
             onClick={handleOtherToggle}
             data-testid="card-country-other"
           >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div onClick={(e) => e.stopPropagation()}>
-                <Checkbox
-                  id="other"
-                  checked={showOther}
-                  onCheckedChange={handleOtherToggle}
-                  className="h-5 w-5"
-                />
+            <CardContent className="p-5 flex items-center gap-4">
+              <div 
+                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                  showOther 
+                    ? "bg-teal-500 border-teal-500" 
+                    : "border-muted-foreground/30 bg-background"
+                }`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {showOther && <CheckCircle2 className="h-5 w-5 text-white" />}
               </div>
-              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
                 <Globe className="h-5 w-5 text-muted-foreground" />
               </div>
-              <Label htmlFor="other" className="text-lg font-medium cursor-pointer">
+              <Label className="text-lg font-semibold cursor-pointer text-foreground">
                 Other Countries
               </Label>
             </CardContent>
           </Card>
 
           {showOther && (
-            <div className="pl-4" onClick={(e) => e.stopPropagation()}>
+            <div className="pl-14" onClick={(e) => e.stopPropagation()}>
               <Select
                 isMulti
                 options={countryOptions}
@@ -184,16 +197,21 @@ export default function Countries() {
                 className="react-select-container"
                 classNamePrefix="react-select"
                 styles={{
-                  control: (base) => ({
+                  control: (base, state) => ({
                     ...base,
                     backgroundColor: "hsl(var(--card))",
-                    borderColor: "hsl(var(--border))",
-                    minHeight: "48px",
+                    borderColor: state.isFocused ? "hsl(168 76% 36%)" : "hsl(var(--border))",
+                    borderWidth: "2px",
+                    borderRadius: "0.75rem",
+                    minHeight: "52px",
+                    boxShadow: state.isFocused ? "0 0 0 3px hsla(168, 76%, 36%, 0.15)" : "none",
                   }),
                   menu: (base) => ({
                     ...base,
                     backgroundColor: "hsl(var(--popover))",
                     border: "1px solid hsl(var(--border))",
+                    borderRadius: "0.75rem",
+                    overflow: "hidden",
                   }),
                   option: (base, state) => ({
                     ...base,
@@ -201,18 +219,22 @@ export default function Countries() {
                       ? "hsl(var(--accent))" 
                       : "transparent",
                     color: "hsl(var(--foreground))",
+                    padding: "12px 16px",
                   }),
                   multiValue: (base) => ({
                     ...base,
-                    backgroundColor: "hsl(var(--secondary))",
+                    backgroundColor: "hsl(168 76% 36% / 0.1)",
+                    borderRadius: "0.5rem",
                   }),
                   multiValueLabel: (base) => ({
                     ...base,
-                    color: "hsl(var(--secondary-foreground))",
+                    color: "hsl(168 76% 30%)",
+                    fontWeight: "500",
                   }),
                   multiValueRemove: (base) => ({
                     ...base,
-                    color: "hsl(var(--secondary-foreground))",
+                    color: "hsl(168 76% 30%)",
+                    borderRadius: "0 0.5rem 0.5rem 0",
                     ":hover": {
                       backgroundColor: "hsl(var(--destructive))",
                       color: "hsl(var(--destructive-foreground))",
@@ -226,6 +248,10 @@ export default function Countries() {
                     ...base,
                     color: "hsl(var(--foreground))",
                   }),
+                  placeholder: (base) => ({
+                    ...base,
+                    color: "hsl(var(--muted-foreground))",
+                  }),
                 }}
                 data-testid="select-other-countries"
               />
@@ -233,42 +259,44 @@ export default function Countries() {
           )}
 
           <Card
-            className={`cursor-pointer transition-all duration-200 hover-elevate ${
-              noneSelected ? "ring-2 ring-primary bg-primary/5" : ""
+            className={`cursor-pointer border-2 shadow-md hover-elevate ${
+              noneSelected 
+                ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30" 
+                : "border-transparent"
             }`}
             onClick={handleNoneToggle}
             data-testid="card-country-none"
           >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div onClick={(e) => e.stopPropagation()}>
-                <Checkbox
-                  id="none"
-                  checked={noneSelected}
-                  onCheckedChange={handleNoneToggle}
-                  className="h-5 w-5"
-                />
+            <CardContent className="p-5 flex items-center gap-4">
+              <div 
+                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                  noneSelected 
+                    ? "bg-teal-500 border-teal-500" 
+                    : "border-muted-foreground/30 bg-background"
+                }`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {noneSelected && <CheckCircle2 className="h-5 w-5 text-white" />}
               </div>
-              <Label htmlFor="none" className="text-lg font-medium cursor-pointer text-muted-foreground">
-                None of these - I only have U.S. assets
+              <Label className="text-lg font-medium cursor-pointer text-muted-foreground">
+                None of these — I only have U.S. assets
               </Label>
             </CardContent>
           </Card>
         </div>
 
-        <Button
-          onClick={handleContinue}
-          disabled={!hasSelection}
-          size="lg"
-          className="w-full"
-          data-testid="button-continue"
-        >
-          Continue
-          <ArrowRight className="ml-2 h-5 w-5" />
-        </Button>
-
-        <p className="text-center text-sm text-muted-foreground mt-6">
-          Select at least one option to continue
-        </p>
+        <div className="sticky bottom-0 bg-background pt-4 pb-6 border-t border-border -mx-6 px-6">
+          <Button
+            onClick={handleContinue}
+            disabled={!hasSelection}
+            size="lg"
+            className="w-full bg-teal-600 border-teal-600 text-white shadow-lg"
+            data-testid="button-continue"
+          >
+            Continue
+            <ArrowRight className="ml-2 h-5 w-5" />
+          </Button>
+        </div>
       </main>
     </div>
   );

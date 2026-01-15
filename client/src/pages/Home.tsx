@@ -53,7 +53,7 @@ export default function Home() {
               <Link href="/countries">
                 <Button 
                   size="lg" 
-                  className="w-full sm:w-auto text-base font-semibold px-8 bg-teal-600 hover:bg-teal-500 text-white border-0 shadow-lg shadow-teal-900/30"
+                  className="w-full sm:w-auto text-base font-semibold px-8 bg-teal-600 border-teal-600 text-white shadow-lg shadow-teal-900/30"
                   data-testid="button-first-time"
                   onClick={() => trackEvent("cta_click", { button: "first_time" })}
                 >
@@ -65,7 +65,7 @@ export default function Home() {
                 <Button 
                   variant="outline" 
                   size="lg" 
-                  className="w-full sm:w-auto text-base font-semibold px-8 bg-white/10 backdrop-blur-sm border-white/20 text-white hover:bg-white/20 hover:text-white"
+                  className="w-full sm:w-auto text-base font-semibold px-8 bg-white/10 backdrop-blur-sm border-white/20 text-white"
                   data-testid="button-optimize"
                   onClick={() => trackEvent("cta_click", { button: "optimize" })}
                 >
@@ -89,7 +89,7 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            <Card className="relative overflow-visible border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <Card className="relative overflow-visible border-0 shadow-lg hover-elevate">
               <CardContent className="p-8">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/10 to-blue-600/20 flex items-center justify-center mb-6">
                   <FileCheck className="h-7 w-7 text-blue-600 dark:text-blue-400" />
@@ -103,7 +103,7 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            <Card className="relative overflow-visible border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <Card className="relative overflow-visible border-0 shadow-lg hover-elevate">
               <CardContent className="p-8">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal-500/10 to-teal-600/20 flex items-center justify-center mb-6">
                   <Calculator className="h-7 w-7 text-teal-600 dark:text-teal-400" />
@@ -117,7 +117,7 @@ export default function Home() {
               </CardContent>
             </Card>
 
-            <Card className="relative overflow-visible border-0 shadow-lg hover:shadow-xl transition-shadow duration-300">
+            <Card className="relative overflow-visible border-0 shadow-lg hover-elevate">
               <CardContent className="p-8">
                 <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/10 to-amber-600/20 flex items-center justify-center mb-6">
                   <Shield className="h-7 w-7 text-amber-600 dark:text-amber-400" />

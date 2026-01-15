@@ -139,32 +139,33 @@ export default function Results() {
     const { deadlines, forms, requirements } = getComplianceContent();
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-10">
         <div>
-          <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <Calendar className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-foreground">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+              <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            </div>
             Key Deadlines
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {deadlines.map((deadline, idx) => (
-              <Card key={idx} className="hover-elevate">
-                <CardContent className="p-4 flex items-start gap-4">
-                  <div className="flex-shrink-0 w-20 text-center">
-                    <div className="text-sm font-medium text-primary">{deadline.date.split(" ")[0]}</div>
-                    <div className="text-2xl font-bold">{deadline.date.split(" ")[1]}</div>
+              <Card key={idx} className="border-0 shadow-md hover-elevate">
+                <CardContent className="p-5 flex items-start gap-5">
+                  <div className="flex-shrink-0 w-16 text-center py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/30">
+                    <div className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">{deadline.date.split(" ")[0].slice(0, 3)}</div>
+                    <div className="text-2xl font-bold text-foreground">{deadline.date.split(" ")[1]}</div>
                   </div>
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">{deadline.title}</h3>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-semibold text-foreground">{deadline.title}</h3>
                       {deadline.country && (
                         <Badge variant="secondary" className="text-xs">
                           {getCountryFlag(deadline.country)} {deadline.country}
                         </Badge>
                       )}
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">{deadline.description}</p>
+                    <p className="text-sm text-muted-foreground mt-1.5">{deadline.description}</p>
                   </div>
-                  <Clock className="h-5 w-5 text-muted-foreground flex-shrink-0" />
                 </CardContent>
               </Card>
             ))}
@@ -172,27 +173,29 @@ export default function Results() {
         </div>
 
         <div>
-          <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <FileText className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-foreground">
+            <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center">
+              <FileText className="h-5 w-5 text-teal-600 dark:text-teal-400" />
+            </div>
             Required Forms
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {forms.map((form, idx) => (
-              <Card key={idx} className="hover-elevate">
-                <CardContent className="p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold">{form.name}</h3>
+              <Card key={idx} className="border-0 shadow-md hover-elevate">
+                <CardContent className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <h3 className="font-semibold text-foreground">{form.name}</h3>
                         {form.required ? (
-                          <Badge className="bg-chart-3 text-white">Required</Badge>
+                          <Badge className="bg-amber-500 hover:bg-amber-500 text-white text-xs">Required</Badge>
                         ) : (
-                          <Badge variant="secondary">If Applicable</Badge>
+                          <Badge variant="secondary" className="text-xs">If Applicable</Badge>
                         )}
                       </div>
                       <p className="text-sm text-muted-foreground">{form.description}</p>
                     </div>
-                    <CheckCircle className={`h-5 w-5 flex-shrink-0 ${form.required ? "text-chart-3" : "text-muted-foreground"}`} />
+                    <CheckCircle className={`h-5 w-5 flex-shrink-0 mt-1 ${form.required ? "text-teal-500" : "text-muted-foreground/40"}`} />
                   </div>
                 </CardContent>
               </Card>
@@ -201,19 +204,23 @@ export default function Results() {
         </div>
 
         <div>
-          <h2 className="text-2xl font-semibold mb-4 flex items-center gap-2">
-            <AlertCircle className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-foreground">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+              <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+            </div>
             Country-Specific Requirements
           </h2>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {requirements.map((req, idx) => (
-              <Card key={idx} className="hover-elevate">
-                <CardContent className="p-4">
-                  <div className="flex items-start gap-3">
-                    <ChevronRight className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <h3 className="font-semibold">{req.title}</h3>
+              <Card key={idx} className="border-0 shadow-md hover-elevate">
+                <CardContent className="p-5">
+                  <div className="flex items-start gap-4">
+                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
+                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                        <h3 className="font-semibold text-foreground">{req.title}</h3>
                         {req.country && (
                           <Badge variant="secondary" className="text-xs">
                             {getCountryFlag(req.country)} {req.country}
@@ -254,33 +261,40 @@ export default function Results() {
     const strategies = getOptimizeContent();
 
     return (
-      <div className="space-y-8">
+      <div className="space-y-10">
         <div>
-          <h2 className="text-2xl font-semibold mb-2 flex items-center gap-2">
-            <TrendingUp className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-bold mb-3 flex items-center gap-3 text-foreground">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+              <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+            </div>
             Tax Optimization Strategies
           </h2>
-          <p className="text-muted-foreground mb-6">
+          <p className="text-muted-foreground mb-8 ml-13">
             Based on your countries and situation, here are strategies that could reduce your tax burden
           </p>
           
           <div className="grid md:grid-cols-2 gap-6">
             {strategies.map((strategy) => (
-              <Card key={strategy.id} className="hover-elevate">
-                <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2 mb-2">
+              <Card key={strategy.id} className="border-0 shadow-md hover-elevate">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center gap-2 mb-3">
                     <span className="text-2xl">{strategy.flag}</span>
-                    <Badge variant="secondary">{strategy.country}</Badge>
+                    <Badge variant="secondary" className="text-xs">{strategy.country}</Badge>
                   </div>
-                  <CardTitle className="text-lg">{strategy.title}</CardTitle>
+                  <CardTitle className="text-lg text-foreground">{strategy.title}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground mb-4">{strategy.description}</p>
-                  <div className="flex items-center gap-2 p-3 rounded-lg bg-green-500/10 dark:bg-green-500/20">
-                    <DollarSign className="h-5 w-5 text-green-600 dark:text-green-400" />
-                    <span className="font-semibold text-green-700 dark:text-green-300">
-                      Potential Savings: {strategy.estimatedSavings}
-                    </span>
+                  <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/50">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                      <DollarSign className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-emerald-700 dark:text-emerald-300">Potential Savings</p>
+                      <p className="font-bold text-emerald-700 dark:text-emerald-300">
+                        {strategy.estimatedSavings}
+                      </p>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -428,9 +442,9 @@ export default function Results() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border md:pr-80">
-        <div className="px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border md:pr-80">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
             <Button 
               variant="ghost" 
               size="icon" 
@@ -439,7 +453,7 @@ export default function Results() {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
+            <a href="/" className="text-xl font-bold text-foreground tracking-tight" data-testid="link-logo">
               TaxBridge
             </a>
           </div>
@@ -447,23 +461,26 @@ export default function Results() {
         </div>
       </header>
 
-      <div className="border-b border-border bg-card md:pr-80">
-        <ProgressBar currentStep={3} steps={steps} />
+      <div className="border-b border-border bg-muted/30 md:pr-80">
+        <div className="max-w-3xl mx-auto">
+          <ProgressBar currentStep={3} steps={steps} />
+        </div>
       </div>
 
       <main className="px-6 py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <div className="flex items-center gap-2 mb-2">
-              <h1 className="text-3xl font-bold" data-testid="text-results-title">
-                Your {useCase === "compliance" ? "Compliance" : useCase === "optimize" ? "Optimization" : "Planning"} Results
-              </h1>
-            </div>
+          <div className="mb-10">
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3" data-testid="text-results-title">
+              Your {useCase === "compliance" ? "Compliance" : useCase === "optimize" ? "Optimization" : "Planning"} Results
+            </h1>
+            <p className="text-lg text-muted-foreground">
+              Personalized guidance based on your situation
+            </p>
             {countries.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 mt-4">
                 <span className="text-sm text-muted-foreground">Countries:</span>
                 {countries.map(country => (
-                  <Badge key={country} variant="secondary">
+                  <Badge key={country} variant="secondary" className="text-sm px-3 py-1">
                     {getCountryFlag(country)} {country}
                   </Badge>
                 ))}
