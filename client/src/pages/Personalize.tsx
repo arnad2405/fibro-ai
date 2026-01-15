@@ -11,7 +11,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSession } from "@/lib/sessionContext";
 import { getCountryFlag } from "@/lib/countryData";
 import { visaStatusOptions, assetTypeOptions, incomeBracketOptions, filingStatusOptions, yearsInUSOptions } from "@shared/schema";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
@@ -59,10 +59,20 @@ export default function Personalize() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
-            TaxBridge
-          </a>
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate("/use-case")}
+              data-testid="button-back"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
+              TaxBridge
+            </a>
+          </div>
           <ThemeToggle />
         </div>
       </header>

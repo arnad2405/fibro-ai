@@ -3,7 +3,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ProgressBar } from "@/components/ProgressBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSession } from "@/lib/sessionContext";
-import { ClipboardCheck, TrendingUp, Calculator, ArrowRight } from "lucide-react";
+import { ClipboardCheck, TrendingUp, Calculator, ArrowRight, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import type { UseCase } from "@shared/schema";
 
@@ -50,10 +51,20 @@ export default function UseCase() {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
-            TaxBridge
-          </a>
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate("/countries")}
+              data-testid="button-back"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
+              TaxBridge
+            </a>
+          </div>
           <ThemeToggle />
         </div>
       </header>

@@ -20,6 +20,7 @@ import {
   Clock,
   DollarSign,
   ChevronRight,
+  ArrowLeft,
 } from "lucide-react";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
@@ -429,9 +430,19 @@ export default function Results() {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="px-6 py-4 flex items-center justify-between gap-4">
-          <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
-            TaxBridge
-          </a>
+          <div className="flex items-center gap-3">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => navigate("/personalize")}
+              data-testid="button-back"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
+              TaxBridge
+            </a>
+          </div>
           <ThemeToggle />
         </div>
       </header>
