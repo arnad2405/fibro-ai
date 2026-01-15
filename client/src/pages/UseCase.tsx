@@ -31,7 +31,7 @@ const useCases = [
   },
 ];
 
-const steps = ["Use Case", "Countries", "Personalize", "Results"];
+const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
 export default function UseCase() {
   const [, navigate] = useLocation();
@@ -44,7 +44,7 @@ export default function UseCase() {
   const handleSelect = (useCase: UseCase) => {
     setUseCase(useCase);
     trackEvent("use_case_clicked", { useCase });
-    navigate("/countries");
+    navigate("/personalize");
   };
 
   return (
@@ -59,7 +59,7 @@ export default function UseCase() {
       </header>
 
       <div className="border-b border-border bg-card">
-        <ProgressBar currentStep={0} steps={steps} />
+        <ProgressBar currentStep={1} steps={steps} />
       </div>
 
       <main className="max-w-4xl mx-auto px-6 py-12">

@@ -13,7 +13,7 @@ import { getCountryFlag } from "@/lib/countryData";
 import { visaStatusOptions, assetTypeOptions, incomeBracketOptions, filingStatusOptions, yearsInUSOptions } from "@shared/schema";
 import { ArrowRight } from "lucide-react";
 
-const steps = ["Use Case", "Countries", "Personalize", "Results"];
+const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
 export default function Personalize() {
   const [, navigate] = useLocation();

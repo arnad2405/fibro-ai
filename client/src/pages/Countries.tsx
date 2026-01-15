@@ -11,7 +11,7 @@ import { primaryCountries, allCountries } from "@/lib/countryData";
 import Select from "react-select";
 import { ArrowRight, Globe } from "lucide-react";
 
-const steps = ["Use Case", "Countries", "Personalize", "Results"];
+const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
 interface CountryOption {
   value: string;
@@ -20,7 +20,7 @@ interface CountryOption {
 
 export default function Countries() {
   const [, navigate] = useLocation();
-  const { session, setSelectedCountries, setIsPersonalized, trackEvent } = useSession();
+  const { setSelectedCountries, trackEvent } = useSession();
   
   const [selectedPrimary, setSelectedPrimary] = useState<string[]>([]);
   const [showOther, setShowOther] = useState(false);
@@ -28,11 +28,8 @@ export default function Countries() {
   const [noneSelected, setNoneSelected] = useState(false);
 
   useEffect(() => {
-    if (!session?.useCase) {
-      navigate("/use-case");
-    }
     trackEvent("page_view", { page: "countries" }, "/countries");
-  }, [session, navigate, trackEvent]);
+  }, [trackEvent]);
 
   const countryOptions: CountryOption[] = allCountries
     .filter(c => !primaryCountries.some(pc => pc.name === c.name))
@@ -66,7 +63,7 @@ export default function Countries() {
     setNoneSelected(!noneSelected);
   };
 
-  const handleContinue = (personalize: boolean) => {
+  const handleContinue = () => {
     const countries = noneSelected ? [] : [
       ...selectedPrimary,
       ...selectedOther.map(o => o.value),
@@ -74,19 +71,13 @@ export default function Countries() {
     const otherCountries = selectedOther.map(o => o.value);
     
     setSelectedCountries(countries, otherCountries);
-    setIsPersonalized(personalize);
     
     trackEvent("countries_continue", { 
-      personalize, 
       countryCount: countries.length,
       hasOther: otherCountries.length > 0,
     });
     
-    if (personalize) {
-      navigate("/personalize");
-    } else {
-      navigate("/results");
-    }
+    navigate("/use-case");
   };
 
   return (
@@ -101,7 +92,7 @@ export default function Countries() {
       </header>
 
       <div className="border-b border-border bg-card">
-        <ProgressBar currentStep={1} steps={steps} />
+        <ProgressBar currentStep={0} steps={steps} />
       </div>
 
       <main className="max-w-2xl mx-auto px-6 py-12">
@@ -254,28 +245,16 @@ export default function Countries() {
           </Card>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-4">
-          <Button
-            onClick={() => handleContinue(true)}
-            disabled={!hasSelection}
-            size="lg"
-            className="flex-1"
-            data-testid="button-personalize"
-          >
-            Personalize My Results
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => handleContinue(false)}
-            disabled={!hasSelection}
-            size="lg"
-            className="flex-1"
-            data-testid="button-skip"
-          >
-            Skip to General Guidance
-          </Button>
-        </div>
+        <Button
+          onClick={handleContinue}
+          disabled={!hasSelection}
+          size="lg"
+          className="w-full"
+          data-testid="button-continue"
+        >
+          Continue
+          <ArrowRight className="ml-2 h-5 w-5" />
+        </Button>
 
         <p className="text-center text-sm text-muted-foreground mt-6">
           Select at least one option to continue

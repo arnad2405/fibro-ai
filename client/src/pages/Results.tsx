@@ -23,7 +23,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 
-const steps = ["Use Case", "Countries", "Personalize", "Results"];
+const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
 export default function Results() {
   const [, navigate] = useLocation();

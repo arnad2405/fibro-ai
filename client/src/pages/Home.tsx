@@ -36,7 +36,7 @@ export default function Home() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Link href="/use-case">
+            <Link href="/countries">
               <Button 
                 size="lg" 
                 className="w-full sm:w-auto"
@@ -47,7 +47,7 @@ export default function Home() {
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
             </Link>
-            <Link href="/use-case">
+            <Link href="/countries">
               <Button 
                 variant="outline" 
                 size="lg" 
