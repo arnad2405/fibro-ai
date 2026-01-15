@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSession } from "@/lib/sessionContext";
-import { Send, Bot, User } from "lucide-react";
+import { Send, Bot, User, Sparkles } from "lucide-react";
 import type { ChatMessage } from "@shared/schema";
 
 interface TaxCopilotProps {
@@ -121,60 +121,53 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
   };
 
   return (
-    <aside className="hidden md:flex flex-col w-96 h-screen bg-card border-l border-border shrink-0">
-      <div className="flex items-center gap-3 py-4 px-4 border-b border-border shrink-0">
-        <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center">
-          <Bot className="h-5 w-5 text-primary-foreground" />
-        </div>
-        <div>
-          <h2 className="font-semibold text-base">Tax Copilot</h2>
-          <p className="text-xs text-muted-foreground">AI Tax Assistant</p>
-        </div>
+    <aside className="hidden md:flex flex-col fixed right-0 top-0 bottom-0 w-80 bg-sidebar border-l border-sidebar-border z-40">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-sidebar-border">
+        <Sparkles className="h-4 w-4 text-sidebar-foreground" />
+        <span className="font-medium text-sm text-sidebar-foreground">Tax Copilot</span>
       </div>
 
-      <ScrollArea className="flex-1 px-4" ref={scrollRef}>
-        <div className="py-4 space-y-4">
+      <ScrollArea className="flex-1" ref={scrollRef}>
+        <div className="p-4 space-y-4">
           {messages.map((message, idx) => (
-            <div
-              key={idx}
-              className={`flex gap-2 ${message.role === "user" ? "justify-end" : "justify-start"}`}
-            >
-              {message.role === "assistant" && (
-                <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 mt-1">
-                  <Bot className="h-4 w-4 text-primary-foreground" />
+            <div key={idx} className="space-y-1">
+              {message.role === "assistant" ? (
+                <div className="flex items-start gap-2">
+                  <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                    <Bot className="h-3.5 w-3.5 text-primary" />
+                  </div>
+                  <div 
+                    className="text-sm text-sidebar-foreground leading-relaxed"
+                    data-testid={`chat-message-${message.role}-${idx}`}
+                  >
+                    {message.content}
+                  </div>
                 </div>
-              )}
-              <div
-                className={`
-                  max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed
-                  ${message.role === "user" 
-                    ? "bg-primary text-primary-foreground rounded-br-sm" 
-                    : "bg-muted text-foreground rounded-bl-sm"
-                  }
-                `}
-                data-testid={`chat-message-${message.role}-${idx}`}
-              >
-                {message.content}
-              </div>
-              {message.role === "user" && (
-                <div className="w-7 h-7 rounded-full bg-secondary flex items-center justify-center shrink-0 mt-1">
-                  <User className="h-4 w-4 text-secondary-foreground" />
+              ) : (
+                <div className="flex items-start gap-2 justify-end">
+                  <div 
+                    className="text-sm text-sidebar-foreground leading-relaxed bg-sidebar-accent rounded-lg px-3 py-2"
+                    data-testid={`chat-message-${message.role}-${idx}`}
+                  >
+                    {message.content}
+                  </div>
+                  <div className="w-6 h-6 rounded-full bg-sidebar-accent flex items-center justify-center shrink-0 mt-0.5">
+                    <User className="h-3.5 w-3.5 text-sidebar-accent-foreground" />
+                  </div>
                 </div>
               )}
             </div>
           ))}
 
           {isLoading && (
-            <div className="flex gap-2 justify-start">
-              <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center shrink-0 mt-1">
-                <Bot className="h-4 w-4 text-primary-foreground" />
+            <div className="flex items-start gap-2">
+              <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                <Bot className="h-3.5 w-3.5 text-primary" />
               </div>
-              <div className="bg-muted rounded-2xl rounded-bl-sm px-4 py-3">
-                <div className="flex gap-1">
-                  <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "300ms" }} />
-                </div>
+              <div className="flex gap-1 py-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-sidebar-foreground/40 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-sidebar-foreground/40 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-sidebar-foreground/40 animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
           )}
@@ -182,34 +175,32 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
       </ScrollArea>
 
       {messages.length === 1 && (
-        <div className="px-4 pb-3 shrink-0">
-          <p className="text-xs text-muted-foreground mb-2 font-medium">Suggested questions:</p>
-          <div className="flex flex-col gap-2">
+        <div className="px-4 pb-2 border-t border-sidebar-border pt-3">
+          <div className="space-y-2">
             {suggestions.map((suggestion) => (
-              <Button
+              <button
                 key={suggestion}
-                variant="outline"
-                size="sm"
-                className="text-xs h-auto py-2 px-3 text-left justify-start whitespace-normal"
+                className="w-full text-left text-xs px-3 py-2 rounded-md border border-sidebar-border bg-sidebar hover:bg-sidebar-accent text-sidebar-foreground transition-colors"
                 onClick={() => handleSend(suggestion)}
                 data-testid={`button-suggestion-${suggestion.slice(0, 20)}`}
               >
                 {suggestion}
-              </Button>
+              </button>
             ))}
           </div>
         </div>
       )}
 
-      <div className="p-4 border-t border-border shrink-0">
-        <div className="flex gap-2">
+      <div className="p-3 border-t border-sidebar-border">
+        <div className="flex items-end gap-2 rounded-lg border border-sidebar-border bg-sidebar-accent/30 px-3 py-2">
           <textarea
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a tax question..."
-            className="flex-1 min-h-[44px] max-h-32 px-4 py-2.5 rounded-xl border border-input bg-background text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
+            placeholder="Ask anything"
+            rows={1}
+            className="flex-1 bg-transparent text-sm text-sidebar-foreground placeholder:text-sidebar-foreground/50 resize-none focus:outline-none min-h-[24px] max-h-24"
             disabled={isLoading}
             data-testid="input-chat-message"
           />
@@ -217,13 +208,14 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
             onClick={() => handleSend()}
             disabled={!input.trim() || isLoading}
             size="icon"
-            className="h-11 w-11 rounded-xl shrink-0"
+            variant="ghost"
+            className="h-6 w-6 shrink-0 text-sidebar-foreground hover:text-sidebar-foreground"
             data-testid="button-send-message"
           >
             <Send className="h-4 w-4" />
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground mt-2 text-center">
+        <p className="text-[10px] text-sidebar-foreground/50 mt-2 text-center">
           AI responses are for informational purposes only
         </p>
       </div>

@@ -427,8 +427,8 @@ export default function Results() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border">
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-30 bg-background/80 backdrop-blur-md border-b border-border md:pr-80">
         <div className="px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Button 
@@ -447,49 +447,47 @@ export default function Results() {
         </div>
       </header>
 
-      <div className="border-b border-border bg-card">
+      <div className="border-b border-border bg-card md:pr-80">
         <ProgressBar currentStep={3} steps={steps} />
       </div>
 
-      <div className="flex flex-1">
-        <main className="flex-1 overflow-y-auto px-6 py-12">
-          <div className="max-w-4xl mx-auto">
-            <div className="mb-8">
-              <div className="flex items-center gap-2 mb-2">
-                <h1 className="text-3xl font-bold" data-testid="text-results-title">
-                  Your {useCase === "compliance" ? "Compliance" : useCase === "optimize" ? "Optimization" : "Planning"} Results
-                </h1>
+      <main className="px-6 py-12 md:pr-80">
+        <div className="max-w-4xl mx-auto">
+          <div className="mb-8">
+            <div className="flex items-center gap-2 mb-2">
+              <h1 className="text-3xl font-bold" data-testid="text-results-title">
+                Your {useCase === "compliance" ? "Compliance" : useCase === "optimize" ? "Optimization" : "Planning"} Results
+              </h1>
+            </div>
+            {countries.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                <span className="text-sm text-muted-foreground">Countries:</span>
+                {countries.map(country => (
+                  <Badge key={country} variant="secondary">
+                    {getCountryFlag(country)} {country}
+                  </Badge>
+                ))}
               </div>
-              {countries.length > 0 && (
-                <div className="flex flex-wrap items-center gap-2 mt-4">
-                  <span className="text-sm text-muted-foreground">Countries:</span>
-                  {countries.map(country => (
-                    <Badge key={country} variant="secondary">
-                      {getCountryFlag(country)} {country}
-                    </Badge>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {useCase === "compliance" && renderComplianceContent()}
-            {useCase === "optimize" && renderOptimizeContent()}
-            {useCase === "plan" && renderPlanContent()}
-
-            <div className="mt-12 p-4 border border-border rounded-lg bg-muted/30">
-              <p className="text-sm text-muted-foreground italic text-center">
-                This information is for educational purposes only and does not constitute tax or legal advice. 
-                Tax laws are complex and change frequently. Please consult a qualified tax professional for your specific situation.
-              </p>
-            </div>
+            )}
           </div>
-        </main>
 
-        <TaxCopilot 
-          countries={countries}
-          useCase={useCase}
-        />
-      </div>
+          {useCase === "compliance" && renderComplianceContent()}
+          {useCase === "optimize" && renderOptimizeContent()}
+          {useCase === "plan" && renderPlanContent()}
+
+          <div className="mt-12 p-4 border border-border rounded-lg bg-muted/30">
+            <p className="text-sm text-muted-foreground italic text-center">
+              This information is for educational purposes only and does not constitute tax or legal advice. 
+              Tax laws are complex and change frequently. Please consult a qualified tax professional for your specific situation.
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <TaxCopilot 
+        countries={countries}
+        useCase={useCase}
+      />
     </div>
   );
 }
