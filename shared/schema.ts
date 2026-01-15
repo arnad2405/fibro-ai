@@ -1,7 +1,103 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, boolean, jsonb, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+export const useCaseTypes = ["compliance", "optimize", "plan"] as const;
+export type UseCase = typeof useCaseTypes[number];
+
+export const primaryCountries = ["India", "Singapore", "UAE", "China"] as const;
+export type PrimaryCountry = typeof primaryCountries[number];
+
+export const visaStatusOptions = [
+  "H-1B",
+  "L-1",
+  "O-1",
+  "F-1 OPT",
+  "Green Card",
+  "Naturalized Citizen",
+  "Other"
+] as const;
+
+export const assetTypeOptions = [
+  "Property",
+  "Investments",
+  "Bank accounts",
+  "Retirement"
+] as const;
+
+export const incomeBracketOptions = [
+  "Under $50,000",
+  "$50,000 - $100,000",
+  "$100,000 - $200,000",
+  "$200,000 - $500,000",
+  "Over $500,000"
+] as const;
+
+export const filingStatusOptions = [
+  "Single",
+  "Married Filing Jointly",
+  "Married Filing Separately",
+  "Head of Household"
+] as const;
+
+export const yearsInUSOptions = [
+  "Less than 1 year",
+  "1-3 years",
+  "3-5 years",
+  "5-10 years",
+  "Over 10 years"
+] as const;
+
+export const sessions = pgTable("sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  useCase: varchar("use_case"),
+  selectedCountries: text("selected_countries").array().default(sql`'{}'::text[]`),
+  otherCountries: text("other_countries").array().default(sql`'{}'::text[]`),
+  personalization: jsonb("personalization"),
+  isPersonalized: boolean("is_personalized").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertSessionSchema = createInsertSchema(sessions).omit({ createdAt: true });
+export type InsertSession = z.infer<typeof insertSessionSchema>;
+export type Session = typeof sessions.$inferSelect;
+
+export const analyticsEvents = pgTable("analytics_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(),
+  eventType: varchar("event_type").notNull(),
+  eventData: jsonb("event_data"),
+  page: varchar("page"),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const insertAnalyticsEventSchema = createInsertSchema(analyticsEvents).omit({ id: true, timestamp: true });
+export type InsertAnalyticsEvent = z.infer<typeof insertAnalyticsEventSchema>;
+export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
+
+export const chatMessageSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z.string(),
+});
+
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+
+export interface UserSession {
+  id: string;
+  useCase?: UseCase;
+  selectedCountries: string[];
+  otherCountries: string[];
+  personalization?: {
+    visaStatus?: string;
+    assetTypes: string[];
+    incomeBracket?: string;
+    filingStatus?: string;
+    yearsInUS?: string;
+  };
+  isPersonalized: boolean;
+  createdAt: string;
+}
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

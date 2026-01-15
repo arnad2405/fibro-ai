@@ -1,0 +1,223 @@
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ProgressBar } from "@/components/ProgressBar";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { useSession } from "@/lib/sessionContext";
+import { getCountryFlag } from "@/lib/countryData";
+import { visaStatusOptions, assetTypeOptions, incomeBracketOptions, filingStatusOptions, yearsInUSOptions } from "@shared/schema";
+import { ArrowRight } from "lucide-react";
+
+const steps = ["Use Case", "Countries", "Personalize", "Results"];
+
+export default function Personalize() {
+  const [, navigate] = useLocation();
+  const { session, setPersonalization, trackEvent } = useSession();
+
+  const [visaStatus, setVisaStatus] = useState<string>("");
+  const [assetTypes, setAssetTypes] = useState<string[]>([]);
+  const [incomeBracket, setIncomeBracket] = useState<string>("");
+  const [filingStatus, setFilingStatus] = useState<string>("");
+  const [yearsInUS, setYearsInUS] = useState<string>("");
+
+  useEffect(() => {
+    if (!session?.selectedCountries?.length && !session?.useCase) {
+      navigate("/use-case");
+    }
+    trackEvent("page_view", { page: "personalize" }, "/personalize");
+  }, [session, navigate, trackEvent]);
+
+  const toggleAssetType = (asset: string) => {
+    setAssetTypes(prev =>
+      prev.includes(asset)
+        ? prev.filter(a => a !== asset)
+        : [...prev, asset]
+    );
+  };
+
+  const handleSubmit = () => {
+    const data = {
+      visaStatus: visaStatus || undefined,
+      assetTypes,
+      incomeBracket: incomeBracket || undefined,
+      filingStatus: filingStatus || undefined,
+      yearsInUS: yearsInUS || undefined,
+    };
+    
+    setPersonalization(data);
+    trackEvent("personalization_submit", data);
+    navigate("/results");
+  };
+
+  const countries = session?.selectedCountries || [];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
+            TaxBridge
+          </a>
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <div className="border-b border-border bg-card">
+        <ProgressBar currentStep={2} steps={steps} />
+      </div>
+
+      <main className="max-w-2xl mx-auto px-6 py-12">
+        <div className="text-center mb-10">
+          <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-personalize-title">
+            Tell us about your situation
+          </h1>
+          <p className="text-lg text-muted-foreground">
+            This helps us provide more relevant guidance for your specific circumstances
+          </p>
+        </div>
+
+        <Card className="mb-6">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg">Selected Countries</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-wrap gap-2">
+              {countries.map((country) => (
+                <Badge key={country} variant="secondary" className="text-sm py-1 px-3">
+                  <span className="mr-2">{getCountryFlag(country)}</span>
+                  {country}
+                </Badge>
+              ))}
+              {countries.length === 0 && (
+                <span className="text-muted-foreground text-sm">No foreign countries selected</span>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6">
+          <div className="space-y-2">
+            <Label htmlFor="visa-status" className="text-base font-medium">
+              U.S. Visa / Immigration Status
+            </Label>
+            <Select value={visaStatus} onValueChange={setVisaStatus}>
+              <SelectTrigger id="visa-status" className="h-12" data-testid="select-visa-status">
+                <SelectValue placeholder="Select your visa status" />
+              </SelectTrigger>
+              <SelectContent>
+                {visaStatusOptions.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-3">
+            <Label className="text-base font-medium">
+              Types of Foreign Assets
+            </Label>
+            <div className="grid grid-cols-2 gap-3">
+              {assetTypeOptions.map((asset) => (
+                <Card
+                  key={asset}
+                  className={`cursor-pointer transition-all duration-200 hover-elevate ${
+                    assetTypes.includes(asset) ? "ring-2 ring-primary bg-primary/5" : ""
+                  }`}
+                  onClick={() => toggleAssetType(asset)}
+                  data-testid={`card-asset-${asset.toLowerCase().replace(/\s/g, "-")}`}
+                >
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <Checkbox
+                      id={asset}
+                      checked={assetTypes.includes(asset)}
+                      onCheckedChange={() => toggleAssetType(asset)}
+                      className="h-5 w-5"
+                    />
+                    <Label htmlFor={asset} className="font-medium cursor-pointer">
+                      {asset}
+                    </Label>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="income-bracket" className="text-base font-medium">
+              Annual Income Bracket
+            </Label>
+            <Select value={incomeBracket} onValueChange={setIncomeBracket}>
+              <SelectTrigger id="income-bracket" className="h-12" data-testid="select-income-bracket">
+                <SelectValue placeholder="Select your income bracket" />
+              </SelectTrigger>
+              <SelectContent>
+                {incomeBracketOptions.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="filing-status" className="text-base font-medium">
+              Tax Filing Status
+            </Label>
+            <Select value={filingStatus} onValueChange={setFilingStatus}>
+              <SelectTrigger id="filing-status" className="h-12" data-testid="select-filing-status">
+                <SelectValue placeholder="Select your filing status" />
+              </SelectTrigger>
+              <SelectContent>
+                {filingStatusOptions.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="years-in-us" className="text-base font-medium">
+              Time in the United States
+            </Label>
+            <Select value={yearsInUS} onValueChange={setYearsInUS}>
+              <SelectTrigger id="years-in-us" className="h-12" data-testid="select-years-us">
+                <SelectValue placeholder="Select how long you've been in the U.S." />
+              </SelectTrigger>
+              <SelectContent>
+                {yearsInUSOptions.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <Button
+            onClick={handleSubmit}
+            className="w-full mt-8"
+            size="lg"
+            data-testid="button-get-results"
+          >
+            Get My Personalized Results
+            <ArrowRight className="ml-2 h-5 w-5" />
+          </Button>
+
+          <p className="text-center text-sm text-muted-foreground">
+            All fields are optional. Skip any you prefer not to answer.
+          </p>
+        </div>
+      </main>
+    </div>
+  );
+}
