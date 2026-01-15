@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -77,13 +76,15 @@ export default function Personalize() {
         </div>
       </header>
 
-      <div className="border-b border-border bg-card">
-        <ProgressBar currentStep={2} steps={steps} />
+      <div className="border-b border-border bg-muted/30">
+        <div className="max-w-3xl mx-auto">
+          <ProgressBar currentStep={2} steps={steps} />
+        </div>
       </div>
 
       <main className="max-w-2xl mx-auto px-6 py-12">
         <div className="text-center mb-10">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-personalize-title">
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground" data-testid="text-personalize-title">
             Tell us about your situation
           </h1>
           <p className="text-lg text-muted-foreground">
@@ -91,14 +92,14 @@ export default function Personalize() {
           </p>
         </div>
 
-        <Card className="mb-6">
+        <Card className="mb-6 shadow-md border-0">
           <CardHeader className="pb-3">
-            <CardTitle className="text-lg">Selected Countries</CardTitle>
+            <CardTitle className="text-lg text-foreground">Selected Countries</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {countries.map((country) => (
-                <Badge key={country} variant="secondary" className="text-sm py-1 px-3">
+                <Badge key={country} className="text-sm py-1.5 px-3 bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 border-0">
                   <span className="mr-2">{getCountryFlag(country)}</span>
                   {country}
                 </Badge>
@@ -137,20 +138,29 @@ export default function Personalize() {
               {assetTypeOptions.map((asset) => (
                 <Card
                   key={asset}
-                  className={`cursor-pointer transition-all duration-200 hover-elevate ${
-                    assetTypes.includes(asset) ? "ring-2 ring-primary bg-primary/5" : ""
+                  className={`cursor-pointer border-2 shadow-sm hover-elevate ${
+                    assetTypes.includes(asset) 
+                      ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30" 
+                      : "border-transparent"
                   }`}
                   onClick={() => toggleAssetType(asset)}
                   data-testid={`card-asset-${asset.toLowerCase().replace(/\s/g, "-")}`}
                 >
                   <CardContent className="p-4 flex items-center gap-3">
-                    <Checkbox
-                      id={asset}
-                      checked={assetTypes.includes(asset)}
-                      onCheckedChange={() => toggleAssetType(asset)}
-                      className="h-5 w-5"
-                    />
-                    <Label htmlFor={asset} className="font-medium cursor-pointer">
+                    <div 
+                      className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                        assetTypes.includes(asset) 
+                          ? "bg-teal-500 border-teal-500" 
+                          : "border-muted-foreground/30 bg-background"
+                      }`}
+                    >
+                      {assetTypes.includes(asset) && (
+                        <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      )}
+                    </div>
+                    <Label htmlFor={asset} className="font-medium cursor-pointer text-foreground">
                       {asset}
                     </Label>
                   </CardContent>
@@ -215,7 +225,7 @@ export default function Personalize() {
 
           <Button
             onClick={handleSubmit}
-            className="w-full mt-8"
+            className="w-full mt-8 bg-teal-600 border-teal-600 text-white shadow-lg"
             size="lg"
             data-testid="button-get-results"
           >
