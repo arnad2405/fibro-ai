@@ -66,5 +66,19 @@ shared/              # Shared types and schema
 - **Lucide React**: Icon library
 
 ### Environment Variables Required
-- `DATABASE_URL`: PostgreSQL connection string
-- `ANTHROPIC_API_KEY`: API key for Claude AI (stored in Replit Secrets)
+- `DATABASE_URL`: PostgreSQL connection string (auto-configured)
+- `SESSION_SECRET`: Express session secret (auto-configured)
+- `ADMIN_PASSWORD`: Admin analytics page password (defaults to "admin123" if not set)
+- `ANTHROPIC_API_KEY`: API key for Claude AI (optional - chat uses stubbed responses without it)
+
+## Recent Changes (January 2026)
+- Fixed event propagation bug on country selection cards causing double-toggle
+- Moved admin authentication from client-side to backend with Bearer token authorization
+- Fixed button sizing to use shadcn size variants instead of manual padding classes
+- All end-to-end tests passing for full user journey
+
+## Admin Analytics
+The admin analytics page is accessible at `/admin/analytics` and requires password authentication.
+- Password is set via `ADMIN_PASSWORD` environment variable
+- Authentication tokens are stored in localStorage for session persistence
+- Backend validates Bearer token against the admin password
