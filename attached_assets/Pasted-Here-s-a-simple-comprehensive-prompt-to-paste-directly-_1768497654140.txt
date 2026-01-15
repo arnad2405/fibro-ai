@@ -1,0 +1,132 @@
+Here's a simple, comprehensive prompt to paste directly into Replit:
+
+---
+
+Build a cross-border tax platform for white-collar immigrants with the following features:
+
+**SETUP:**
+- Use React TypeScript template
+- Install: react-router-dom, react-select, lucide-react, @anthropic-ai/sdk, @replit/database, express, cors
+- Set up Express backend on port 3000
+- Use Replit Database for storing user sessions and analytics
+- Store Anthropic API key in Replit Secrets as ANTHROPIC_API_KEY
+
+**SCREENS:**
+
+1. **Home Page** (/)
+   - Hero: "Navigate Cross-Border Taxes with Confidence"
+   - Three value props: Complete guidance, Built by immigrants for immigrants, Personalized optimization
+   - Two buttons: "First Time Filing U.S. Taxes" and "I've Filed Before - Help Me Optimize"
+
+2. **Use Case Selection** (/use-case)
+   - Three cards: "Compliance" (understand what/when/how to file), "Optimize" (reduce tax burden), "Plan" (simulate scenarios)
+   - Track which card is clicked
+
+3. **Country Selection** (/countries) - REQUIRED STEP
+   - Question: "Which countries do you have financial assets in?"
+   - Checkboxes: India, Singapore, UAE, China
+   - "Other" checkbox that reveals searchable dropdown with all countries (use react-select)
+   - "None of these" option
+   - Disable "Continue" until at least one selected
+   - Two paths forward: "Personalize My Results" or "Skip to General Guidance"
+   - Store selected countries (separate primary vs other)
+
+4. **Personalization Form** (/personalize) - if they chose "Personalize"
+   - Single page with all fields visible:
+     * Pre-filled countries from previous step
+     * U.S. visa status dropdown
+     * Asset types (checkboxes: Property, Investments, Bank accounts, Retirement)
+     * Income bracket
+     * Filing status
+     * Years in U.S.
+   - One "Get My Personalized Results" button at bottom
+
+5. **Results Dashboard** (/results)
+   - Content changes based on use case AND selected countries
+   
+   **If Compliance:**
+   - Timeline of deadlines
+   - Country-specific requirements (India: FBAR/DTAA, Singapore: CPF/treaty, UAE: FATCA, China: asset reporting, Other: general FBAR)
+   - Forms checklist
+   - If "Other" country: show general info + "Request detailed guidance for [country]" button
+   
+   **If Optimize:**
+   - 3-5 tax strategies filtered by country (India: FTC/NRI status, Singapore: CPF strategies, UAE: income structuring, China: FTC/timing)
+   - Each strategy card shows: title, description, estimated savings, country flag emoji
+   - If "Other": general strategies + "coming soon" note
+   
+   **If Plan:**
+   - Scenario simulator with country-specific scenarios (buying property, relocating, inheriting, starting business)
+   - Interactive sliders
+   - Side-by-side tax implications
+   - If "Other": generic scenarios with disclaimer
+
+6. **Tax Copilot Chat** (right sidebar on all pages after home)
+   - Fixed right sidebar (collapsible on mobile)
+   - Greeting references user's selected countries
+   - Quick suggestion buttons tailored to countries
+   - Connect to Claude API with context about selected countries and use case
+   - System prompt: "You are a tax advisor specializing in cross-border taxes. User has assets in [countries] and is focused on [use case]. Provide helpful info but remind them to consult a professional."
+   - Disclaimer at bottom
+   - Track all questions (anonymized)
+
+**ANALYTICS - Track everything to Replit Database:**
+- Page views and time on page
+- Button clicks (which CTA, which use case, personalize vs skip)
+- Country selections (primary corridor vs other, specific countries)
+- Form field starts/completions
+- Section views on results page
+- Chat: messages sent, opened, countries mentioned
+- "Request guidance" clicks for Other countries
+- Drop-off points
+
+Create `/admin/analytics` route (password: "admin123") showing:
+- Total sessions
+- Country selection breakdown
+- Top 10 "Other" countries requested
+- User journey funnel
+- Most viewed sections
+- Drop-off rates
+
+**COUNTRY DATA STRUCTURE:**
+Store in utils/countryData.ts:
+```
+primaryCountries = [India, Singapore, UAE, China]
+allCountries = [full country list]
+
+countryContent = {
+  India: {
+    compliance: { deadlines, forms, requirements },
+    optimize: [strategies with savings estimates],
+    plan: [scenarios]
+  },
+  // Same for Singapore, UAE, China
+  other: { generic content }
+}
+```
+
+**BACKEND ENDPOINTS:**
+- POST /api/chat - Send message to Claude API
+- POST /api/track - Store analytics event
+- GET /api/analytics - Return aggregated data
+- POST /api/session - Store user session data
+
+**DESIGN:**
+- Use Tailwind CSS
+- Color palette: Blues (#0066CC primary), Teals (#00A896), Orange accents (#F77F00)
+- Modern, clean like Stripe/Gusto
+- Mobile responsive (chat becomes bottom sheet on mobile)
+- Use lucide-react for icons
+- Country flags as emoji
+- Smooth transitions
+
+**KEY REQUIREMENTS:**
+1. Store selected countries and pass to all subsequent screens
+2. Filter/personalize all content based on selected countries
+3. For "Other" countries: show general info + track interest for future corridors
+4. Chat context includes selected countries
+5. Track EVERYTHING - especially "Other" country selections to prioritize new corridors
+6. Single-page personalization form (not multi-step)
+7. Make country selection mandatory before proceeding
+
+Build this as a complete, working prototype with all screens, chat functionality, analytics tracking, and smooth navigation. Use React Router for navigation. Make it look professional and production-ready.
