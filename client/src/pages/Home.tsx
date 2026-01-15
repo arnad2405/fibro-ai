@@ -60,7 +60,7 @@ export default function Home() {
                 data-testid="button-optimize"
                 onClick={() => trackEvent("cta_click", { button: "optimize" })}
               >
-                I've Filed Before - Help Me Optimize
+                I've Filed Before
               </Button>
             </Link>
           </div>
