@@ -69,7 +69,10 @@ export default function Results() {
       target.closest('[role="button"]') ||
       target.closest('a') ||
       target.closest('[data-testid^="card-"]') ||
+      target.closest('[data-slot="card"]') ||
+      target.closest('.bg-card') ||
       target.closest('.cursor-pointer') ||
+      target.closest('.hover-elevate') ||
       target.tagName === 'BUTTON' ||
       target.tagName === 'A';
     
