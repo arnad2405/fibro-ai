@@ -46,12 +46,13 @@ export default function Results() {
 
   const handlePageClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
-    // Don't trigger for modal, banner button, back button, or logo
+    // Don't trigger for modal, banner button, back button, logo, or tax copilot
     if (
       target.closest('[data-beta-modal]') || 
       target.closest('[data-testid="button-back"]') ||
       target.closest('[data-testid="link-logo"]') ||
-      target.closest('[data-banner-cta]')
+      target.closest('[data-banner-cta]') ||
+      target.closest('[data-tax-copilot]')
     ) {
       return;
     }

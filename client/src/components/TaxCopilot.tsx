@@ -121,7 +121,7 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
   };
 
   return (
-    <aside className="hidden md:flex flex-col fixed right-0 top-0 bottom-0 w-80 bg-card border-l border-border z-40 shadow-2xl">
+    <aside className="hidden md:flex flex-col fixed right-0 top-0 bottom-0 w-80 bg-card border-l border-border z-40 shadow-2xl" data-tax-copilot>
       <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-gradient-to-r from-teal-600 to-teal-500">
         <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
           <Sparkles className="h-4 w-4 text-white" />
