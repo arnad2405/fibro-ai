@@ -16,7 +16,7 @@ const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
 export default function Personalize() {
   const [, navigate] = useLocation();
-  const { session, setPersonalization, trackEvent } = useSession();
+  const { session, setPersonalization, setIsPersonalized, trackEvent } = useSession();
 
   const [visaStatus, setVisaStatus] = useState<string>("");
   const [assetTypes, setAssetTypes] = useState<string[]>([]);
@@ -49,7 +49,14 @@ export default function Personalize() {
     };
     
     setPersonalization(data);
+    setIsPersonalized(true);
     trackEvent("personalization_submit", data);
+    navigate("/results");
+  };
+
+  const handleSkip = () => {
+    setIsPersonalized(false);
+    trackEvent("personalization_skipped");
     navigate("/results");
   };
 
@@ -237,7 +244,7 @@ export default function Personalize() {
               <span className="text-teal-100 text-sm">Recommended • 2 min</span>
             </button>
             <button
-              onClick={() => navigate("/results")}
+              onClick={handleSkip}
               className="bg-card hover:bg-muted border border-border rounded-xl px-6 py-4 text-left transition-all"
               data-testid="button-skip"
             >

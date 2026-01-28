@@ -24,6 +24,11 @@ import {
   ArrowLeft,
   X,
   Sparkles,
+  User,
+  Briefcase,
+  Wallet,
+  Building,
+  MapPin,
 } from "lucide-react";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
@@ -85,6 +90,8 @@ export default function Results() {
   const useCase = session?.useCase || "compliance";
   const countries = session?.selectedCountries || [];
   const hasOtherCountries = (session?.otherCountries || []).length > 0;
+  const isPersonalized = session?.isPersonalized || false;
+  const personalization = session?.personalization;
 
   const getComplianceContent = () => {
     const deadlines: Array<{ date: string; title: string; description: string; country?: string }> = [];
@@ -588,7 +595,9 @@ export default function Results() {
               Your {useCase === "compliance" ? "Compliance" : useCase === "optimize" ? "Optimization" : "Planning"} Results
             </h1>
             <p className="text-lg text-muted-foreground">
-              Personalized guidance based on your situation
+              {isPersonalized 
+                ? "Personalized guidance based on your profile" 
+                : "General guidance for your selected countries"}
             </p>
             {countries.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 mt-4">
@@ -601,6 +610,105 @@ export default function Results() {
               </div>
             )}
           </div>
+
+          {/* Personalized Profile Summary */}
+          {isPersonalized && personalization && (
+            <Card className="mb-8 border-teal-500/30 bg-teal-950/10" data-testid="card-profile-summary">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <User className="h-5 w-5 text-teal-500" />
+                  Your Tax Profile
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {personalization.visaStatus && (
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+                        <Briefcase className="h-4 w-4 text-blue-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Visa Status</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.visaStatus}</p>
+                      </div>
+                    </div>
+                  )}
+                  {personalization.incomeBracket && (
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
+                        <Wallet className="h-4 w-4 text-emerald-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Income</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.incomeBracket}</p>
+                      </div>
+                    </div>
+                  )}
+                  {personalization.filingStatus && (
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                        <Building className="h-4 w-4 text-purple-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Filing Status</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.filingStatus}</p>
+                      </div>
+                    </div>
+                  )}
+                  {personalization.yearsInUS && (
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                        <MapPin className="h-4 w-4 text-amber-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Time in U.S.</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.yearsInUS}</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                {personalization.assetTypes && personalization.assetTypes.length > 0 && (
+                  <div className="mt-4 pt-4 border-t border-border">
+                    <p className="text-xs text-muted-foreground mb-2">Foreign Asset Types</p>
+                    <div className="flex flex-wrap gap-2">
+                      {personalization.assetTypes.map((asset) => (
+                        <Badge key={asset} variant="secondary" className="text-xs">
+                          {asset}
+                        </Badge>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Prompt to personalize if skipped */}
+          {!isPersonalized && (
+            <Card className="mb-8 border-dashed border-muted-foreground/30" data-testid="card-personalize-prompt">
+              <CardContent className="p-6">
+                <div className="flex flex-col sm:flex-row items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-teal-500/10 flex items-center justify-center flex-shrink-0">
+                    <User className="h-6 w-6 text-teal-500" />
+                  </div>
+                  <div className="flex-1 text-center sm:text-left">
+                    <h3 className="font-semibold text-foreground mb-1">Get Personalized Results</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Add your visa status, income, and asset details to get tailored tax guidance specific to your situation.
+                    </p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => navigate("/personalize")}
+                    className="flex-shrink-0"
+                    data-testid="button-personalize-now"
+                  >
+                    Personalize Now
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {useCase === "compliance" && renderComplianceContent()}
           {useCase === "optimize" && renderOptimizeContent()}
