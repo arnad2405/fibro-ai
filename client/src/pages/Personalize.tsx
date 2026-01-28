@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ProgressBar } from "@/components/ProgressBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSession } from "@/lib/sessionContext";
-import { getCountryFlag } from "@/lib/countryData";
+import { CountryFlagByName } from "@/components/CountryFlag";
 import { visaStatusOptions, assetTypeOptions, incomeBracketOptions, filingStatusOptions, yearsInUSOptions } from "@shared/schema";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -106,8 +106,8 @@ export default function Personalize() {
           <CardContent>
             <div className="flex flex-wrap gap-2">
               {countries.map((country) => (
-                <Badge key={country} className="text-sm py-1.5 px-3 bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 border-0">
-                  <span className="mr-2">{getCountryFlag(country)}</span>
+                <Badge key={country} className="text-sm py-1.5 px-3 bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 border-0 flex items-center gap-2">
+                  <CountryFlagByName countryName={country} className="w-5 h-4" />
                   {country}
                 </Badge>
               ))}

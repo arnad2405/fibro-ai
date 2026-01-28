@@ -10,7 +10,8 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TaxCopilot } from "@/components/TaxCopilot";
 import { useSession } from "@/lib/sessionContext";
-import { countryContent, getCountryFlag, type Strategy, type Scenario } from "@/lib/countryData";
+import { countryContent, type Strategy, type Scenario } from "@/lib/countryData";
+import { CountryFlagByName } from "@/components/CountryFlag";
 import { 
   Calendar, 
   FileText, 
@@ -213,8 +214,8 @@ export default function Results() {
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-foreground">{deadline.title}</h3>
                       {deadline.country && (
-                        <Badge variant="secondary" className="text-xs">
-                          {getCountryFlag(deadline.country)} {deadline.country}
+                        <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                          <CountryFlagByName countryName={deadline.country} className="w-4 h-3" /> {deadline.country}
                         </Badge>
                       )}
                     </div>
@@ -276,8 +277,8 @@ export default function Results() {
                       <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                         <h3 className="font-semibold text-foreground">{req.title}</h3>
                         {req.country && (
-                          <Badge variant="secondary" className="text-xs">
-                            {getCountryFlag(req.country)} {req.country}
+                          <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                            <CountryFlagByName countryName={req.country} className="w-4 h-3" /> {req.country}
                           </Badge>
                         )}
                       </div>
@@ -332,7 +333,7 @@ export default function Results() {
               <Card key={strategy.id} className="border-0 shadow-md hover-elevate">
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-2 mb-3">
-                    <span className="text-2xl">{strategy.flag}</span>
+                    <CountryFlagByName countryName={strategy.country} className="w-6 h-5" />
                     <Badge variant="secondary" className="text-xs">{strategy.country}</Badge>
                   </div>
                   <CardTitle className="text-lg text-foreground">{strategy.title}</CardTitle>
@@ -606,8 +607,8 @@ export default function Results() {
               <div className="flex flex-wrap items-center gap-2 mt-4">
                 <span className="text-sm text-muted-foreground">Countries:</span>
                 {countries.map(country => (
-                  <Badge key={country} variant="secondary" className="text-sm px-3 py-1">
-                    {getCountryFlag(country)} {country}
+                  <Badge key={country} variant="secondary" className="text-sm px-3 py-1 flex items-center gap-1.5">
+                    <CountryFlagByName countryName={country} className="w-5 h-4" /> {country}
                   </Badge>
                 ))}
               </div>

@@ -8,6 +8,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSession } from "@/lib/sessionContext";
 import { primaryCountries, allCountries } from "@/lib/countryData";
+import { CountryFlag } from "@/components/CountryFlag";
 import Select from "react-select";
 import { ArrowLeft, ArrowRight, Globe, CheckCircle2 } from "lucide-react";
 
@@ -143,9 +144,9 @@ export default function Countries() {
                     >
                       {isSelected && <CheckCircle2 className="h-5 w-5 text-white" />}
                     </div>
-                    <span className="text-4xl" role="img" aria-label={country.name}>
-                      {country.flag}
-                    </span>
+                    <div className="w-12 h-9">
+                      <CountryFlag countryCode={country.code} className="w-12 h-9 rounded" />
+                    </div>
                     <div className="flex-1">
                       <Label className="text-lg font-semibold cursor-pointer text-foreground">
                         {country.name}
