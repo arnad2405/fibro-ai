@@ -45,35 +45,29 @@ export default function Home() {
                 Get personalized compliance checklists and AI-powered tax planning.
               </p>
 
-              <div className="grid sm:grid-cols-2 gap-4 max-w-xl">
-                <Link href="/countries" className="block group">
+              <div className="flex flex-col sm:flex-row gap-4 max-w-xl">
+                <Link href="/countries" className="block group flex-1">
                   <div 
-                    className="bg-teal-500 rounded-xl p-5 cursor-pointer shadow-xl shadow-teal-500/25 border-2 border-teal-400 h-full transition-all duration-200 group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:shadow-teal-500/30 group-hover:bg-teal-400"
+                    className="bg-teal-500 rounded-xl px-8 py-5 cursor-pointer shadow-xl shadow-teal-500/25 border-2 border-teal-400 transition-all duration-200 group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:shadow-teal-500/30 group-hover:bg-teal-400"
                     data-testid="button-first-time"
                     onClick={() => trackEvent("cta_click", { button: "first_time" })}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-white font-bold text-lg">First Time Filing U.S. Taxes</span>
-                      <ArrowRight className="h-5 w-5 text-white transition-transform group-hover:translate-x-1" />
+                    <div className="flex items-center justify-center gap-3">
+                      <span className="text-white font-bold text-xl">First time filing US taxes</span>
+                      <ArrowRight className="h-6 w-6 text-white transition-transform group-hover:translate-x-1" />
                     </div>
-                    <p className="text-teal-50 text-sm leading-relaxed">
-                      I am new to the US and want to make sure that I am compliant.
-                    </p>
                   </div>
                 </Link>
-                <Link href="/countries" className="block group">
+                <Link href="/countries" className="block group flex-1">
                   <div 
-                    className="bg-white/15 backdrop-blur-sm border-2 border-white/40 rounded-xl p-5 cursor-pointer shadow-xl shadow-black/20 h-full transition-all duration-200 group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:bg-white/25 group-hover:border-white/60"
+                    className="bg-white/15 backdrop-blur-sm border-2 border-white/40 rounded-xl px-8 py-5 cursor-pointer shadow-xl shadow-black/20 transition-all duration-200 group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:bg-white/25 group-hover:border-white/60"
                     data-testid="button-optimize"
                     onClick={() => trackEvent("cta_click", { button: "optimize" })}
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-white font-bold text-lg">I've Filed Before</span>
-                      <ArrowRight className="h-5 w-5 text-white transition-transform group-hover:translate-x-1" />
+                    <div className="flex items-center justify-center gap-3">
+                      <span className="text-white font-bold text-xl">I filed before</span>
+                      <ArrowRight className="h-6 w-6 text-white transition-transform group-hover:translate-x-1" />
                     </div>
-                    <p className="text-slate-200 text-sm leading-relaxed">
-                      I have assets abroad, and I want to make sure I'm fully compliant.
-                    </p>
                   </div>
                 </Link>
               </div>
