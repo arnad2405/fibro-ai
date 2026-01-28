@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle2, FileCheck, Calculator, Shield, Globe } from "lucide-react";
+import { ArrowRight, FileCheck, Calculator, Shield, Globe } from "lucide-react";
 import { useSession } from "@/lib/sessionContext";
 import { useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -28,11 +28,6 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-6 h-full flex items-center">
           <div className="grid lg:grid-cols-2 gap-12 items-center w-full py-8">
             <div>
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-white/90 text-sm font-medium mb-6">
-                <CheckCircle2 className="h-4 w-4 text-teal-400" />
-                Trusted by immigrants from 50+ countries
-              </div>
-              
               <h1 
                 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-6 leading-[1.1]"
                 data-testid="text-hero-headline"
