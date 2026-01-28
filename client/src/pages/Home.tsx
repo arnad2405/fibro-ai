@@ -44,26 +44,36 @@ export default function Home() {
                 Get personalized compliance checklists and AI-powered tax planning.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/countries">
-                  <Button 
-                    className="w-full sm:w-auto text-lg font-semibold px-8 py-5 h-auto bg-teal-600 border-teal-600 text-white shadow-lg shadow-teal-900/30"
+              <div className="grid sm:grid-cols-2 gap-4 max-w-xl">
+                <Link href="/countries" className="block">
+                  <div 
+                    className="bg-teal-600 rounded-xl p-5 cursor-pointer shadow-lg shadow-teal-900/30 hover-elevate h-full"
                     data-testid="button-first-time"
                     onClick={() => trackEvent("cta_click", { button: "first_time" })}
                   >
-                    First Time Filing U.S. Taxes
-                    <ArrowRight className="ml-2 h-5 w-5" />
-                  </Button>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-white font-semibold">First Time Filing U.S. Taxes</span>
+                      <ArrowRight className="h-4 w-4 text-white" />
+                    </div>
+                    <p className="text-teal-100 text-sm leading-relaxed">
+                      I am new to the US and want to make sure that I am compliant.
+                    </p>
+                  </div>
                 </Link>
-                <Link href="/countries">
-                  <Button 
-                    variant="outline" 
-                    className="w-full sm:w-auto text-lg font-semibold px-8 py-5 h-auto bg-white/10 backdrop-blur-sm border-white/20 text-white"
+                <Link href="/countries" className="block">
+                  <div 
+                    className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl p-5 cursor-pointer hover-elevate h-full"
                     data-testid="button-optimize"
                     onClick={() => trackEvent("cta_click", { button: "optimize" })}
                   >
-                    I've Filed Before
-                  </Button>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-white font-semibold">I've Filed Before</span>
+                      <ArrowRight className="h-4 w-4 text-white" />
+                    </div>
+                    <p className="text-slate-300 text-sm leading-relaxed">
+                      I have assets abroad, and I want to make sure I'm fully compliant.
+                    </p>
+                  </div>
                 </Link>
               </div>
             </div>
