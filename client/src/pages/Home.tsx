@@ -21,7 +21,6 @@ export default function Home() {
           <ThemeToggle />
         </div>
       </header>
-
       <section className="flex-1 relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 dark:from-slate-950 dark:via-slate-900 dark:to-teal-950">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-teal-500/20 via-transparent to-transparent" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-500/10 via-transparent to-transparent" />
@@ -65,7 +64,7 @@ export default function Home() {
                     onClick={() => trackEvent("cta_click", { button: "optimize" })}
                   >
                     <div className="flex items-center justify-center gap-3 h-full">
-                      <span className="text-white font-bold text-xl text-center">I filed before</span>
+                      <span className="text-white font-bold text-xl text-center">I've filed before</span>
                       <ArrowRight className="h-6 w-6 text-white transition-transform group-hover:translate-x-1 flex-shrink-0" />
                     </div>
                   </div>
@@ -112,7 +111,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
       <footer className="py-3 px-6 border-t border-border bg-background">
         <div className="max-w-7xl mx-auto">
           <p className="text-sm text-muted-foreground text-center">
