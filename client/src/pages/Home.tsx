@@ -16,7 +16,7 @@ export default function Home() {
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <span className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Inter, system-ui, sans-serif', letterSpacing: '-0.02em' }}>Fibro<span className="text-teal-400">.ai</span></span>
+          <span className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Poppins, system-ui, sans-serif' }}>Fibro<span className="text-teal-400">.ai</span></span>
           <ThemeToggle />
         </div>
       </header>

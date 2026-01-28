@@ -75,7 +75,7 @@ export default function Personalize() {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <a href="/" className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Inter, system-ui, sans-serif', letterSpacing: '-0.02em' }} data-testid="link-logo">
+            <a href="/" className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Poppins, system-ui, sans-serif' }} data-testid="link-logo">
               Fibro<span className="text-teal-400">.ai</span>
             </a>
           </div>
