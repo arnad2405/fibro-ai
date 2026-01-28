@@ -46,6 +46,7 @@ export default function Results() {
 
   const handlePageClick = (e: React.MouseEvent) => {
     const target = e.target as HTMLElement;
+    
     // Don't trigger for modal, banner button, back button, logo, or tax copilot
     if (
       target.closest('[data-beta-modal]') || 
@@ -56,7 +57,18 @@ export default function Results() {
     ) {
       return;
     }
-    if (!submitted) {
+    
+    // Only trigger for clicks on interactive elements (buttons, cards, links, badges)
+    const isInteractiveElement = 
+      target.closest('button') ||
+      target.closest('[role="button"]') ||
+      target.closest('a') ||
+      target.closest('[data-testid^="card-"]') ||
+      target.closest('.cursor-pointer') ||
+      target.tagName === 'BUTTON' ||
+      target.tagName === 'A';
+    
+    if (isInteractiveElement && !submitted) {
       setShowBetaModal(true);
     }
   };
