@@ -233,9 +233,18 @@ export default function Personalize() {
             <ArrowRight className="ml-2 h-5 w-5" />
           </Button>
 
-          <p className="text-center text-sm text-muted-foreground">
-            All fields are optional. Skip any you prefer not to answer.
-          </p>
+          <div className="text-center mt-4">
+            <button
+              onClick={() => navigate("/results")}
+              className="text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+              data-testid="button-skip"
+            >
+              Skip to Dashboard
+            </button>
+            <p className="text-xs text-muted-foreground/70 mt-2">
+              The more details you share, the more personalized your results will be
+            </p>
+          </div>
         </div>
       </main>
     </div>
