@@ -93,8 +93,8 @@ export default function Countries() {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <a href="/" className="text-xl font-bold text-foreground tracking-tight" data-testid="link-logo">
-              TaxBridge
+            <a href="/" className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Inter, system-ui, sans-serif', letterSpacing: '-0.02em' }} data-testid="link-logo">
+              Fibro<span className="text-teal-600">.ai</span>
             </a>
           </div>
           <ThemeToggle />

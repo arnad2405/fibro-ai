@@ -141,8 +141,8 @@ export default function Admin() {
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <a href="/" className="text-xl font-semibold text-foreground" data-testid="link-logo">
-              TaxBridge
+            <a href="/" className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Inter, system-ui, sans-serif', letterSpacing: '-0.02em' }} data-testid="link-logo">
+              Fibro<span className="text-teal-600">.ai</span>
             </a>
             <Badge variant="secondary">Admin</Badge>
           </div>
