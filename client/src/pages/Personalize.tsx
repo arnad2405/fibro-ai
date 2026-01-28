@@ -223,27 +223,27 @@ export default function Personalize() {
             </Select>
           </div>
 
-          <Button
-            onClick={handleSubmit}
-            className="w-full mt-8 bg-teal-600 border-teal-600 text-white shadow-lg"
-            size="lg"
-            data-testid="button-get-results"
-          >
-            Get My Personalized Results
-            <ArrowRight className="ml-2 h-5 w-5" />
-          </Button>
+          <p className="text-center text-muted-foreground mt-8 mb-6">
+            We can personalize your results with the details above, or you can jump straight to the dashboard.
+          </p>
 
-          <div className="text-center mt-4">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <button
+              onClick={handleSubmit}
+              className="bg-teal-500 hover:bg-teal-400 text-white rounded-xl px-6 py-4 text-left transition-all shadow-lg hover:shadow-xl"
+              data-testid="button-get-results"
+            >
+              <span className="font-semibold text-lg block">Personalize Results</span>
+              <span className="text-teal-100 text-sm">Recommended • 2 min</span>
+            </button>
             <button
               onClick={() => navigate("/results")}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+              className="bg-card hover:bg-muted border border-border rounded-xl px-6 py-4 text-left transition-all"
               data-testid="button-skip"
             >
-              Skip to Dashboard
+              <span className="font-semibold text-lg block text-foreground">Skip to Results</span>
+              <span className="text-muted-foreground text-sm">View dashboard</span>
             </button>
-            <p className="text-xs text-muted-foreground/70 mt-2">
-              The more details you share, the more personalized your results will be
-            </p>
           </div>
         </div>
       </main>
