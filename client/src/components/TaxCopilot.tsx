@@ -5,6 +5,12 @@ import { useSession } from "@/lib/sessionContext";
 import { Send, Bot, User, Sparkles } from "lucide-react";
 import type { ChatMessage } from "@shared/schema";
 
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 interface TaxCopilotProps {
   countries: string[];
   useCase: string;
@@ -81,6 +87,17 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
       countries,
       useCase,
     });
+
+    if (window.gtag) {
+      window.gtag('event', 'chatbot_question', {
+        'event_category': 'chatbot',
+        'event_label': messageText.substring(0, 100),
+        'question_text': messageText.substring(0, 500),
+        'countries': countries.join(','),
+        'use_case': useCase,
+        'page_path': window.location.pathname
+      });
+    }
 
     try {
       const response = await fetch("/api/chat", {
