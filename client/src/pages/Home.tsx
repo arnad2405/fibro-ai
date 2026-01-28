@@ -82,34 +82,34 @@ export default function Home() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-4">
                   <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/5">
-                    <div className="w-10 h-10 rounded-lg bg-teal-500/15 flex items-center justify-center mb-3">
+                    <div className="w-11 h-11 rounded-lg bg-teal-500/15 flex items-center justify-center mb-3">
                       <FileCheck className="h-5 w-5 text-teal-400/70" />
                     </div>
-                    <h3 className="text-white/80 font-medium mb-1 text-sm">Compliance</h3>
-                    <p className="text-slate-500 text-xs">Personalized forms and filing dates</p>
+                    <h3 className="text-white/80 font-semibold mb-1">Compliance</h3>
+                    <p className="text-slate-400 text-sm">Personalized forms and filing dates</p>
                   </div>
                   <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/5">
-                    <div className="w-10 h-10 rounded-lg bg-blue-500/15 flex items-center justify-center mb-3">
+                    <div className="w-11 h-11 rounded-lg bg-blue-500/15 flex items-center justify-center mb-3">
                       <TrendingUp className="h-5 w-5 text-blue-400/70" />
                     </div>
-                    <h3 className="text-white/80 font-medium mb-1 text-sm">Optimization</h3>
-                    <p className="text-slate-500 text-xs">Maximize deductions legally</p>
+                    <h3 className="text-white/80 font-semibold mb-1">Optimization</h3>
+                    <p className="text-slate-400 text-sm">Maximize deductions legally</p>
                   </div>
                 </div>
                 <div className="space-y-4 pt-8">
                   <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/5">
-                    <div className="w-10 h-10 rounded-lg bg-amber-500/15 flex items-center justify-center mb-3">
+                    <div className="w-11 h-11 rounded-lg bg-amber-500/15 flex items-center justify-center mb-3">
                       <PiggyBank className="h-5 w-5 text-amber-400/70" />
                     </div>
-                    <h3 className="text-white/80 font-medium mb-1 text-sm">Savings</h3>
-                    <p className="text-slate-500 text-xs">Treaty benefits and opportunities</p>
+                    <h3 className="text-white/80 font-semibold mb-1">Savings</h3>
+                    <p className="text-slate-400 text-sm">Treaty benefits and opportunities</p>
                   </div>
                   <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/5">
-                    <div className="w-10 h-10 rounded-lg bg-purple-500/15 flex items-center justify-center mb-3">
+                    <div className="w-11 h-11 rounded-lg bg-purple-500/15 flex items-center justify-center mb-3">
                       <Shield className="h-5 w-5 text-purple-400/70" />
                     </div>
-                    <h3 className="text-white/80 font-medium mb-1 text-sm">AI Copilot</h3>
-                    <p className="text-slate-500 text-xs">Instant answers to tax questions</p>
+                    <h3 className="text-white/80 font-semibold mb-1">AI Copilot</h3>
+                    <p className="text-slate-400 text-sm">Instant answers to tax questions</p>
                   </div>
                 </div>
               </div>
