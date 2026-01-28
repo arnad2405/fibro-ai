@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Slider } from "@/components/ui/slider";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -21,6 +22,8 @@ import {
   DollarSign,
   ChevronRight,
   ArrowLeft,
+  X,
+  Sparkles,
 } from "lucide-react";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
@@ -29,6 +32,9 @@ export default function Results() {
   const [, navigate] = useLocation();
   const { session, trackEvent } = useSession();
   const [scenarioValues, setScenarioValues] = useState<Record<string, number>>({});
+  const [showBetaModal, setShowBetaModal] = useState(false);
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     if (!session?.useCase) {
@@ -37,6 +43,31 @@ export default function Results() {
     }
     trackEvent("page_view", { page: "results", useCase: session.useCase }, "/results");
   }, [session, navigate, trackEvent]);
+
+  const handlePageClick = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    // Don't trigger for modal, banner button, back button, or logo
+    if (
+      target.closest('[data-beta-modal]') || 
+      target.closest('[data-testid="button-back"]') ||
+      target.closest('[data-testid="link-logo"]') ||
+      target.closest('[data-banner-cta]')
+    ) {
+      return;
+    }
+    if (!submitted) {
+      setShowBetaModal(true);
+    }
+  };
+
+  const handleEmailSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      trackEvent("beta_signup", { email });
+      setSubmitted(true);
+      setTimeout(() => setShowBetaModal(false), 2000);
+    }
+  };
 
   const useCase = session?.useCase || "compliance";
   const countries = session?.selectedCountries || [];
@@ -441,7 +472,27 @@ export default function Results() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background" onClick={handlePageClick}>
+      {/* Beta Banner */}
+      <div className="bg-gradient-to-r from-teal-600 to-teal-500 text-white py-3 px-6 md:pr-80">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5" />
+            <span className="font-medium">Join the Fibro.ai beta launch and get early access!</span>
+          </div>
+          <Button 
+            size="sm" 
+            variant="secondary"
+            className="bg-white text-teal-700 hover:bg-teal-50"
+            onClick={() => setShowBetaModal(true)}
+            data-banner-cta
+            data-testid="button-banner-signup"
+          >
+            Sign Up Now
+          </Button>
+        </div>
+      </div>
+
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border md:pr-80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -466,6 +517,56 @@ export default function Results() {
           <ProgressBar currentStep={3} steps={steps} />
         </div>
       </div>
+
+      {/* Beta Modal */}
+      {showBetaModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" data-beta-modal>
+          <div className="bg-card border border-border rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div className="flex justify-between items-start mb-6">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground mb-2">Join the Beta Launch</h2>
+                <p className="text-muted-foreground">Be among the first to experience Fibro.ai and get personalized cross-border tax guidance.</p>
+              </div>
+              <button 
+                onClick={() => setShowBetaModal(false)}
+                className="text-muted-foreground hover:text-foreground p-1"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            
+            {submitted ? (
+              <div className="text-center py-6">
+                <CheckCircle className="h-12 w-12 text-teal-500 mx-auto mb-4" />
+                <p className="text-lg font-medium text-foreground">You're on the list!</p>
+                <p className="text-muted-foreground">We'll be in touch soon.</p>
+              </div>
+            ) : (
+              <form onSubmit={handleEmailSubmit} className="space-y-4">
+                <Input
+                  type="email"
+                  placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-12"
+                  required
+                  data-testid="input-beta-email"
+                />
+                <Button 
+                  type="submit" 
+                  className="w-full bg-teal-500 hover:bg-teal-400 text-white h-12"
+                  data-testid="button-beta-submit"
+                >
+                  Sign Up for Early Access
+                </Button>
+                <p className="text-xs text-muted-foreground text-center">
+                  We'll only use your email to notify you about the beta launch. No spam.
+                </p>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       <main className="px-6 py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
