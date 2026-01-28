@@ -1,6 +1,6 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, FileCheck, Calculator, Shield, Globe } from "lucide-react";
+import { ArrowRight, FileCheck, TrendingUp, PiggyBank, Shield } from "lucide-react";
 import { useSession } from "@/lib/sessionContext";
 import { useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -75,30 +75,30 @@ export default function Home() {
                     <div className="w-12 h-12 rounded-xl bg-teal-500/20 flex items-center justify-center mb-4">
                       <FileCheck className="h-6 w-6 text-teal-400" />
                     </div>
-                    <h3 className="text-white font-semibold mb-2">Compliance Checklists</h3>
+                    <h3 className="text-white font-semibold mb-2">Compliance</h3>
                     <p className="text-slate-400 text-sm">Never miss a deadline with personalized forms and filing dates</p>
                   </div>
                   <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
                     <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-4">
-                      <Globe className="h-6 w-6 text-blue-400" />
+                      <TrendingUp className="h-6 w-6 text-blue-400" />
                     </div>
-                    <h3 className="text-white font-semibold mb-2">50+ Countries</h3>
-                    <p className="text-slate-400 text-sm">Support for India, China, Singapore, UAE, and more</p>
+                    <h3 className="text-white font-semibold mb-2">Optimization</h3>
+                    <p className="text-slate-400 text-sm">Maximize deductions and minimize your tax burden legally</p>
                   </div>
                 </div>
                 <div className="space-y-4 pt-8">
                   <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
                     <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center mb-4">
-                      <Calculator className="h-6 w-6 text-amber-400" />
+                      <PiggyBank className="h-6 w-6 text-amber-400" />
                     </div>
-                    <h3 className="text-white font-semibold mb-2">Tax Optimization</h3>
-                    <p className="text-slate-400 text-sm">Minimize double taxation with treaty benefits</p>
+                    <h3 className="text-white font-semibold mb-2">Savings</h3>
+                    <p className="text-slate-400 text-sm">Discover tax-saving opportunities with treaty benefits</p>
                   </div>
                   <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
                     <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center mb-4">
                       <Shield className="h-6 w-6 text-purple-400" />
                     </div>
-                    <h3 className="text-white font-semibold mb-2">AI Tax Copilot</h3>
+                    <h3 className="text-white font-semibold mb-2">AI Copilot</h3>
                     <p className="text-slate-400 text-sm">Get instant answers to complex tax questions</p>
                   </div>
                 </div>
