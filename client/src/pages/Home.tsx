@@ -4,6 +4,7 @@ import { ArrowRight, FileCheck, TrendingUp, PiggyBank, Shield } from "lucide-rea
 import { useSession } from "@/lib/sessionContext";
 import { useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { FibroLogo } from "@/components/FibroLogo";
 
 export default function Home() {
   const { trackEvent } = useSession();
@@ -16,7 +17,7 @@ export default function Home() {
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <span className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Poppins, system-ui, sans-serif' }}>Fibro<span className="text-teal-400">.ai</span></span>
+          <FibroLogo />
           <ThemeToggle />
         </div>
       </header>

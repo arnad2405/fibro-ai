@@ -11,6 +11,7 @@ import { primaryCountries, allCountries } from "@/lib/countryData";
 import { CountryFlag } from "@/components/CountryFlag";
 import Select from "react-select";
 import { ArrowLeft, ArrowRight, Globe, CheckCircle2 } from "lucide-react";
+import { FibroLogoLink } from "@/components/FibroLogo";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
@@ -94,9 +95,7 @@ export default function Countries() {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <a href="/" className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Poppins, system-ui, sans-serif' }} data-testid="link-logo">
-              Fibro<span className="text-teal-400">.ai</span>
-            </a>
+            <FibroLogoLink />
           </div>
           <ThemeToggle />
         </div>

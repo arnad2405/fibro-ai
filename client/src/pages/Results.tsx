@@ -12,6 +12,7 @@ import { TaxCopilot } from "@/components/TaxCopilot";
 import { useSession } from "@/lib/sessionContext";
 import { countryContent, type Strategy, type Scenario } from "@/lib/countryData";
 import { CountryFlagByName } from "@/components/CountryFlag";
+import { FibroLogoLink } from "@/components/FibroLogo";
 import { 
   Calendar, 
   FileText, 
@@ -528,9 +529,7 @@ export default function Results() {
             >
               <ArrowLeft className="h-5 w-5" />
             </Button>
-            <a href="/" className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Poppins, system-ui, sans-serif' }} data-testid="link-logo">
-              Fibro<span className="text-teal-400">.ai</span>
-            </a>
+            <FibroLogoLink />
           </div>
           <ThemeToggle />
         </div>
