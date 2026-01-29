@@ -37,7 +37,7 @@ export default function Home() {
               </h1>
               
               <p 
-                className="text-lg lg:text-xl text-slate-300 max-w-xl mb-8 leading-relaxed"
+                className="text-lg lg:text-xl text-slate-300 max-w-xl leading-relaxed mt-[25px] mb-[25px] pl-[0px] pr-[0px] pt-[10px] pb-[10px]"
                 data-testid="text-hero-subheadline"
               >Expert guidance for immigrants navigating U.S. taxes with international assets. 
               Get personalized advisory, optimization strategies, and tax planning.</p>
