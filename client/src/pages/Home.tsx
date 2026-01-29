@@ -40,7 +40,6 @@ export default function Home() {
                 className="text-lg lg:text-xl text-slate-300 max-w-xl mb-8 leading-relaxed"
                 data-testid="text-hero-subheadline"
               >Expert guidance for immigrants navigating U.S. taxes with international assets. 
-
               Get personalized advisory, optimization strategies, and tax planning.</p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
