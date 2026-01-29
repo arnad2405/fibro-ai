@@ -38,6 +38,12 @@ export default function Results() {
   const [, navigate] = useLocation();
   const { session, trackEvent } = useSession();
   const [scenarioValues, setScenarioValues] = useState<Record<string, number>>({});
+  const [showSignupModal, setShowSignupModal] = useState(false);
+
+  const handleCardClick = () => {
+    trackEvent("card_click_signup_trigger", { page: "results" });
+    setShowSignupModal(true);
+  };
 
   useEffect(() => {
     if (!session?.useCase) {
@@ -160,7 +166,7 @@ export default function Results() {
           </h2>
           <div className="space-y-4">
             {deadlines.map((deadline, idx) => (
-              <Card key={idx} className="border-0 shadow-md hover-elevate">
+              <Card key={idx} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-deadline-${idx}`}>
                 <CardContent className="p-5 flex items-start gap-5">
                   <div className="flex-shrink-0 w-16 text-center py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/30">
                     <div className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">{deadline.date.split(" ")[0].slice(0, 3)}</div>
@@ -192,7 +198,7 @@ export default function Results() {
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {forms.map((form, idx) => (
-              <Card key={idx} className="border-0 shadow-md hover-elevate">
+              <Card key={idx} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-form-${idx}`}>
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1">
@@ -223,7 +229,7 @@ export default function Results() {
           </h2>
           <div className="space-y-4">
             {requirements.map((req, idx) => (
-              <Card key={idx} className="border-0 shadow-md hover-elevate">
+              <Card key={idx} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-requirement-${idx}`}>
                 <CardContent className="p-5">
                   <div className="flex items-start gap-4">
                     <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
@@ -286,7 +292,7 @@ export default function Results() {
           
           <div className="grid md:grid-cols-2 gap-6">
             {strategies.map((strategy) => (
-              <Card key={strategy.id} className="border-0 shadow-md hover-elevate">
+              <Card key={strategy.id} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-strategy-${strategy.id}`}>
                 <CardHeader className="pb-3">
                   <div className="flex items-center gap-2 mb-3">
                     <CountryFlagByName countryName={strategy.country} className="w-6 h-5" />
@@ -453,7 +459,12 @@ export default function Results() {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      <BetaBanner sourcePage="results" className="md:pr-80" />
+      <BetaBanner 
+        sourcePage="results" 
+        className="md:pr-80" 
+        externalOpen={showSignupModal}
+        onOpenChange={setShowSignupModal}
+      />
 
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border md:pr-80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -503,7 +514,7 @@ export default function Results() {
 
           {/* Personalized Profile Summary */}
           {isPersonalized && personalization && (
-            <Card className="mb-8 border-teal-500/30 bg-teal-950/10" data-testid="card-profile-summary">
+            <Card className="mb-8 border-teal-500/30 bg-teal-950/10 cursor-pointer" onClick={handleCardClick} data-testid="card-profile-summary">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
                   <User className="h-5 w-5 text-teal-500" />

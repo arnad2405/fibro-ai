@@ -7,11 +7,21 @@ import { useSession } from "@/lib/sessionContext";
 interface BetaBannerProps {
   sourcePage: string;
   className?: string;
+  externalOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function BetaBanner({ sourcePage, className = "" }: BetaBannerProps) {
+export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenChange }: BetaBannerProps) {
   const { trackEvent } = useSession();
-  const [showModal, setShowModal] = useState(false);
+  const [internalShowModal, setInternalShowModal] = useState(false);
+  
+  const showModal = externalOpen !== undefined ? externalOpen : internalShowModal;
+  const setShowModal = (open: boolean) => {
+    if (onOpenChange) {
+      onOpenChange(open);
+    }
+    setInternalShowModal(open);
+  };
   const [email, setEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
