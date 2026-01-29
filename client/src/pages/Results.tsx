@@ -452,26 +452,8 @@ export default function Results() {
   };
 
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden" onClick={handlePageClick}>
-      {/* Beta Banner */}
-      <div className="bg-gradient-to-r from-teal-600 to-teal-500 text-white py-3 px-6 md:pr-80">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
-            <span className="font-medium">Join the Fibro.ai beta launch and get early access!</span>
-          </div>
-          <Button 
-            size="sm" 
-            variant="secondary"
-            className="bg-white text-teal-700 hover:bg-teal-50"
-            onClick={() => setShowBetaModal(true)}
-            data-banner-cta
-            data-testid="button-banner-signup"
-          >
-            Sign Up Now
-          </Button>
-        </div>
-      </div>
+    <div className="min-h-screen bg-background overflow-x-hidden">
+      <BetaBanner sourcePage="results" className="md:pr-80" />
 
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border md:pr-80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -495,64 +477,6 @@ export default function Results() {
           <ProgressBar currentStep={3} steps={steps} />
         </div>
       </div>
-
-      {/* Beta Modal */}
-      {showBetaModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" data-beta-modal>
-          <div className="bg-card border border-border rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
-            <div className="flex justify-between items-start mb-6">
-              <div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">Join the Beta Launch</h2>
-                <p className="text-muted-foreground">Be among the first to experience Fibro.ai and get personalized cross-border tax guidance.</p>
-              </div>
-              <button 
-                onClick={() => setShowBetaModal(false)}
-                className="text-muted-foreground hover:text-foreground p-1"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            
-            {submitted ? (
-              <div className="text-center py-6">
-                <CheckCircle className="h-12 w-12 text-teal-500 mx-auto mb-4" />
-                <p className="text-lg font-medium text-foreground">You're on the list!</p>
-                <p className="text-muted-foreground">We'll be in touch soon.</p>
-              </div>
-            ) : (
-              <form onSubmit={handleEmailSubmit} className="space-y-4">
-                <Input
-                  type="email"
-                  placeholder="Enter your email address"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value);
-                    setSubmitError(null);
-                  }}
-                  required
-                  disabled={isSubmitting}
-                  data-testid="input-beta-email"
-                />
-                {submitError && (
-                  <p className="text-sm text-red-500" data-testid="text-beta-error">{submitError}</p>
-                )}
-                <Button 
-                  type="submit" 
-                  size="lg"
-                  className="w-full bg-teal-500 text-white"
-                  disabled={isSubmitting}
-                  data-testid="button-beta-submit"
-                >
-                  {isSubmitting ? "Signing up..." : "Sign Up for Early Access"}
-                </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  We'll only use your email to notify you about the beta launch. No spam.
-                </p>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
 
       <main className="px-6 py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
