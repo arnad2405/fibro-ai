@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSession } from "@/lib/sessionContext";
-import { Send, Bot, User, Sparkles } from "lucide-react";
+import { Send, Bot, User, Sparkles, X, MessageCircle } from "lucide-react";
 import type { ChatMessage } from "@shared/schema";
 
 declare global {
@@ -49,6 +49,7 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -137,16 +138,27 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
     }
   };
 
-  return (
-    <aside className="hidden md:flex flex-col fixed right-0 top-0 bottom-0 w-80 bg-card border-l border-border z-40 shadow-2xl" data-tax-copilot>
+  const renderCopilotContent = (isMobile: boolean = false) => (
+    <>
       <div className="flex items-center gap-3 px-5 py-4 border-b border-border bg-gradient-to-r from-teal-600 to-teal-500">
         <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
           <Sparkles className="h-4 w-4 text-white" />
         </div>
-        <div>
+        <div className="flex-1">
           <span className="font-semibold text-white">Tax Copilot</span>
           <p className="text-xs text-white/70">AI-powered tax assistant</p>
         </div>
+        {isMobile && (
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setIsMobileOpen(false)}
+            className="text-white"
+            data-testid="button-close-mobile-copilot"
+          >
+            <X className="h-5 w-5" />
+          </Button>
+        )}
       </div>
 
       <ScrollArea className="flex-1 bg-muted/30" ref={scrollRef}>
@@ -243,6 +255,36 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
           AI responses are for informational purposes only
         </p>
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex flex-col fixed right-0 top-0 bottom-0 w-80 bg-card border-l border-border z-40 shadow-2xl" data-tax-copilot>
+        {renderCopilotContent(false)}
+      </aside>
+
+      {/* Mobile Floating Button */}
+      <Button
+        onClick={() => {
+          setIsMobileOpen(true);
+          trackEvent("mobile_copilot_opened", { countries, useCase });
+        }}
+        size="icon"
+        className="md:hidden fixed bottom-6 right-6 rounded-full shadow-lg z-50 bg-teal-600 text-white"
+        data-testid="button-mobile-copilot"
+        aria-label="Open Tax Copilot"
+      >
+        <MessageCircle className="h-5 w-5" />
+      </Button>
+
+      {/* Mobile Fullscreen Overlay */}
+      {isMobileOpen && (
+        <div className="md:hidden fixed inset-0 bg-background z-50 flex flex-col" data-tax-copilot>
+          {renderCopilotContent(true)}
+        </div>
+      )}
+    </>
   );
 }
