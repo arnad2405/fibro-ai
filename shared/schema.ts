@@ -123,3 +123,15 @@ export const betaSignups = pgTable("beta_signups", {
 export const insertBetaSignupSchema = createInsertSchema(betaSignups).omit({ id: true, createdAt: true });
 export type InsertBetaSignup = z.infer<typeof insertBetaSignupSchema>;
 export type BetaSignup = typeof betaSignups.$inferSelect;
+
+export const chatbotQuestions = pgTable("chatbot_questions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id"),
+  question: text("question").notNull(),
+  sourcePage: varchar("source_page"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertChatbotQuestionSchema = createInsertSchema(chatbotQuestions).omit({ id: true, createdAt: true });
+export type InsertChatbotQuestion = z.infer<typeof insertChatbotQuestionSchema>;
+export type ChatbotQuestion = typeof chatbotQuestions.$inferSelect;

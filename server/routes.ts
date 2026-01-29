@@ -73,6 +73,27 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/chatbot-questions", async (req, res) => {
+    try {
+      const { sessionId, question, sourcePage } = req.body;
+      
+      if (!question || typeof question !== "string") {
+        return res.status(400).json({ error: "Question is required" });
+      }
+
+      const saved = await storage.saveChatbotQuestion({
+        sessionId: sessionId || null,
+        question: question.trim(),
+        sourcePage: sourcePage || null,
+      });
+
+      res.json({ success: true, id: saved.id });
+    } catch (error) {
+      console.error("Chatbot question save error:", error);
+      res.status(500).json({ error: "Failed to save question" });
+    }
+  });
+
   app.post("/api/beta-signup", async (req, res) => {
     try {
       const { email, sourcePage } = req.body;

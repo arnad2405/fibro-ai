@@ -100,6 +100,16 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
       });
     }
 
+    fetch("/api/chatbot-questions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId: session?.id,
+        question: messageText,
+        sourcePage: window.location.pathname,
+      }),
+    }).catch(console.error);
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
