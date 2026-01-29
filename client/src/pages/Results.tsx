@@ -13,6 +13,7 @@ import { useSession } from "@/lib/sessionContext";
 import { countryContent, type Strategy, type Scenario } from "@/lib/countryData";
 import { CountryFlagByName } from "@/components/CountryFlag";
 import { FibroLogoLink } from "@/components/FibroLogo";
+import { BetaBanner } from "@/components/BetaBanner";
 import { 
   Calendar, 
   FileText, 
@@ -24,8 +25,6 @@ import {
   DollarSign,
   ChevronRight,
   ArrowLeft,
-  X,
-  Sparkles,
   User,
   Briefcase,
   Wallet,
@@ -39,11 +38,6 @@ export default function Results() {
   const [, navigate] = useLocation();
   const { session, trackEvent } = useSession();
   const [scenarioValues, setScenarioValues] = useState<Record<string, number>>({});
-  const [showBetaModal, setShowBetaModal] = useState(false);
-  const [email, setEmail] = useState("");
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session?.useCase) {
@@ -52,76 +46,6 @@ export default function Results() {
     }
     trackEvent("page_view", { page: "results", useCase: session.useCase }, "/results");
   }, [session, navigate, trackEvent]);
-
-  const handlePageClick = (e: React.MouseEvent) => {
-    const target = e.target as HTMLElement;
-    
-    // Don't trigger for modal, banner button, back button, logo, or tax copilot
-    if (
-      target.closest('[data-beta-modal]') || 
-      target.closest('[data-testid="button-back"]') ||
-      target.closest('[data-testid="link-logo"]') ||
-      target.closest('[data-banner-cta]') ||
-      target.closest('[data-tax-copilot]')
-    ) {
-      return;
-    }
-    
-    // Only trigger for clicks on interactive elements (buttons, cards, links, badges)
-    const isInteractiveElement = 
-      target.closest('button') ||
-      target.closest('[role="button"]') ||
-      target.closest('a') ||
-      target.closest('[data-testid^="card-"]') ||
-      target.closest('[data-slot="card"]') ||
-      target.closest('.bg-card') ||
-      target.closest('.cursor-pointer') ||
-      target.closest('.hover-elevate') ||
-      target.tagName === 'BUTTON' ||
-      target.tagName === 'A';
-    
-    if (isInteractiveElement && !submitted) {
-      setShowBetaModal(true);
-    }
-  };
-
-  const handleEmailSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || isSubmitting) return;
-    
-    setIsSubmitting(true);
-    setSubmitError(null);
-    
-    try {
-      const response = await fetch("/api/beta-signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, sourcePage: "/results" }),
-      });
-      
-      if (!response.ok) {
-        if (response.status === 409) {
-          setSubmitError("This email is already registered.");
-        } else {
-          try {
-            const data = await response.json();
-            setSubmitError(data.error || "Something went wrong. Please try again.");
-          } catch {
-            setSubmitError("Something went wrong. Please try again.");
-          }
-        }
-        return;
-      }
-      
-      trackEvent("beta_signup", { email });
-      setSubmitted(true);
-      setTimeout(() => setShowBetaModal(false), 2000);
-    } catch (error) {
-      setSubmitError("Something went wrong. Please try again.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const useCase = session?.useCase || "compliance";
   const countries = session?.selectedCountries || [];

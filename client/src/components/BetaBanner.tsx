@@ -74,7 +74,7 @@ export function BetaBanner({ sourcePage, className = "" }: BetaBannerProps) {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5" />
-            <span className="font-medium">Join the Fibro.ai beta launch and get early access!</span>
+            <span className="font-medium">Get early access to Fibro.ai</span>
           </div>
           <Button 
             size="sm" 
@@ -88,7 +88,6 @@ export function BetaBanner({ sourcePage, className = "" }: BetaBannerProps) {
           </Button>
         </div>
       </div>
-
       {showModal && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm" 
