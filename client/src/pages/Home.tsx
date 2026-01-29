@@ -111,9 +111,7 @@ export default function Home() {
       </section>
       <footer className="py-3 px-6 border-t border-border bg-background">
         <div className="max-w-7xl mx-auto">
-          <p className="text-sm text-muted-foreground text-center">
-            Educational information only. Please consult a qualified tax professional for advice specific to your situation.
-          </p>
+          <p className="text-sm text-muted-foreground text-center">For educational purposes only.</p>
         </div>
       </footer>
     </div>
