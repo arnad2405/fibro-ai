@@ -528,7 +528,7 @@ export default function Results() {
   };
 
   return (
-    <div className="min-h-screen bg-background" onClick={handlePageClick}>
+    <div className="min-h-screen bg-background overflow-x-hidden" onClick={handlePageClick}>
       {/* Beta Banner */}
       <div className="bg-gradient-to-r from-teal-600 to-teal-500 text-white py-3 px-6 md:pr-80">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
