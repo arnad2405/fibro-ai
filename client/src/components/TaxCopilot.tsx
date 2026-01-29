@@ -271,13 +271,13 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
           setIsMobileOpen(true);
           trackEvent("mobile_copilot_opened", { countries, useCase });
         }}
-        size="icon"
+        size="lg"
         className="md:hidden fixed bottom-4 right-4 rounded-full shadow-xl z-[100] bg-teal-600 text-white"
         style={{ position: 'fixed' }}
         data-testid="button-mobile-copilot"
         aria-label="Open Tax Copilot"
       >
-        <MessageCircle className="h-5 w-5" />
+        <MessageCircle className="h-6 w-6" />
       </Button>
 
       {/* Mobile Fullscreen Overlay */}
