@@ -102,18 +102,14 @@ export default function Countries() {
           <ThemeToggle />
         </div>
       </header>
-
       <div className="border-b border-border bg-muted/30">
         <div className="max-w-3xl mx-auto">
           <ProgressBar currentStep={0} steps={steps} />
         </div>
       </div>
-
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 w-full">
         <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground" data-testid="text-countries-title">
-            Besides the U.S., where do you have financial assets?
-          </h1>
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground" data-testid="text-countries-title">Outside the U.S., where do you hold financial assets?</h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
             Select all other countries where you have bank accounts, investments, property, or other assets
           </p>
