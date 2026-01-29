@@ -12,6 +12,7 @@ import { CountryFlag } from "@/components/CountryFlag";
 import Select from "react-select";
 import { ArrowLeft, ArrowRight, Globe, CheckCircle2 } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
+import { BetaBanner } from "@/components/BetaBanner";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
@@ -84,6 +85,7 @@ export default function Countries() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <BetaBanner sourcePage="countries" />
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">

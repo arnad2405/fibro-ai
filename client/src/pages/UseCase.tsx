@@ -8,6 +8,7 @@ import { FibroLogoLink } from "@/components/FibroLogo";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import type { UseCase } from "@shared/schema";
+import { BetaBanner } from "@/components/BetaBanner";
 
 const useCases = [
   {
@@ -81,6 +82,7 @@ export default function UseCase() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
+      <BetaBanner sourcePage="use-case" />
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">

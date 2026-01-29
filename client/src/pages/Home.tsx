@@ -5,6 +5,7 @@ import { useSession } from "@/lib/sessionContext";
 import { useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { FibroLogo } from "@/components/FibroLogo";
+import { BetaBanner } from "@/components/BetaBanner";
 
 export default function Home() {
   const { trackEvent } = useSession();
@@ -15,6 +16,7 @@ export default function Home() {
 
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
+      <BetaBanner sourcePage="home" />
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <FibroLogo />

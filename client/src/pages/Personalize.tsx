@@ -12,6 +12,7 @@ import { CountryFlagByName } from "@/components/CountryFlag";
 import { visaStatusOptions, assetTypeOptions, incomeBracketOptions, filingStatusOptions, yearsInUSOptions } from "@shared/schema";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
+import { BetaBanner } from "@/components/BetaBanner";
 
 const steps = ["Countries", "Use Case", "Personalize", "Results"];
 
@@ -65,6 +66,7 @@ export default function Personalize() {
 
   return (
     <div className="min-h-screen bg-background">
+      <BetaBanner sourcePage="personalize" />
       <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
