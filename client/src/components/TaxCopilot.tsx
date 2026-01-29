@@ -272,7 +272,8 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
           trackEvent("mobile_copilot_opened", { countries, useCase });
         }}
         size="icon"
-        className="md:hidden fixed bottom-6 right-6 rounded-full shadow-lg z-50 bg-teal-600 text-white"
+        className="md:hidden fixed bottom-4 right-4 rounded-full shadow-xl z-[100] bg-teal-600 text-white"
+        style={{ position: 'fixed' }}
         data-testid="button-mobile-copilot"
         aria-label="Open Tax Copilot"
       >
