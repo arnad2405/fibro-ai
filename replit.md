@@ -72,6 +72,8 @@ shared/              # Shared types and schema
 - `ANTHROPIC_API_KEY`: API key for Claude AI (optional - chat uses stubbed responses without it)
 
 ## Recent Changes (January 2026)
+- Added mobile Tax Copilot: floating chat button opens fullscreen copilot overlay on mobile devices
+- Added beta signup email collection: stores emails in `beta_signups` table with source tracking
 - Fixed event propagation bug on country selection cards causing double-toggle
 - Moved admin authentication from client-side to backend with Bearer token authorization
 - Fixed button sizing to use shadcn size variants instead of manual padding classes
