@@ -42,6 +42,8 @@ export default function Results() {
   const [showBetaModal, setShowBetaModal] = useState(false);
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!session?.useCase) {
@@ -83,12 +85,41 @@ export default function Results() {
     }
   };
 
-  const handleEmailSubmit = (e: React.FormEvent) => {
+  const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
+    if (!email || isSubmitting) return;
+    
+    setIsSubmitting(true);
+    setSubmitError(null);
+    
+    try {
+      const response = await fetch("/api/beta-signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, sourcePage: "/results" }),
+      });
+      
+      if (!response.ok) {
+        if (response.status === 409) {
+          setSubmitError("This email is already registered.");
+        } else {
+          try {
+            const data = await response.json();
+            setSubmitError(data.error || "Something went wrong. Please try again.");
+          } catch {
+            setSubmitError("Something went wrong. Please try again.");
+          }
+        }
+        return;
+      }
+      
       trackEvent("beta_signup", { email });
       setSubmitted(true);
       setTimeout(() => setShowBetaModal(false), 2000);
+    } catch (error) {
+      setSubmitError("Something went wrong. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -570,17 +601,25 @@ export default function Results() {
                   type="email"
                   placeholder="Enter your email address"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="h-12"
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setSubmitError(null);
+                  }}
                   required
+                  disabled={isSubmitting}
                   data-testid="input-beta-email"
                 />
+                {submitError && (
+                  <p className="text-sm text-red-500" data-testid="text-beta-error">{submitError}</p>
+                )}
                 <Button 
                   type="submit" 
-                  className="w-full bg-teal-500 hover:bg-teal-400 text-white h-12"
+                  size="lg"
+                  className="w-full bg-teal-500 text-white"
+                  disabled={isSubmitting}
                   data-testid="button-beta-submit"
                 >
-                  Sign Up for Early Access
+                  {isSubmitting ? "Signing up..." : "Sign Up for Early Access"}
                 </Button>
                 <p className="text-xs text-muted-foreground text-center">
                   We'll only use your email to notify you about the beta launch. No spam.

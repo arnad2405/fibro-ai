@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "./db";
-import { sessions, analyticsEvents, type Session, type AnalyticsEvent, type UserSession } from "@shared/schema";
+import { sessions, analyticsEvents, betaSignups, type Session, type AnalyticsEvent, type UserSession, type BetaSignup, type InsertBetaSignup } from "@shared/schema";
 
 export interface IStorage {
   createSession(session: Partial<UserSession>): Promise<UserSession>;
@@ -19,6 +19,9 @@ export interface IStorage {
     dropOffRates: Record<string, number>;
     chatStats: { opened: number; messagesSent: number };
   }>;
+  
+  createBetaSignup(data: InsertBetaSignup): Promise<BetaSignup>;
+  getBetaSignups(): Promise<BetaSignup[]>;
 }
 
 function sessionToUserSession(session: Session): UserSession {
@@ -149,6 +152,18 @@ export class DatabaseStorage implements IStorage {
         messagesSent,
       },
     };
+  }
+
+  async createBetaSignup(data: InsertBetaSignup): Promise<BetaSignup> {
+    const [signup] = await db.insert(betaSignups).values({
+      email: data.email,
+      sourcePage: data.sourcePage,
+    }).returning();
+    return signup;
+  }
+
+  async getBetaSignups(): Promise<BetaSignup[]> {
+    return db.select().from(betaSignups);
   }
 }
 

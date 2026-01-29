@@ -112,3 +112,14 @@ export const insertUserSchema = createInsertSchema(users).pick({
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
+
+export const betaSignups = pgTable("beta_signups", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull().unique(),
+  sourcePage: varchar("source_page"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertBetaSignupSchema = createInsertSchema(betaSignups).omit({ id: true, createdAt: true });
+export type InsertBetaSignup = z.infer<typeof insertBetaSignupSchema>;
+export type BetaSignup = typeof betaSignups.$inferSelect;

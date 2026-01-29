@@ -73,6 +73,34 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/beta-signup", async (req, res) => {
+    try {
+      const { email, sourcePage } = req.body;
+      
+      if (!email || typeof email !== "string") {
+        return res.status(400).json({ error: "Email is required" });
+      }
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ error: "Invalid email format" });
+      }
+
+      const signup = await storage.createBetaSignup({
+        email: email.toLowerCase().trim(),
+        sourcePage: sourcePage || null,
+      });
+
+      res.json({ success: true, id: signup.id });
+    } catch (error: any) {
+      console.error("Beta signup error:", error);
+      if (error.code === "23505") {
+        return res.status(409).json({ error: "Email already registered" });
+      }
+      res.status(500).json({ error: "Failed to save signup" });
+    }
+  });
+
   app.post("/api/chat", async (req, res) => {
     try {
       const { messages, countries, useCase, sessionId } = req.body;
