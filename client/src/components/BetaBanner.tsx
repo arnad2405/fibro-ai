@@ -107,7 +107,7 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
           <div className="bg-card border border-border rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl" data-beta-modal-content>
             <div className="flex justify-between items-start mb-6">
               <div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">Join the Beta Launch</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-2">Join the Waitlist</h2>
                 <p className="text-muted-foreground">Be among the first to experience Fibro.ai and get personalized cross-border tax guidance.</p>
               </div>
               <button 
@@ -149,10 +149,10 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
                   disabled={isSubmitting}
                   data-testid="button-beta-submit"
                 >
-                  {isSubmitting ? "Signing up..." : "Sign Up for Early Access"}
+                  {isSubmitting ? "Joining..." : "Join the Waitlist"}
                 </Button>
                 <p className="text-xs text-muted-foreground text-center">
-                  We'll only use your email to notify you about the beta launch. No spam.
+                  We'll only use your email to notify you when we launch. No spam.
                 </p>
               </form>
             )}
