@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { SessionProvider } from "@/lib/sessionContext";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
-import UseCase from "@/pages/UseCase";
 import Countries from "@/pages/Countries";
 import Personalize from "@/pages/Personalize";
 import Results from "@/pages/Results";
@@ -16,7 +15,6 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/use-case" component={UseCase} />
       <Route path="/countries" component={Countries} />
       <Route path="/personalize" component={Personalize} />
       <Route path="/results" component={Results} />

@@ -32,7 +32,7 @@ import {
   MapPin,
 } from "lucide-react";
 
-const steps = ["Countries", "Use Case", "Personalize", "Results"];
+const steps = ["Countries", "Personalize", "Results"];
 
 export default function Results() {
   const [, navigate] = useLocation();
@@ -46,8 +46,8 @@ export default function Results() {
   };
 
   useEffect(() => {
-    if (!session?.useCase) {
-      navigate("/use-case");
+    if (!session?.selectedCountries?.length) {
+      navigate("/countries");
       return;
     }
     trackEvent("page_view", { page: "results", useCase: session.useCase }, "/results");
@@ -485,7 +485,7 @@ export default function Results() {
 
       <div className="border-b border-border bg-muted/30 md:pr-80">
         <div className="max-w-3xl mx-auto">
-          <ProgressBar currentStep={3} steps={steps} />
+          <ProgressBar currentStep={2} steps={steps} />
         </div>
       </div>
 

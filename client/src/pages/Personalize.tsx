@@ -14,7 +14,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
 
-const steps = ["Countries", "Use Case", "Personalize", "Results"];
+const steps = ["Countries", "Personalize", "Results"];
 
 export default function Personalize() {
   const [, navigate] = useLocation();
@@ -27,8 +27,8 @@ export default function Personalize() {
   const [yearsInUS, setYearsInUS] = useState<string>("");
 
   useEffect(() => {
-    if (!session?.selectedCountries?.length && !session?.useCase) {
-      navigate("/use-case");
+    if (!session?.selectedCountries?.length) {
+      navigate("/countries");
     }
     trackEvent("page_view", { page: "personalize" }, "/personalize");
   }, [session, navigate, trackEvent]);
@@ -73,7 +73,7 @@ export default function Personalize() {
             <Button 
               variant="ghost" 
               size="icon" 
-              onClick={() => navigate("/use-case")}
+              onClick={() => navigate("/countries")}
               data-testid="button-back"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -86,7 +86,7 @@ export default function Personalize() {
 
       <div className="border-b border-border bg-muted/30">
         <div className="max-w-3xl mx-auto">
-          <ProgressBar currentStep={2} steps={steps} />
+          <ProgressBar currentStep={1} steps={steps} />
         </div>
       </div>
 

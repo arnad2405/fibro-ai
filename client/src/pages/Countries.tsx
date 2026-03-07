@@ -14,7 +14,7 @@ import { ArrowLeft, ArrowRight, Globe, CheckCircle2 } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
 
-const steps = ["Countries", "Use Case", "Personalize", "Results"];
+const steps = ["Countries", "Personalize", "Results"];
 
 interface CountryOption {
   value: string;
@@ -23,7 +23,7 @@ interface CountryOption {
 
 export default function Countries() {
   const [, navigate] = useLocation();
-  const { setSelectedCountries, trackEvent } = useSession();
+  const { setSelectedCountries, setUseCase, trackEvent } = useSession();
   
   const [selectedPrimary, setSelectedPrimary] = useState<string[]>([]);
   const [showOther, setShowOther] = useState(false);
@@ -74,13 +74,14 @@ export default function Countries() {
     const otherCountries = selectedOther.map(o => o.value);
     
     setSelectedCountries(countries, otherCountries);
+    setUseCase("compliance");
     
     trackEvent("countries_continue", { 
       countryCount: countries.length,
       hasOther: otherCountries.length > 0,
     });
     
-    navigate("/use-case");
+    navigate("/personalize");
   };
 
   return (
