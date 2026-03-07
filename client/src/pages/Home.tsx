@@ -43,7 +43,7 @@ export default function Home() {
               data-testid="text-hero-headline"
             >
               Navigate Cross-Border Taxes{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400">Confidence</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400">with Confidence</span>
             </h1>
 
             <p
