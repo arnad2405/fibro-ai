@@ -2,7 +2,7 @@
 
 ## Overview
 
-A cross-border tax compliance platform designed for white-collar immigrants navigating U.S. taxes with international assets. The platform provides personalized compliance checklists, tax optimization strategies, and scenario planning tools based on the user's country of origin, visa status, and financial situation.
+A compliance-first cross-border tax platform for immigrants in the U.S. The core value proposition is helping users identify exactly which US tax forms they need to file, understand key deadlines, and avoid heavy penalties. The platform provides a personalized forms checklist, deadline tracking, and penalty risk assessment based on the user's country of origin, visa status, and financial situation.
 
 The application follows a multi-step wizard flow: Home → Use Case Selection → Country Selection → Personalization → Results Dashboard, with an AI-powered tax copilot chat assistant.
 
