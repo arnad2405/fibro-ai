@@ -14,7 +14,7 @@ export default function Home() {
   }, [trackEvent]);
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-background flex flex-col">
       <BetaBanner sourcePage="home" />
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -28,8 +28,8 @@ export default function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-teal-500/20 via-transparent to-transparent" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-500/10 via-transparent to-transparent" />
 
-        <div className="relative max-w-7xl mx-auto px-6 h-full flex flex-col justify-center">
-          <div className="text-center max-w-3xl mx-auto mb-10">
+        <div className="relative max-w-7xl mx-auto px-6 py-12">
+          <div className="text-center max-w-3xl mx-auto mb-12">
             <div
               className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 rounded-full px-4 py-2 mb-6"
               data-testid="badge-penalty-warning"
