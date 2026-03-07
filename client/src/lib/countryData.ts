@@ -1,8 +1,8 @@
 export const primaryCountries = [
   { code: "IN", name: "India", flag: "🇮🇳" },
-  { code: "SG", name: "Singapore", flag: "🇸🇬" },
-  { code: "AE", name: "UAE", flag: "🇦🇪" },
   { code: "CN", name: "China", flag: "🇨🇳" },
+  { code: "GB", name: "United Kingdom", flag: "🇬🇧" },
+  { code: "CA", name: "Canada", flag: "🇨🇦" },
 ] as const;
 
 export const allCountries = [
