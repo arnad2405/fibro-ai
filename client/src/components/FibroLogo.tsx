@@ -8,7 +8,7 @@ export function FibroLogo({ className = "" }: FibroLogoProps) {
       className={`text-2xl font-semibold text-foreground ${className}`}
       style={{ fontFamily: 'Poppins, system-ui, sans-serif' }}
     >
-      Fibro<span className="text-teal-400">.ai</span>
+      Fibro <span className="text-teal-400">AI</span>
     </span>
   );
 }
@@ -24,7 +24,7 @@ export function FibroLogoLink({ className = "" }: FibroLogoProps) {
         className="text-2xl font-semibold text-foreground"
         style={{ fontFamily: 'Poppins, system-ui, sans-serif' }}
       >
-        Fibro<span className="text-teal-400">.ai</span>
+        Fibro <span className="text-teal-400">AI</span>
       </span>
     </a>
   );
