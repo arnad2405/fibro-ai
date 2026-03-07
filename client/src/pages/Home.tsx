@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { ArrowRight, FileCheck, Clock, AlertTriangle, Shield, TrendingUp, Calendar } from "lucide-react";
+import { ArrowRight, FileCheck, AlertTriangle, TrendingUp, Calendar } from "lucide-react";
 import { useSession } from "@/lib/sessionContext";
 import { useEffect } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -114,46 +114,6 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="max-w-5xl mx-auto">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="flex items-start gap-3 bg-white/[0.03] rounded-xl px-4 py-3.5" data-testid="card-feature-forms">
-                <div className="w-8 h-8 rounded-md bg-teal-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <FileCheck className="h-4 w-4 text-teal-400/60" />
-                </div>
-                <div>
-                  <h4 className="text-white/70 text-sm font-semibold mb-0.5">Forms Identification</h4>
-                  <p className="text-slate-500 text-xs leading-relaxed">1040-NR, FBAR, FATCA, 8938 — which ones apply to you</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 bg-white/[0.03] rounded-xl px-4 py-3.5" data-testid="card-feature-deadlines">
-                <div className="w-8 h-8 rounded-md bg-blue-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Clock className="h-4 w-4 text-blue-400/60" />
-                </div>
-                <div>
-                  <h4 className="text-white/70 text-sm font-semibold mb-0.5">Key Deadlines</h4>
-                  <p className="text-slate-500 text-xs leading-relaxed">Filing dates and extensions specific to your forms</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 bg-white/[0.03] rounded-xl px-4 py-3.5" data-testid="card-feature-penalties">
-                <div className="w-8 h-8 rounded-md bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <AlertTriangle className="h-4 w-4 text-amber-400/60" />
-                </div>
-                <div>
-                  <h4 className="text-white/70 text-sm font-semibold mb-0.5">Penalty Alerts</h4>
-                  <p className="text-slate-500 text-xs leading-relaxed">Understand the financial risks of missing each form</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3 bg-white/[0.03] rounded-xl px-4 py-3.5" data-testid="card-feature-compliance">
-                <div className="w-8 h-8 rounded-md bg-green-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <Shield className="h-4 w-4 text-green-400/60" />
-                </div>
-                <div>
-                  <h4 className="text-white/70 text-sm font-semibold mb-0.5">Stay Compliant</h4>
-                  <p className="text-slate-500 text-xs leading-relaxed">Clear, step-by-step guidance to avoid costly mistakes</p>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
       <footer className="py-3 px-6 border-t border-border bg-background">

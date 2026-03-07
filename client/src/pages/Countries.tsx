@@ -10,7 +10,7 @@ import { useSession } from "@/lib/sessionContext";
 import { primaryCountries, allCountries } from "@/lib/countryData";
 import { CountryFlag } from "@/components/CountryFlag";
 import Select from "react-select";
-import { ArrowLeft, ArrowRight, Globe, CheckCircle2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Globe, CheckCircle2, FileCheck, Clock, AlertTriangle, Shield } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
 
@@ -108,11 +108,50 @@ export default function Countries() {
         </div>
       </div>
       <main className="flex-1 max-w-3xl mx-auto px-6 py-12 w-full">
-        <div className="text-center mb-12">
+        <div className="text-center mb-8">
           <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground" data-testid="text-countries-title">Outside the U.S., where do you hold financial assets?</h1>
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
             Select all other countries where you have bank accounts, investments, property, or other assets
           </p>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-10">
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-3.5 py-3" data-testid="card-feature-forms">
+            <div className="w-7 h-7 rounded-md bg-teal-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <FileCheck className="h-3.5 w-3.5 text-teal-500" />
+            </div>
+            <div>
+              <h4 className="text-foreground text-sm font-semibold mb-0.5">Forms Identification</h4>
+              <p className="text-muted-foreground text-xs leading-relaxed">1040-NR, FBAR, FATCA, 8938</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-3.5 py-3" data-testid="card-feature-deadlines">
+            <div className="w-7 h-7 rounded-md bg-blue-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <Clock className="h-3.5 w-3.5 text-blue-500" />
+            </div>
+            <div>
+              <h4 className="text-foreground text-sm font-semibold mb-0.5">Key Deadlines</h4>
+              <p className="text-muted-foreground text-xs leading-relaxed">Filing dates specific to your forms</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-3.5 py-3" data-testid="card-feature-penalties">
+            <div className="w-7 h-7 rounded-md bg-amber-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
+            </div>
+            <div>
+              <h4 className="text-foreground text-sm font-semibold mb-0.5">Penalty Alerts</h4>
+              <p className="text-muted-foreground text-xs leading-relaxed">Risks of missing each form</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-card px-3.5 py-3" data-testid="card-feature-compliance">
+            <div className="w-7 h-7 rounded-md bg-green-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <Shield className="h-3.5 w-3.5 text-green-500" />
+            </div>
+            <div>
+              <h4 className="text-foreground text-sm font-semibold mb-0.5">Stay Compliant</h4>
+              <p className="text-muted-foreground text-xs leading-relaxed">Step-by-step guidance</p>
+            </div>
+          </div>
         </div>
 
         <div className="space-y-4 mb-10">
