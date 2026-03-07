@@ -14,7 +14,7 @@ export default function Home() {
   }, [trackEvent]);
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="h-screen bg-background flex flex-col overflow-hidden">
       <BetaBanner sourcePage="home" />
       <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
@@ -28,10 +28,10 @@ export default function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-teal-500/20 via-transparent to-transparent" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-blue-500/10 via-transparent to-transparent" />
 
-        <div className="relative max-w-7xl mx-auto px-6 py-16 lg:py-24">
-          <div className="text-center max-w-3xl mx-auto mb-14 lg:mb-16">
+        <div className="relative max-w-7xl mx-auto px-6 h-full flex flex-col justify-center">
+          <div className="text-center max-w-3xl mx-auto mb-10">
             <div
-              className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 rounded-full px-4 py-2 mb-8"
+              className="inline-flex items-center gap-2 bg-amber-500/15 border border-amber-400/30 rounded-full px-4 py-2 mb-6"
               data-testid="badge-penalty-warning"
             >
               <AlertTriangle className="h-4 w-4 text-amber-400" />
@@ -54,7 +54,7 @@ export default function Home() {
             </p>
 
             <p
-              className="text-sm font-semibold text-teal-400 tracking-wide uppercase mb-10"
+              className="text-sm font-semibold text-teal-400 tracking-wide uppercase mb-8"
               data-testid="text-built-by-immigrants"
             >
               Built by immigrants, for immigrants
@@ -72,7 +72,7 @@ export default function Home() {
             <p className="text-slate-400 text-sm mt-4" data-testid="text-cta-subtext">No signup required. Free and confidential.</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto mb-16 lg:mb-20">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-4xl mx-auto">
             <div className="relative bg-white/10 backdrop-blur-sm rounded-2xl p-7 border border-teal-400/30 shadow-lg shadow-teal-500/10" data-testid="card-pillar-compliance">
               <div className="absolute top-4 right-4">
                 <span className="inline-flex items-center gap-1 bg-teal-500/20 border border-teal-400/40 rounded-full px-3 py-1 text-xs font-semibold text-teal-300" data-testid="badge-live">
@@ -113,7 +113,6 @@ export default function Home() {
               <p className="text-slate-400 text-sm leading-relaxed">Scenario modeling for life changes — relocations, equity events, and retirement planning.</p>
             </div>
           </div>
-
         </div>
       </section>
       <footer className="py-3 px-6 border-t border-border bg-background">
