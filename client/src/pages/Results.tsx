@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -20,13 +20,21 @@ import {
   type DeadlineCategory,
   type ComplexityLevel,
 } from "@/lib/questionnaireEngine";
+import { useToast } from "@/hooks/use-toast";
 import {
   Calendar,
   FileText,
   AlertCircle,
+  AlertTriangle,
   CheckCircle,
+  Clock,
   ArrowLeft,
   User,
+  Briefcase,
+  MapPin,
+  Shield,
+  ShieldAlert,
+  Zap,
   Bell,
   PenLine,
 } from "lucide-react";
@@ -39,10 +47,31 @@ const getDeadlineCategoryLabels = (taxForm: string): Record<DeadlineCategory, st
   "extended-deadline": "Extended Deadline",
 });
 
-const deadlineCategoryDot: Record<DeadlineCategory, string> = {
-  "action-now": "bg-red-500",
-  "due-with-return": "bg-blue-500",
-  "extended-deadline": "bg-emerald-500",
+const deadlineCategoryIcons: Record<DeadlineCategory, typeof AlertTriangle> = {
+  "action-now": AlertTriangle,
+  "due-with-return": Calendar,
+  "extended-deadline": Clock,
+};
+
+const deadlineCategoryColors: Record<DeadlineCategory, { bg: string; text: string; border: string; icon: string }> = {
+  "action-now": {
+    bg: "bg-red-50 dark:bg-red-950/30",
+    text: "text-red-700 dark:text-red-300",
+    border: "border-red-200 dark:border-red-800/50",
+    icon: "text-red-600 dark:text-red-400",
+  },
+  "due-with-return": {
+    bg: "bg-blue-50 dark:bg-blue-950/30",
+    text: "text-blue-700 dark:text-blue-300",
+    border: "border-blue-200 dark:border-blue-800/50",
+    icon: "text-blue-600 dark:text-blue-400",
+  },
+  "extended-deadline": {
+    bg: "bg-emerald-50 dark:bg-emerald-950/30",
+    text: "text-emerald-700 dark:text-emerald-300",
+    border: "border-emerald-200 dark:border-emerald-800/50",
+    icon: "text-emerald-600 dark:text-emerald-400",
+  },
 };
 
 const complexityConfig: Record<ComplexityLevel, { label: string; color: string; badgeClass: string }> = {
@@ -57,6 +86,7 @@ export default function Results() {
   const [showSignupModal, setShowSignupModal] = useState(false);
   const [showReminderModal, setShowReminderModal] = useState(false);
   const [showFbarFillModal, setShowFbarFillModal] = useState(false);
+  const { toast } = useToast();
 
   const handleCardClick = () => {
     trackEvent("card_click_signup_trigger", { page: "results" });
@@ -96,12 +126,82 @@ export default function Results() {
     if (!results) return null;
 
     return (
-      <div className="space-y-6 sm:space-y-8">
+      <div className="space-y-6 sm:space-y-10">
+        <Card className="border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20" data-testid="card-tax-residency">
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex items-start gap-3 sm:gap-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-500/10 flex items-center justify-center flex-shrink-0">
+                <Shield className="h-5 w-5 sm:h-6 sm:w-6 text-teal-500" />
+              </div>
+              <div>
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Tax Residency Determination</p>
+                <h3 className="text-lg sm:text-xl font-bold text-foreground" data-testid="text-residency">
+                  You are a {results.taxResidency} — filing Form {results.taxForm}
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Based on your visa status and time in the U.S.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+          <Card className="border-0 shadow-md" data-testid="card-complexity">
+            <CardContent className="p-4 sm:p-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                  <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Filing Complexity</p>
+                  <div className="flex items-center gap-2">
+                    <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
+                      {complexityConfig[results.complexityLevel].label}
+                    </Badge>
+                    <span className="text-sm text-muted-foreground">
+                      — {results.triggeredForms.length} additional form{results.triggeredForms.length !== 1 ? "s" : ""} identified
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          {(() => {
+            const penalty = computePenaltyExposure(results.triggeredForms);
+            if (penalty.totalMinimum === 0) return null;
+            const formatted = penalty.totalMinimum.toLocaleString("en-US");
+            return (
+              <Card className="border-0 shadow-md border-red-500/20" data-testid="card-penalty-exposure">
+                <CardContent className="p-4 sm:p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
+                      <ShieldAlert className="h-5 w-5 text-red-500" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Penalty Exposure</p>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl font-bold text-red-600 dark:text-red-400" data-testid="text-penalty-total">
+                          {penalty.hasVariablePenalties ? `$${formatted}+` : `$${formatted}`}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {penalty.hasVariablePenalties ? "Minimum if you don't file" : "If you don't file"}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })()}
+        </div>
         {results.triggeredForms.length > 0 && (
-          <div className="space-y-4 sm:space-y-5">
+          <div className="space-y-6 sm:space-y-8">
             <div className="flex items-center justify-between flex-wrap gap-3">
-              <h2 className="text-lg sm:text-xl font-bold text-foreground" data-testid="text-forms-header">
-                {results.triggeredForms.length} Additional Form{results.triggeredForms.length !== 1 ? "s" : ""} Required
+              <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2 sm:gap-3 text-foreground">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                  <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                Your Required Forms
               </h2>
               <Button
                 variant="outline"
@@ -119,24 +219,25 @@ export default function Results() {
               const forms = groupedForms[category];
               if (forms.length === 0) return null;
 
-              const dotColor = deadlineCategoryDot[category];
+              const colors = deadlineCategoryColors[category];
+              const Icon = deadlineCategoryIcons[category];
               const categoryLabels = getDeadlineCategoryLabels(results.taxForm);
 
               return (
                 <div key={category} data-testid={`section-${category}`}>
-                  <div className="flex items-center gap-2 mb-2.5 sm:mb-3">
-                    <span className={`w-2 h-2 rounded-full ${dotColor}`} />
-                    <span className="text-xs sm:text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+                  <div className={`flex items-center gap-2 mb-4 px-3 py-2 rounded-lg ${colors.bg} ${colors.border} border`}>
+                    <Icon className={`h-4 w-4 ${colors.icon}`} />
+                    <span className={`text-sm font-semibold ${colors.text}`}>
                       {categoryLabels[category]}
                     </span>
                   </div>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {forms.map((form, idx) => {
                       const isFbar = form.formNumber === "FinCEN 114";
                       return (
                         <Card
                           key={`${form.formNumber}-${idx}`}
-                          className="border shadow-sm hover-elevate cursor-pointer"
+                          className="border-0 shadow-md hover-elevate cursor-pointer"
                           onClick={() => {
                             if (isFbar) {
                               trackEvent("fbar_card_clicked", { page: "results" });
@@ -147,17 +248,15 @@ export default function Results() {
                           }}
                           data-testid={`card-form-${form.formNumber.replace(/\s+/g, "-")}`}
                         >
-                          <CardContent className="p-3.5 sm:p-4">
-                            <div className="flex items-center justify-between gap-2">
+                          <CardContent className="p-4 sm:p-5">
+                            <div className="flex items-start justify-between gap-2 sm:gap-3">
                               <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-sm font-bold text-foreground">{form.formNumber}</span>
-                                  <span className="text-sm text-muted-foreground">—</span>
-                                  <span className="text-sm font-medium text-foreground">{form.formName}</span>
+                                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                                  <span className="text-sm sm:text-base font-bold text-foreground">{form.formNumber}</span>
                                   {isFbar && (
                                     <Button
                                       size="sm"
-                                      className="ml-auto bg-teal-500 text-white text-xs"
+                                      className="ml-auto bg-teal-500 text-white text-xs sm:text-sm"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         trackEvent("fbar_fill_now_clicked", { page: "results" });
@@ -165,23 +264,27 @@ export default function Results() {
                                       }}
                                       data-testid="button-fbar-fill-now"
                                     >
-                                      <PenLine className="h-3.5 w-3.5 mr-1" />
+                                      <PenLine className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
                                       Fill Now
                                     </Button>
                                   )}
                                 </div>
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-muted-foreground">
-                                  <span className="flex items-center gap-1">
-                                    <Calendar className="h-3 w-3" />
-                                    {form.deadline}
-                                  </span>
-                                  <span className="text-border">·</span>
-                                  <span className="flex items-center gap-1">
-                                    <AlertCircle className="h-3 w-3 text-amber-500" />
-                                    <span className="text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}</span>
-                                  </span>
+                                <h3 className="text-sm sm:text-base font-semibold text-foreground mb-1">{form.formName}</h3>
+                                <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3">{form.description}</p>
+                                <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+                                  <div className="flex items-center gap-1.5">
+                                    <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
+                                    <span className="text-muted-foreground">Deadline:</span>
+                                    <span className="font-semibold text-foreground">{form.deadline}</span>
+                                  </div>
+                                  <div className="flex items-center gap-1 sm:gap-1.5 text-xs">
+                                    <AlertCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-500" />
+                                    <span className="text-muted-foreground">Penalty:</span>
+                                    <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
+                                  </div>
                                 </div>
                               </div>
+                              <CheckCircle className="h-5 w-5 text-teal-500 flex-shrink-0 mt-1" />
                             </div>
                           </CardContent>
                         </Card>
@@ -194,12 +297,15 @@ export default function Results() {
           </div>
         )}
         {results.triggeredForms.length === 0 && (
-          <Card className="border shadow-sm" data-testid="card-no-forms">
-            <CardContent className="p-6 text-center">
-              <CheckCircle className="h-8 w-8 text-emerald-500 mx-auto mb-3" />
-              <h3 className="text-base font-semibold text-foreground mb-1">No Additional Forms Identified</h3>
-              <p className="text-sm text-muted-foreground">
-                You may only need to file Form {results.taxForm}. Consult a CPA to confirm.
+          <Card className="border-0 shadow-md" data-testid="card-no-forms">
+            <CardContent className="p-8 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="h-7 w-7 text-emerald-500" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">No Additional Forms Identified</h3>
+              <p className="text-muted-foreground">
+                Based on your answers, you may only need to file your base return (Form {results.taxForm}).
+                Consult a CPA to confirm.
               </p>
             </CardContent>
           </Card>
@@ -337,55 +443,82 @@ export default function Results() {
       </div>
       <main className="px-4 sm:px-6 py-6 sm:py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-6 sm:mb-8">
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground mb-1" data-testid="text-results-title">
-              {isPersonalized ? "Your Tax Checklist" : "Your Compliance Results"}
+          <div className="mb-6 sm:mb-10">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 sm:mb-3" data-testid="text-results-title">
+              {isPersonalized ? "Your Personalized Tax Checklist" : "Your Compliance Results"}
             </h1>
-            {!isPersonalized && (
-              <p className="text-sm text-muted-foreground">
-                General guidance for your selected countries
-              </p>
+            <p className="text-sm sm:text-lg text-muted-foreground">
+              {isPersonalized
+                ? "Based on your answers, here are the forms, deadlines, and risks specific to your situation."
+                : "General guidance for your selected countries"}
+            </p>
+            {countries.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 mt-4">
+                <span className="text-sm text-muted-foreground">Countries:</span>
+                {countries.map(country => (
+                  <Badge key={country} variant="secondary" className="text-sm px-3 py-1 flex items-center gap-1.5">
+                    <CountryFlagByName countryName={country} className="w-5 h-4" /> {country}
+                  </Badge>
+                ))}
+              </div>
             )}
           </div>
 
           {isPersonalized && personalization && results && (
-            <div className="mb-6 sm:mb-8 p-4 sm:p-5 rounded-xl border border-teal-500/20 bg-teal-50/30 dark:bg-teal-950/10 cursor-pointer" onClick={handleCardClick} data-testid="card-profile-summary">
-              <h3 className="text-base sm:text-lg font-bold text-foreground mb-1" data-testid="text-residency">
-                {results.taxResidency} — Form {results.taxForm}
-              </h3>
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                {personalization.visaType && <span>{personalization.visaType}</span>}
-                {personalization.filingStatus && (
-                  <>
-                    <span className="text-border">·</span>
-                    <span>{personalization.filingStatus}</span>
-                  </>
-                )}
-                {personalization.yearsOnWorkVisa && (
-                  <>
-                    <span className="text-border">·</span>
-                    <span>{personalization.yearsOnWorkVisa} on visa</span>
-                  </>
-                )}
-                <span className="text-border">·</span>
-                <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-xs`} data-testid="badge-complexity">
-                  {complexityConfig[results.complexityLevel].label}
-                </Badge>
-                {(() => {
-                  const penalty = computePenaltyExposure(results.triggeredForms);
-                  if (penalty.totalMinimum === 0) return null;
-                  const formatted = penalty.totalMinimum.toLocaleString("en-US");
-                  return (
-                    <>
-                      <span className="text-border">·</span>
-                      <span className="font-semibold text-red-600 dark:text-red-400" data-testid="text-penalty-total">
-                        {penalty.hasVariablePenalties ? `$${formatted}+` : `$${formatted}`} penalty risk
-                      </span>
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
+            <Card className="mb-6 sm:mb-8 border-teal-500/30 bg-teal-950/10 cursor-pointer" onClick={handleCardClick} data-testid="card-profile-summary">
+              <CardHeader className="pb-2 sm:pb-3 px-4 sm:px-6 pt-4 sm:pt-6">
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
+                  <User className="h-5 w-5 text-teal-500" />
+                  Your Tax Profile
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-4 sm:px-6 pb-4 sm:pb-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                  {personalization.visaType && (
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+                        <Briefcase className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Visa Status</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.visaType}</p>
+                      </div>
+                    </div>
+                  )}
+                  {personalization.filingStatus && (
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                        <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Filing Status</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.filingStatus}</p>
+                      </div>
+                    </div>
+                  )}
+                  {personalization.yearsOnWorkVisa && (
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                        <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Time on Visa</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.yearsOnWorkVisa}</p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-500/10 flex items-center justify-center flex-shrink-0">
+                      <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-teal-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Tax Form</p>
+                      <p className="text-sm font-medium text-foreground">Form {results.taxForm}</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           )}
 
           {!isPersonalized && (
@@ -416,9 +549,9 @@ export default function Results() {
 
           {isPersonalized && results ? renderPersonalizedResults() : renderGenericComplianceContent()}
 
-          <p className="mt-10 text-xs text-muted-foreground text-center">
-            This does not constitute tax or legal advice. Consult a qualified professional.
-          </p>
+          <div className="mt-12 p-4 border border-border rounded-lg bg-muted/30">
+            <p className="text-sm text-muted-foreground italic text-center">This information does not constitute tax or legal advice. Please consult a qualified tax professional for additional queries.</p>
+          </div>
         </div>
       </main>
       <TaxCopilot
