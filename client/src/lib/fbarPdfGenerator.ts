@@ -330,68 +330,15 @@ class FbarPdfBuilder {
     this.y += 10;
   }
 
-  private drawPartIVFields() {
-    this.doc.setTextColor(160);
-    this.drawFieldRow([
-      { item: "34", label: "Last name or organization name of account owner", value: "" },
-    ]);
-    this.drawFieldRow([
-      { item: "35", label: "Tax Identification Number of account owner", value: "", widthRatio: 2 },
-      { item: "35a", label: "TIN type", value: "", widthRatio: 1 },
-    ]);
-    this.drawFieldRow([
-      { item: "36", label: "First name", value: "", widthRatio: 2 },
-      { item: "37", label: "M.I.", value: "", widthRatio: 0.5 },
-      { item: "37a", label: "Suffix", value: "", widthRatio: 0.7 },
-    ]);
-    this.drawFieldRow([
-      { item: "38", label: "Mailing address (number, street, apt. or suite no.)", value: "" },
-    ]);
-    this.drawFieldRow([
-      { item: "39", label: "City", value: "", widthRatio: 3 },
-      { item: "40", label: "State", value: "", widthRatio: 1 },
-      { item: "41", label: "ZIP/Postal Code", value: "", widthRatio: 1.5 },
-      { item: "42", label: "Country", value: "", widthRatio: 2 },
-    ]);
-    this.drawFieldRow([
-      { item: "43", label: "Filer\u2019s title for position giving signature authority", value: "" },
-    ]);
-    this.doc.setTextColor(0);
-  }
-
-  private drawPartVFields() {
-    this.doc.setTextColor(160);
-    this.drawFieldRow([
-      { item: "34", label: "Organization name of account owner", value: "" },
-    ]);
-    this.drawFieldRow([
-      { item: "35", label: "Tax Identification Number of account owner", value: "", widthRatio: 2 },
-      { item: "35a", label: "TIN type", value: "", widthRatio: 1 },
-    ]);
-    this.drawFieldRow([
-      { item: "38", label: "Mailing address (number, street, apt. or suite no.)", value: "" },
-    ]);
-    this.drawFieldRow([
-      { item: "39", label: "City", value: "", widthRatio: 3 },
-      { item: "40", label: "State", value: "", widthRatio: 1 },
-      { item: "41", label: "ZIP/Postal Code", value: "", widthRatio: 1.5 },
-      { item: "42", label: "Country", value: "", widthRatio: 2 },
-    ]);
-    this.doc.setTextColor(0);
-  }
-
   private drawSkippedSections() {
     this.drawNASection(
       "Part IV  Information on Financial Account(s) Where Filer Has Signature Authority but No Financial Interest (Items 15\u201323, 34\u201343)",
       "Not applicable \u2014 individual filing with financial interest only"
     );
-    this.drawPartIVFields();
-
     this.drawNASection(
       "Part V  Information on Financial Account(s) of United States Person in Consolidated Report (Items 15\u201323, 34\u201342)",
       "Not applicable \u2014 individual filing"
     );
-    this.drawPartVFields();
   }
 
   private drawSignature() {

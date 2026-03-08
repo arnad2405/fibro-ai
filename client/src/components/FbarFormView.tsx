@@ -444,114 +444,6 @@ function AccountSection({
   );
 }
 
-function SignatureAuthFields({ dimmed }: { dimmed: boolean }) {
-  return (
-    <div className={dimmed ? "opacity-50" : ""}>
-      <p className="text-xs text-muted-foreground ml-10 mb-1 font-medium">
-        Items 34–37a: Account owner name
-      </p>
-      <FormField
-        item="34"
-        label="Last name or organization name of account owner"
-        value={undefined}
-        tooltip="Enter the name of the account owner. If the owner is an entity, enter the name here and leave Items 36, 37, 37a blank."
-        fieldId="part-iv-owner-last-name"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="35"
-        label="Tax Identification Number of account owner"
-        value={undefined}
-        tooltip="Enter the Taxpayer Identification Number of the account owner"
-        fieldId="part-iv-owner-tin"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="35a"
-        label="TIN type"
-        value={undefined}
-        tooltip="SSN/ITIN, EIN, or Foreign"
-        fieldId="part-iv-owner-tin-type"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="36"
-        label="First name"
-        value={undefined}
-        tooltip="First name of account owner (leave blank if entity)"
-        fieldId="part-iv-owner-first-name"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="37"
-        label="Middle initial"
-        value={undefined}
-        tooltip="Middle initial of account owner"
-        fieldId="part-iv-owner-middle-initial"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="37a"
-        label="Suffix"
-        value={undefined}
-        tooltip="Suffix of account owner (Jr., Sr., III, etc.)"
-        fieldId="part-iv-owner-suffix"
-        dimmed={dimmed}
-      />
-      <p className="text-xs text-muted-foreground ml-10 mt-2 mb-1 font-medium">
-        Items 38–42: Account owner mailing address
-      </p>
-      <FormField
-        item="38"
-        label="Mailing address (number, street, and apt. or suite no.)"
-        value={undefined}
-        tooltip="Street address of the account owner"
-        fieldId="part-iv-owner-street"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="39"
-        label="City"
-        value={undefined}
-        tooltip="City of account owner's address"
-        fieldId="part-iv-owner-city"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="40"
-        label="State"
-        value={undefined}
-        tooltip="State of account owner's address"
-        fieldId="part-iv-owner-state"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="41"
-        label="ZIP/Postal Code"
-        value={undefined}
-        tooltip="ZIP or postal code of account owner"
-        fieldId="part-iv-owner-zip"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="42"
-        label="Country"
-        value={undefined}
-        tooltip="Country of account owner"
-        fieldId="part-iv-owner-country"
-        dimmed={dimmed}
-      />
-      <FormField
-        item="43"
-        label="Filer's title for position which gives signature authority"
-        value={undefined}
-        tooltip="Enter filer's title for the position which gives them signature authority over the owner's account"
-        fieldId="part-iv-filer-title"
-        dimmed={dimmed}
-      />
-    </div>
-  );
-}
 
 export function FbarFormView({ data }: FbarFormViewProps) {
   const { filerInfo, accounts, reportingYear } = data;
@@ -820,15 +712,9 @@ export function FbarFormView({ data }: FbarFormViewProps) {
               subtitle="Items 15–23, 34–43"
             />
             <NotApplicableNote
-              text="Not applicable — individual filing with financial interest only. If you have signature authority over accounts belonging to another person or entity, complete Items 15–23 for each account and Items 34–43 for each account owner."
+              text="Not applicable — individual filing with financial interest only"
               testId="text-part-iv-na"
             />
-            <div className="px-1">
-              <p className="text-xs text-muted-foreground ml-10 mb-2 italic">
-                Items 15–23: Same account fields as Part II (shown above)
-              </p>
-              <SignatureAuthFields dimmed />
-            </div>
           </div>
 
           {/* ═══════════ PART V — CONSOLIDATED REPORT ═══════════ */}
@@ -838,78 +724,9 @@ export function FbarFormView({ data }: FbarFormViewProps) {
               subtitle="Items 15–23, 34–42"
             />
             <NotApplicableNote
-              text="Not applicable — individual filing. Consolidated reports are filed by a U.S. parent corporation with a greater than 50% interest in entities required to file."
+              text="Not applicable — individual filing"
               testId="text-part-v-na"
             />
-            <div className="px-1 opacity-50">
-              <p className="text-xs text-muted-foreground ml-10 mb-2 italic">
-                Items 15–23: Same account fields as Part II
-              </p>
-              <FormField
-                item="34"
-                label="Organization name of account owner"
-                value={undefined}
-                tooltip="Enter the entity name of the account owner as shown on the books of the financial institution"
-                fieldId="part-v-org-name"
-                dimmed
-              />
-              <FormField
-                item="35"
-                label="Tax Identification Number of account owner"
-                value={undefined}
-                tooltip="Taxpayer identification number (TIN) of the entity"
-                fieldId="part-v-tin"
-                dimmed
-              />
-              <FormField
-                item="35a"
-                label="TIN type"
-                value={undefined}
-                tooltip="EIN or other TIN type"
-                fieldId="part-v-tin-type"
-                dimmed
-              />
-              <FormField
-                item="38"
-                label="Mailing address (number, street, and apt. or suite no.)"
-                value={undefined}
-                tooltip="Mailing address of the account owner entity"
-                fieldId="part-v-street"
-                dimmed
-              />
-              <FormField
-                item="39"
-                label="City"
-                value={undefined}
-                tooltip="City of entity's mailing address"
-                fieldId="part-v-city"
-                dimmed
-              />
-              <FormField
-                item="40"
-                label="State"
-                value={undefined}
-                tooltip="State of entity's mailing address"
-                fieldId="part-v-state"
-                dimmed
-              />
-              <FormField
-                item="41"
-                label="ZIP/Postal Code"
-                value={undefined}
-                tooltip="ZIP or postal code of entity's mailing address"
-                fieldId="part-v-zip"
-                dimmed
-              />
-              <FormField
-                item="42"
-                label="Country"
-                value={undefined}
-                tooltip="Country of entity's mailing address"
-                fieldId="part-v-country"
-                dimmed
-              />
-            </div>
           </div>
 
           {/* ═══════════ SIGNATURE ═══════════ */}
