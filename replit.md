@@ -106,7 +106,7 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 ## Decision Engine Test Suite
 - **Location**: `client/src/lib/__tests__/questionnaireEngine.test.ts`
 - **Runner**: Vitest (`npx vitest run client/src/lib/__tests__/questionnaireEngine.test.ts`)
-- **Coverage**: 88 tests across 16 test groups covering:
+- **Coverage**: 91 tests across 16 test groups covering:
   - Tax residency determination (all visa × years × filing status combinations)
   - MFJ residency election for NRA scenarios
   - Form triggering logic for all 7 forms (FBAR, 8938, 8621, 8833, 5471, 3520, 3520-A)

@@ -123,13 +123,21 @@ export function getFATCAThreshold(filingStatus?: string): { endOfYear: string; a
 export function getDynamicQuestion(question: QuestionDef, answers: QuestionnaireAnswers): QuestionDef {
   if (question.id === "foreignAssetsAboveFATCA" && answers.filingStatus) {
     const t = getFATCAThreshold(answers.filingStatus);
-    return {
-      ...question,
-      questionText: answers.filingStatus === "Married Filing Jointly"
-        ? `Do your total foreign financial assets (combined with your spouse's) exceed ${t.endOfYear}?`
-        : `Do your total foreign financial assets exceed ${t.endOfYear}?`,
-      contextLine: `Based on your filing status (${answers.filingStatus}), you must report if foreign assets exceed ${t.endOfYear} at year-end or ${t.anyTime} at any point during the year.`,
-    };
+    const isMFJ = answers.filingStatus === "Married Filing Jointly";
+    const questionText = isMFJ
+      ? `Do your total foreign financial assets (combined with your spouse's) exceed ${t.endOfYear}?`
+      : `Do your total foreign financial assets exceed ${t.endOfYear}?`;
+
+    let contextLine: string;
+    if (answers.hasForeignAccounts === false) {
+      contextLine = `FATCA covers more than bank accounts — it includes foreign stocks, partnership interests, and other financial instruments. Based on your filing status, you must report if these assets exceed ${t.endOfYear} at year-end or ${t.anyTime} at any point during the year.`;
+    } else if (answers.foreignAccountsExceed10k === false) {
+      contextLine = `Even though your account balances were under $10,000, FATCA covers a broader set of assets beyond accounts — including foreign stocks, funds, and other financial instruments. Report if total foreign assets exceed ${t.endOfYear} at year-end or ${t.anyTime} at any point.`;
+    } else {
+      contextLine = `Based on your filing status (${answers.filingStatus}), you must report if foreign assets exceed ${t.endOfYear} at year-end or ${t.anyTime} at any point during the year.`;
+    }
+
+    return { ...question, questionText, contextLine };
   }
   return question;
 }

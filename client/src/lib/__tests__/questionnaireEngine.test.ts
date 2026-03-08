@@ -521,6 +521,27 @@ describe("Dynamic Question Text (getDynamicQuestion)", () => {
     const dynamic = getDynamicQuestion(q, { filingStatus: "Married Filing Separately" });
     expect(dynamic.questionText).toContain("$50,000");
   });
+
+  it("clarifies broader scope when hasForeignAccounts=false", () => {
+    const q = getQuestionDef("foreignAssetsAboveFATCA")!;
+    const dynamic = getDynamicQuestion(q, { filingStatus: "Single", hasForeignAccounts: false });
+    expect(dynamic.contextLine).toContain("more than bank accounts");
+    expect(dynamic.contextLine).toContain("foreign stocks");
+  });
+
+  it("clarifies broader scope when foreignAccountsExceed10k=false", () => {
+    const q = getQuestionDef("foreignAssetsAboveFATCA")!;
+    const dynamic = getDynamicQuestion(q, { filingStatus: "Single", hasForeignAccounts: true, foreignAccountsExceed10k: false });
+    expect(dynamic.contextLine).toContain("under $10,000");
+    expect(dynamic.contextLine).toContain("broader set of assets");
+  });
+
+  it("uses standard context when foreignAccountsExceed10k=true", () => {
+    const q = getQuestionDef("foreignAssetsAboveFATCA")!;
+    const dynamic = getDynamicQuestion(q, { filingStatus: "Single", hasForeignAccounts: true, foreignAccountsExceed10k: true });
+    expect(dynamic.contextLine).toContain("Based on your filing status");
+    expect(dynamic.contextLine).not.toContain("broader");
+  });
 });
 
 describe("FATCA Threshold (getFATCAThreshold)", () => {
