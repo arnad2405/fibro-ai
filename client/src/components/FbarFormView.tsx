@@ -328,7 +328,7 @@ export function FbarFormView({ data }: FbarFormViewProps) {
                 Report of Foreign Bank and Financial Accounts (FBAR)
               </p>
             </div>
-            <div className="flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-4 flex-wrap">
               <div className="text-right">
                 <p className="text-xs text-muted-foreground uppercase tracking-wide">
                   Filing Type
@@ -338,6 +338,17 @@ export function FbarFormView({ data }: FbarFormViewProps) {
                   data-testid="value-filing-type"
                 >
                   Initial
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
+                  Calendar Year
+                </p>
+                <p
+                  className="text-sm font-medium text-foreground"
+                  data-testid="value-calendar-year"
+                >
+                  {reportingYear}
                 </p>
               </div>
             </div>
@@ -375,113 +386,113 @@ export function FbarFormView({ data }: FbarFormViewProps) {
           <div>
             <SectionHeader
               title="Part I — Filer Information"
-              subtitle="Items 1 through 14"
+              subtitle="Items 2 through 14b"
             />
             <div className="px-1">
               <FormField
-                item="1"
-                label="Calendar Year Reported"
-                value={reportingYear}
-                tooltip="The calendar year for which the FBAR is being filed"
-                fieldId="filer-calendar-year"
-              />
-              <FormField
                 item="2"
-                label="Type of Filer"
-                value={data.filerType || "Individual"}
-                tooltip="Individual, Corporation, Partnership, Consolidated, or Other"
+                label="Type of filer"
+                value={data.filerType || "a. Individual"}
+                tooltip="a. Individual, b. Partnership, c. Corporation, d. Consolidation, e. Fiduciary or Other"
                 fieldId="filer-type"
               />
               <FormField
                 item="3"
-                label="Taxpayer Identification Number (TIN)"
+                label="U.S. Taxpayer Identification Number (TIN)"
                 value={filerInfo.tinNumber}
-                tooltip="Enter your SSN, ITIN, or EIN. This is used to identify the filer."
+                tooltip="Filer's SSN, ITIN, or EIN"
                 fieldId="filer-tin"
               />
               <FormField
                 item="3a"
-                label="TIN Type"
+                label="TIN type"
                 value={filerInfo.tinType}
-                tooltip="The type of taxpayer identification number: SSN/ITIN, EIN, or Foreign"
+                tooltip="SSN/ITIN, EIN, or Foreign"
                 fieldId="filer-tin-type"
               />
               <FormField
-                item="4"
-                label="Last Name or Organization Name"
-                value={filerInfo.lastName}
-                tooltip="Enter the filer's last name. For organizations, enter the organization name."
-                fieldId="filer-last-name"
-              />
-              <FormField
                 item="5"
-                label="First Name"
-                value={filerInfo.firstName}
-                tooltip="Enter the filer's first name"
-                fieldId="filer-first-name"
+                label="Individual's date of birth"
+                value={formatDate(filerInfo.dateOfBirth)}
+                tooltip="Date of birth in MM/DD/YYYY format"
+                fieldId="filer-dob"
               />
               <FormField
                 item="6"
-                label="Middle Initial"
-                value={filerInfo.middleInitial || undefined}
-                tooltip="Enter the filer's middle initial"
-                fieldId="filer-middle-initial"
+                label="Last name or organization name"
+                value={filerInfo.lastName}
+                tooltip="Filer's last name. For organizations, enter the organization name."
+                fieldId="filer-last-name"
               />
               <FormField
                 item="7"
+                label="First name"
+                value={filerInfo.firstName}
+                tooltip="Filer's first name"
+                fieldId="filer-first-name"
+              />
+              <FormField
+                item="8"
+                label="Middle initial"
+                value={filerInfo.middleInitial || undefined}
+                tooltip="Filer's middle initial"
+                fieldId="filer-middle-initial"
+              />
+              <FormField
+                item="8a"
                 label="Suffix"
                 value={filerInfo.suffix || undefined}
                 tooltip="Suffix such as Jr., Sr., III, etc."
                 fieldId="filer-suffix"
               />
               <FormField
-                item="8"
-                label="Number and Street Address"
+                item="9"
+                label="Mailing address (number, street, and apt. or suite no.)"
                 value={filerInfo.street}
-                tooltip="Enter the filer's current street address"
+                tooltip="Filer's current street address. U.S. residents must enter a street address, not a P.O. box."
                 fieldId="filer-street"
               />
               <FormField
-                item="9"
+                item="10"
                 label="City"
                 value={filerInfo.city}
-                tooltip="Enter the city of the filer's address"
+                tooltip="City of filer's address"
                 fieldId="filer-city"
               />
               <FormField
-                item="10"
+                item="11"
                 label="State"
                 value={filerInfo.state}
-                tooltip="Enter the state or province of the filer's address"
+                tooltip="State of filer's address"
                 fieldId="filer-state"
               />
               <FormField
-                item="11"
-                label="ZIP / Postal Code"
+                item="12"
+                label="ZIP/Postal Code"
                 value={filerInfo.zip}
-                tooltip="Enter the ZIP or postal code of the filer's address"
+                tooltip="ZIP or postal code of filer's address"
                 fieldId="filer-zip"
               />
               <FormField
-                item="12"
+                item="13"
                 label="Country"
                 value={filerInfo.country}
-                tooltip="Enter the country of the filer's address"
+                tooltip="Country of filer's address"
                 fieldId="filer-country"
               />
-              <FormField
-                item="13"
-                label="Date of Birth"
-                value={formatDate(filerInfo.dateOfBirth)}
-                tooltip="Enter the filer's date of birth (MM/DD/YYYY)"
-                fieldId="filer-dob"
+              <CheckboxField
+                item="14a"
+                label="Financial interest in 25 or more financial accounts?"
+                checked={accounts.length >= 25}
+                tooltip="Check if the filer had a financial interest in 25 or more foreign financial accounts during the calendar year"
+                fieldId="filer-25plus-interest"
               />
-              <FormField
-                item="14"
-                label="Number of Financial Accounts"
-                value={String(accounts.length)}
-                tooltip="Total number of foreign financial accounts being reported"
-                fieldId="filer-num-accounts"
+              <CheckboxField
+                item="14b"
+                label="Signature authority over 25 or more financial accounts?"
+                checked={false}
+                tooltip="Check if the filer had signature authority over (but no financial interest in) 25 or more foreign financial accounts"
+                fieldId="filer-25plus-signature"
               />
             </div>
           </div>

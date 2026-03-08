@@ -100,13 +100,14 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - **Screens**: Intro → Name (+ suffix) → DOB → TIN → Address → Add Account (repeatable, includes institution address) → Account List → Review → Pre-filled Form Preview
 - **Types**: `FbarFilerInfo` (with suffix), `FbarAccount` (with institution address fields), `FbarFormData` defined in `shared/schema.ts`
 - **Form Preview — exact FinCEN 114 replica**:
-  - Item numbers match the real BSA E-Filing form exactly so users can copy-paste directly
-  - Part I (Items 1–14): Calendar Year, Type of Filer, TIN, Name (last/first/MI/suffix), Address, DOB, Number of Accounts
-  - Part II (Items 15–23): Account value, type, institution name, account number, full institution address (street/city/state/zip/country)
+  - Item numbers match the official FinCEN Line Item Filing Instructions exactly so users can copy-paste directly into BSA E-Filing
+  - Header: Filing Type (Initial/Amended) + Calendar Year (not numbered items)
+  - Part I (Items 2–14b): Type of filer (2), TIN/TIN type (3/3a), DOB (5), Name last/first/MI/suffix (6/7/8/8a), Address street/city/state/ZIP/country (9/10/11/12/13), 25+ accounts interest/signature (14a/14b)
+  - Part II (Items 15–23): Max value/unknown (15/15a), account type/other (16/16a), institution name (17), account number (18), institution address street/city/state/ZIP/country (19/20/21/22/23)
   - Part III (Items 15–33): Same as Part II + joint owner details placeholder (Items 24–33)
   - Part IV/V shown as "Not applicable — individual filing"
   - Copy-to-clipboard button on each field value, "Copy All" button, info tooltips
-  - Downloadable PDF via jspdf (`client/src/lib/fbarPdfGenerator.ts`)
+  - Downloadable PDF via jspdf with bordered field boxes matching government form style (`client/src/lib/fbarPdfGenerator.ts`)
 - **Data passing**: Module-level `setFbarPreviewData()` passes data from questionnaire to preview (no server round-trip, PII stays client-side)
 - **Screening data flow**: Personalization answers (visa type, filing status, years on visa, selected countries) flow into FBAR via `FbarScreeningData` on `FbarFormData.screening`; displayed in form header (web) and PDF "Tax Profile" line
 - **Smart defaults**: TIN type inferred from visa/years (Green Card→SSN, Student/F-1/J-1→ITIN, work visa <1yr→ITIN); single selected country pre-fills account country; reporting year 2024, filer type Individual, country defaults to US
