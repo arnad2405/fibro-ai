@@ -231,7 +231,7 @@ describe("Form Triggering — Form 8938 (FATCA)", () => {
 });
 
 describe("Form Triggering — Form 8621 (PFIC)", () => {
-  it("triggers when hasNonUSMutualFunds=true (no residency gate)", () => {
+  it("triggers when hasNonUSMutualFunds=true AND resident", () => {
     const r = computeResults(makeAnswers({ hasNonUSMutualFunds: true }), []);
     expect(formNumbers(r)).toContain("Form 8621");
   });
@@ -296,6 +296,17 @@ describe("Form Triggering — Form 5471 (Foreign Corporation)", () => {
     const r = computeResults(makeAnswers({ ownsForeignEntity: false }), []);
     expect(formNumbers(r)).not.toContain("Form 5471");
   });
+
+  it("does NOT trigger for Non-Resident Alien", () => {
+    const r = computeResults(makeAnswers({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Single",
+      ownsForeignEntity: true,
+    }), []);
+    expect(r.taxResidency).toBe("Non-Resident Alien");
+    expect(formNumbers(r)).not.toContain("Form 5471");
+  });
 });
 
 describe("Form Triggering — Form 3520 / 3520-A (Foreign Trust)", () => {
@@ -307,6 +318,18 @@ describe("Form Triggering — Form 3520 / 3520-A (Foreign Trust)", () => {
 
   it("does NOT trigger when isBeneficiaryForeignTrust=false", () => {
     const r = computeResults(makeAnswers({ isBeneficiaryForeignTrust: false }), []);
+    expect(formNumbers(r)).not.toContain("Form 3520");
+    expect(formNumbers(r)).not.toContain("Form 3520-A");
+  });
+
+  it("does NOT trigger for Non-Resident Alien", () => {
+    const r = computeResults(makeAnswers({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Single",
+      isBeneficiaryForeignTrust: true,
+    }), []);
+    expect(r.taxResidency).toBe("Non-Resident Alien");
     expect(formNumbers(r)).not.toContain("Form 3520");
     expect(formNumbers(r)).not.toContain("Form 3520-A");
   });
@@ -327,6 +350,17 @@ describe("Form Triggering — Form 3520 (Large Gift)", () => {
 
   it("does NOT trigger when receivedLargeGiftFromNonUS=false", () => {
     const r = computeResults(makeAnswers({ receivedLargeGiftFromNonUS: false }), []);
+    expect(formNumbers(r)).not.toContain("Form 3520");
+  });
+
+  it("does NOT trigger for Non-Resident Alien", () => {
+    const r = computeResults(makeAnswers({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Single",
+      receivedLargeGiftFromNonUS: true,
+    }), []);
+    expect(r.taxResidency).toBe("Non-Resident Alien");
     expect(formNumbers(r)).not.toContain("Form 3520");
   });
 
@@ -372,6 +406,14 @@ describe("Complexity Level", () => {
       hasNonUSMutualFunds: true,
       ownsForeignEntity: true,
     }), []);
+    expect(r.complexityLevel).toBe("moderate");
+  });
+
+  it("moderate when trust triggers 2 forms (3520-A + 3520)", () => {
+    const r = computeResults(makeAnswers({
+      isBeneficiaryForeignTrust: true,
+    }), []);
+    expect(r.triggeredForms.length).toBe(2);
     expect(r.complexityLevel).toBe("moderate");
   });
 
@@ -663,7 +705,7 @@ describe("Real-World Regression Scenarios", () => {
     expect(r.triggeredForms.length).toBe(0);
   });
 
-  it("NRA with everything: only non-residency-gated forms trigger (5471, 3520, 3520-A)", () => {
+  it("NRA with everything: ZERO forms trigger (all forms require U.S. person status)", () => {
     const r = computeResults(makeAnswers({
       visaType: "Student/exchange visa (F-1, J-1, OPT)",
       yearsOnWorkVisa: "1-2 years",
@@ -678,10 +720,28 @@ describe("Real-World Regression Scenarios", () => {
       receivedLargeGiftFromNonUS: true,
     }), treatyCountry);
     expect(r.taxResidency).toBe("Non-Resident Alien");
-    expect(formNumbers(r)).not.toContain("FinCEN 114");
-    expect(formNumbers(r)).not.toContain("Form 8938");
-    expect(formNumbers(r)).not.toContain("Form 8621");
-    expect(formNumbers(r)).not.toContain("Form 8833");
+    expect(r.triggeredForms.length).toBe(0);
+  });
+
+  it("NRA who elects MFJ gets ALL forms (becomes U.S. person)", () => {
+    const r = computeResults(makeAnswers({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Married Filing Jointly",
+      hasForeignAccounts: true,
+      foreignAccountsExceed10k: true,
+      foreignAssetsAboveFATCA: true,
+      hasNonUSMutualFunds: true,
+      hasHomeCountryRetirement: true,
+      ownsForeignEntity: true,
+      isBeneficiaryForeignTrust: true,
+      receivedLargeGiftFromNonUS: true,
+    }), treatyCountry);
+    expect(r.taxResidency).toBe("Resident Alien (MFJ election)");
+    expect(formNumbers(r)).toContain("FinCEN 114");
+    expect(formNumbers(r)).toContain("Form 8938");
+    expect(formNumbers(r)).toContain("Form 8621");
+    expect(formNumbers(r)).toContain("Form 8833");
     expect(formNumbers(r)).toContain("Form 5471");
     expect(formNumbers(r)).toContain("Form 3520");
     expect(formNumbers(r)).toContain("Form 3520-A");

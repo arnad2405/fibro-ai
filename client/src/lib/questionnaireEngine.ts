@@ -252,10 +252,8 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   const residency = determineTaxResidency(answers);
   const isResident = residency.isResident;
   const forms: TriggeredForm[] = [];
-  let formCount = 0;
 
   if (answers.foreignAccountsExceed10k === true && isResident) {
-    formCount++;
     forms.push({
       formNumber: "FinCEN 114",
       formName: "FBAR — Report of Foreign Bank Accounts",
@@ -267,7 +265,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   }
 
   if (answers.foreignAssetsAboveFATCA === true && isResident) {
-    formCount++;
     const isMFJ = answers.filingStatus === "Married Filing Jointly";
     const threshold = isMFJ ? "$100,000 (end of year) / $150,000 (any time)" : "$50,000 (end of year) / $75,000 (any time)";
     forms.push({
@@ -281,7 +278,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   }
 
   if (answers.hasNonUSMutualFunds === true && isResident) {
-    formCount++;
     forms.push({
       formNumber: "Form 8621",
       formName: "PFIC — Passive Foreign Investment Company",
@@ -295,7 +291,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   if (answers.hasHomeCountryRetirement === true && isResident) {
     const treatyCountries = selectedCountries.filter(c => usTreatyCountries.has(c));
     if (treatyCountries.length > 0) {
-      formCount++;
       forms.push({
         formNumber: "Form 8833",
         formName: "Treaty-Based Return Position",
@@ -308,8 +303,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     }
   }
 
-  if (answers.ownsForeignEntity === true) {
-    formCount++;
+  if (answers.ownsForeignEntity === true && isResident) {
     forms.push({
       formNumber: "Form 5471",
       formName: "Information Return — U.S. Persons with Foreign Corporations",
@@ -321,8 +315,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
-  if (answers.isBeneficiaryForeignTrust === true) {
-    formCount++;
+  if (answers.isBeneficiaryForeignTrust === true && isResident) {
     forms.push({
       formNumber: "Form 3520-A",
       formName: "Annual Information Return of Foreign Trust with a U.S. Owner",
@@ -343,8 +336,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
-  if (answers.receivedLargeGiftFromNonUS === true) {
-    formCount++;
+  if (answers.receivedLargeGiftFromNonUS === true && isResident) {
     const hasForm3520 = forms.some(f => f.formNumber === "Form 3520");
     if (!hasForm3520) {
       forms.push({
@@ -360,9 +352,10 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   }
 
   let complexityLevel: ComplexityLevel;
-  if (formCount <= 1) {
+  const actualFormCount = forms.length;
+  if (actualFormCount <= 1) {
     complexityLevel = "simple";
-  } else if (formCount <= 3) {
+  } else if (actualFormCount <= 3) {
     complexityLevel = "moderate";
   } else {
     complexityLevel = "complex";

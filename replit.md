@@ -84,7 +84,7 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 
 ### Form Mapping Accuracy Rules
 - **MFJ residency election**: Non-Resident Aliens (F-1 < 5 years, work visa < 1 year) who select "Married Filing Jointly" are treated as Resident Aliens via IRC Section 6013(g) election — shown as "Resident Alien (MFJ election)"
-- **Residency gating**: FBAR (FinCEN 114), Form 8938 (FATCA), Form 8621 (PFIC), and Form 8833 (Treaty) only trigger for Resident Aliens — non-resident aliens filing 1040-NR are excluded
+- **Residency gating**: ALL information reporting forms (FBAR, 8938, 8621, 8833, 5471, 3520, 3520-A) only trigger for Resident Aliens — non-resident aliens are not "U.S. persons" under IRC §7701(a)(30) and have no obligation to file any of these forms
 - **No base form in list**: Form 1040/1040-NR is shown in the Tax Residency card at the top; urgency group labels say "Due with Your Form 1040 Return" (or 1040-NR) instead
 - **No Form 1116**: Foreign Tax Credit removed — having foreign accounts doesn't mean you paid foreign taxes; doesn't fit compliance-first focus
 - **No auto-detected concept**: `isAutoInferred` removed; all forms are directly triggered by user answers
@@ -106,7 +106,7 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 ## Decision Engine Test Suite
 - **Location**: `client/src/lib/__tests__/questionnaireEngine.test.ts`
 - **Runner**: Vitest (`npx vitest run client/src/lib/__tests__/questionnaireEngine.test.ts`)
-- **Coverage**: 83 tests across 16 test groups covering:
+- **Coverage**: 88 tests across 16 test groups covering:
   - Tax residency determination (all visa × years × filing status combinations)
   - MFJ residency election for NRA scenarios
   - Form triggering logic for all 7 forms (FBAR, 8938, 8621, 8833, 5471, 3520, 3520-A)
