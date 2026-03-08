@@ -197,7 +197,7 @@ export default function Home() {
               data-testid="badge-penalty-warning"
             >
               <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
-              <span className="text-amber-300/90 text-xs sm:text-sm font-medium">Non-compliance penalties start at $10,000</span>
+              <span className="text-amber-300/90 text-xs sm:text-sm font-medium">Avoid penalties of $10,000+ per form missed</span>
             </div>
           </div>
         </div>
