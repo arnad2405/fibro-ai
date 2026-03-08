@@ -84,7 +84,7 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5" />
-            <span className="font-medium">Get early access to Fibro.ai</span>
+            <span className="font-medium">Get early access to Fibro AI</span>
           </div>
           <Button 
             size="sm" 
@@ -108,7 +108,7 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h2 className="text-2xl font-bold text-foreground mb-2">Join the Waitlist</h2>
-                <p className="text-muted-foreground">Be among the first to experience Fibro.ai and get personalized cross-border tax guidance.</p>
+                <p className="text-muted-foreground">Be among the first to experience Fibro AI and get personalized cross-border tax guidance.</p>
               </div>
               <button 
                 onClick={() => setShowModal(false)}
