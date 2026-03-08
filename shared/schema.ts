@@ -147,11 +147,20 @@ export interface FbarAccount {
   isJointlyOwned: boolean;
 }
 
+export interface FbarScreeningData {
+  filingStatus: string;
+  visaType: string;
+  taxResidency: string;
+  taxForm: string;
+  selectedCountries: string[];
+}
+
 export interface FbarFormData {
   reportingYear: string;
   filerType: string;
   filerInfo: FbarFilerInfo;
   accounts: FbarAccount[];
+  screening?: FbarScreeningData;
 }
 
 export const chatbotQuestions = pgTable("chatbot_questions", {
