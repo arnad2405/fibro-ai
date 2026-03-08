@@ -125,7 +125,9 @@ export function getDynamicQuestion(question: QuestionDef, answers: Questionnaire
     const t = getFATCAThreshold(answers.filingStatus);
     return {
       ...question,
-      questionText: `Do your total foreign financial assets exceed ${t.endOfYear}?`,
+      questionText: answers.filingStatus === "Married Filing Jointly"
+        ? `Do your total foreign financial assets (combined with your spouse's) exceed ${t.endOfYear}?`
+        : `Do your total foreign financial assets exceed ${t.endOfYear}?`,
       contextLine: `Based on your filing status (${answers.filingStatus}), you must report if foreign assets exceed ${t.endOfYear} at year-end or ${t.anyTime} at any point during the year.`,
     };
   }
