@@ -384,3 +384,42 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     complexityLevel,
   };
 }
+
+export interface PenaltyExposure {
+  totalMinimum: number;
+  hasVariablePenalties: boolean;
+  breakdown: { formNumber: string; amount: number; isMinimum: boolean }[];
+}
+
+const fixedPenaltyAmounts: Record<string, number> = {
+  "FinCEN 114": 10000,
+  "Form 8938": 10000,
+  "Form 8833": 1000,
+  "Form 5471": 10000,
+  "Form 3520-A": 10000,
+};
+
+const variablePenaltyForms = new Set(["Form 3520"]);
+const noDollarPenaltyForms = new Set(["Form 8621"]);
+
+export function computePenaltyExposure(triggeredForms: TriggeredForm[]): PenaltyExposure {
+  const breakdown: PenaltyExposure["breakdown"] = [];
+  let totalMinimum = 0;
+  let hasVariablePenalties = false;
+
+  for (const form of triggeredForms) {
+    if (noDollarPenaltyForms.has(form.formNumber)) continue;
+
+    if (fixedPenaltyAmounts[form.formNumber] !== undefined) {
+      const amount = fixedPenaltyAmounts[form.formNumber];
+      breakdown.push({ formNumber: form.formNumber, amount, isMinimum: false });
+      totalMinimum += amount;
+    } else if (variablePenaltyForms.has(form.formNumber)) {
+      breakdown.push({ formNumber: form.formNumber, amount: 10000, isMinimum: true });
+      totalMinimum += 10000;
+      hasVariablePenalties = true;
+    }
+  }
+
+  return { totalMinimum, hasVariablePenalties, breakdown };
+}

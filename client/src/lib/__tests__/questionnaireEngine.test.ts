@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { QuestionnaireAnswers } from "@shared/schema";
 import {
   computeResults,
+  computePenaltyExposure,
   getNextQuestion,
   getDynamicQuestion,
   getFATCAThreshold,
@@ -661,5 +662,68 @@ describe("Real-World Regression Scenarios", () => {
     expect(formNumbers(r)).toContain("Form 5471");
     expect(formNumbers(r)).toContain("Form 3520");
     expect(formNumbers(r)).toContain("Form 3520-A");
+  });
+});
+
+describe("Penalty Exposure Calculation", () => {
+  it("returns $0 when no forms triggered", () => {
+    const r = computeResults(makeAnswers({}), []);
+    const penalty = computePenaltyExposure(r.triggeredForms);
+    expect(penalty.totalMinimum).toBe(0);
+    expect(penalty.breakdown).toHaveLength(0);
+    expect(penalty.hasVariablePenalties).toBe(false);
+  });
+
+  it("FBAR only: $10,000", () => {
+    const r = computeResults(makeAnswers({ foreignAccountsExceed10k: true }), []);
+    const penalty = computePenaltyExposure(r.triggeredForms);
+    expect(penalty.totalMinimum).toBe(10000);
+    expect(penalty.hasVariablePenalties).toBe(false);
+  });
+
+  it("PFIC (Form 8621) has no dollar penalty in breakdown", () => {
+    const r = computeResults(makeAnswers({ hasNonUSMutualFunds: true }), []);
+    const penalty = computePenaltyExposure(r.triggeredForms);
+    expect(penalty.totalMinimum).toBe(0);
+    expect(penalty.breakdown).toHaveLength(0);
+  });
+
+  it("Form 8833: $1,000", () => {
+    const r = computeResults(makeAnswers({ hasHomeCountryRetirement: true }), treatyCountry);
+    const penalty = computePenaltyExposure(r.triggeredForms);
+    expect(penalty.totalMinimum).toBe(1000);
+  });
+
+  it("Form 3520 (gift) has variable penalty flag", () => {
+    const r = computeResults(makeAnswers({ receivedLargeGiftFromNonUS: true }), []);
+    const penalty = computePenaltyExposure(r.triggeredForms);
+    expect(penalty.hasVariablePenalties).toBe(true);
+    expect(penalty.totalMinimum).toBe(10000);
+    const entry = penalty.breakdown.find(b => b.formNumber === "Form 3520");
+    expect(entry?.isMinimum).toBe(true);
+  });
+
+  it("trust forms: 3520-A ($10k fixed) + 3520 ($10k+ variable)", () => {
+    const r = computeResults(makeAnswers({ isBeneficiaryForeignTrust: true }), []);
+    const penalty = computePenaltyExposure(r.triggeredForms);
+    expect(penalty.totalMinimum).toBe(20000);
+    expect(penalty.hasVariablePenalties).toBe(true);
+  });
+
+  it("maximum scenario sums all penalties", () => {
+    const r = computeResults(makeAnswers({
+      visaType: "Green Card / US Citizen",
+      foreignAccountsExceed10k: true,
+      foreignAssetsAboveFATCA: true,
+      hasNonUSMutualFunds: true,
+      hasHomeCountryRetirement: true,
+      ownsForeignEntity: true,
+      isBeneficiaryForeignTrust: true,
+      receivedLargeGiftFromNonUS: true,
+    }), treatyCountry);
+    const penalty = computePenaltyExposure(r.triggeredForms);
+    expect(penalty.totalMinimum).toBe(10000 + 10000 + 1000 + 10000 + 10000 + 10000);
+    expect(penalty.hasVariablePenalties).toBe(true);
+    expect(penalty.breakdown.find(b => b.formNumber === "Form 8621")).toBeUndefined();
   });
 });

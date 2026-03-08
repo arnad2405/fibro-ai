@@ -14,6 +14,7 @@ import { BetaBanner } from "@/components/BetaBanner";
 import { ReminderModal } from "@/components/ReminderModal";
 import {
   computeResults,
+  computePenaltyExposure,
   type TriggeredForm,
   type DeadlineCategory,
   type ComplexityLevel,
@@ -30,6 +31,7 @@ import {
   Briefcase,
   MapPin,
   Shield,
+  ShieldAlert,
   Zap,
   Bell,
 } from "lucide-react";
@@ -232,6 +234,41 @@ export default function Results() {
                 </div>
               );
             })}
+
+            {(() => {
+              const penalty = computePenaltyExposure(results.triggeredForms);
+              if (penalty.totalMinimum === 0) return null;
+              const formatted = penalty.totalMinimum.toLocaleString("en-US");
+              return (
+                <Card className="border-red-500/20 bg-red-950/5 dark:bg-red-950/10" data-testid="card-penalty-exposure">
+                  <CardContent className="p-5">
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
+                        <ShieldAlert className="h-5 w-5 text-red-500" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-foreground mb-1">Estimated Penalty Exposure</h3>
+                        <p className="text-2xl font-bold text-red-600 dark:text-red-400 mb-2" data-testid="text-penalty-total">
+                          {penalty.hasVariablePenalties ? `$${formatted}+` : `$${formatted}`}
+                        </p>
+                        <p className="text-sm text-muted-foreground mb-3">
+                          {penalty.hasVariablePenalties
+                            ? "Minimum penalties if you don't file the forms above. Actual penalties may be higher based on account balances and transaction amounts."
+                            : "Total penalties if you don't file the forms above."}
+                        </p>
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                          {penalty.breakdown.map(b => (
+                            <span key={b.formNumber}>
+                              {b.formNumber}: {b.isMinimum ? `$${b.amount.toLocaleString("en-US")}+` : `$${b.amount.toLocaleString("en-US")}`}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })()}
           </div>
         )}
         {results.triggeredForms.length === 0 && (
