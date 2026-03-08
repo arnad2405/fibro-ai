@@ -219,26 +219,16 @@ export default function Personalize() {
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto w-full px-6 pt-2">
-        <div className="flex items-center gap-3 mb-1">
-          {(["A", "B", "C", "D"] as SectionId[]).map((s) => {
-            const isCurrent = currentQuestion?.section === s || introSection === s;
-            const isPast = currentQuestion ? s < currentQuestion.section : false;
+      <div className="max-w-3xl mx-auto w-full px-6 pt-3 pb-1">
+        <div className="flex items-center gap-1">
+          {(["A", "B", "C", "D"] as SectionId[]).map((s, i) => {
+            const currentSec = currentQuestion?.section ?? introSection ?? "A";
+            const isPast = s < currentSec;
+            const isCurrent = s === currentSec;
             return (
-              <div key={s} className="flex items-center gap-1.5">
-                <div className={`w-2 h-2 rounded-full ${isPast ? "bg-teal-500" : isCurrent ? "bg-teal-400" : "bg-muted-foreground/20"}`} />
-                <span className={`text-xs ${isPast ? "text-teal-600 dark:text-teal-400" : isCurrent ? "text-foreground font-medium" : "text-muted-foreground/50"}`}>
-                  {sectionLabels[s]}
-                </span>
-              </div>
+              <div key={s} className={`h-1.5 rounded-full flex-1 transition-all duration-500 ${isPast ? "bg-teal-500" : isCurrent ? "bg-teal-500/50" : "bg-muted"}`} />
             );
           })}
-        </div>
-        <div className="w-full bg-muted rounded-full h-1.5">
-          <div
-            className="bg-teal-500 h-1.5 rounded-full transition-all duration-500"
-            style={{ width: `${progress}%` }}
-          />
         </div>
       </div>
 
