@@ -44,9 +44,9 @@ export function FbarFillModal({ open, onOpenChange, onDownloadGuide, onStartPref
                 <BookOpen className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="font-semibold text-foreground mb-1">Download Filing Guide</h3>
+                <h3 className="font-semibold text-foreground mb-1">Filing Guide</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  A field-by-field walkthrough of the FBAR form, personalized to your situation. Explains what each section means and what information you need.
+                  A field-by-field walkthrough of the FBAR form. Explains what each section means, what information goes where, and how to fill it out.
                 </p>
               </div>
               <ArrowRight className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-2" />

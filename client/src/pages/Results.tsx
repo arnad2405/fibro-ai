@@ -566,9 +566,9 @@ export default function Results() {
         open={showFbarFillModal}
         onOpenChange={setShowFbarFillModal}
         onDownloadGuide={() => {
-          trackEvent("fbar_download_guide_clicked", { page: "results" });
+          trackEvent("fbar_view_guide_clicked", { page: "results" });
           setShowFbarFillModal(false);
-          toast({ title: "Filing guide", description: "Your personalized FBAR filing guide is being generated." });
+          navigate("/fbar/guide");
         }}
         onStartPrefill={() => {
           trackEvent("fbar_start_prefill_clicked", { page: "results" });

@@ -114,7 +114,8 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - **Screening data flow**: Personalization answers (visa type, filing status, years on visa, selected countries) flow into FBAR via `FbarScreeningData` on `FbarFormData.screening`; displayed in form header (web) and PDF "Tax Profile" line
 - **Smart defaults**: TIN type inferred from visa/years (Green Card→SSN, Student/F-1/J-1→ITIN, work visa <1yr→ITIN); single selected country pre-fills account country; reporting year 2024, filer type Individual, country defaults to US
 - **No duplicate questions**: FBAR questionnaire does not re-ask visa, filing status, or country — these flow from the personalization session
-- **Files**: `client/src/pages/FbarQuestionnaire.tsx`, `client/src/pages/FbarPreview.tsx`, `client/src/components/FbarFormView.tsx`, `client/src/lib/fbarPdfGenerator.ts`, `client/src/components/FbarFillModal.tsx`
+- **Filing Guide route**: `/fbar/guide` — Field-by-field reference guide to FinCEN Form 114 (no data needed, navigated to directly from FbarFillModal "Filing Guide" button). Uses `FbarFormGuideView` component with same Parts I–V + Signature structure but shows plain-English descriptions instead of values.
+- **Files**: `client/src/pages/FbarQuestionnaire.tsx`, `client/src/pages/FbarPreview.tsx`, `client/src/pages/FbarGuide.tsx`, `client/src/components/FbarFormView.tsx`, `client/src/components/FbarFormGuideView.tsx`, `client/src/lib/fbarPdfGenerator.ts`, `client/src/components/FbarFillModal.tsx`
 
 ## Recent Changes (March 2026)
 - Replaced 5-question personalization with CPA-validated 11-question decision tree questionnaire

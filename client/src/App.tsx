@@ -12,6 +12,7 @@ import Results from "@/pages/Results";
 import Admin from "@/pages/Admin";
 import FbarQuestionnaire from "@/pages/FbarQuestionnaire";
 import FbarPreview from "@/pages/FbarPreview";
+import FbarGuide from "@/pages/FbarGuide";
 
 function Router() {
   return (
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/results" component={Results} />
       <Route path="/fbar" component={FbarQuestionnaire} />
       <Route path="/fbar/preview" component={FbarPreview} />
+      <Route path="/fbar/guide" component={FbarGuide} />
       <Route path="/admin/analytics" component={Admin} />
       <Route component={NotFound} />
     </Switch>
