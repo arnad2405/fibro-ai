@@ -269,7 +269,7 @@ function AccountSection({
 }
 
 export function FbarFormView({ data }: FbarFormViewProps) {
-  const { filerInfo, accounts, reportingYear } = data;
+  const { filerInfo, accounts, reportingYear, screening } = data;
   const separateAccounts = accounts.filter((a) => !a.isJointlyOwned);
   const jointAccounts = accounts.filter((a) => a.isJointlyOwned);
   const has25Plus = accounts.length >= 25;
@@ -319,6 +319,33 @@ export function FbarFormView({ data }: FbarFormViewProps) {
             </div>
           </div>
         </div>
+
+        {screening && (
+          <div className="bg-teal-50/50 dark:bg-teal-950/20 border-b border-border px-5 py-3" data-testid="screening-context">
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+              {screening.visaType && (
+                <span data-testid="value-screening-visa">
+                  <span className="font-medium text-foreground">{screening.visaType}</span>
+                </span>
+              )}
+              {screening.taxResidency && (
+                <span data-testid="value-screening-residency">
+                  {screening.taxResidency} · {screening.taxForm}
+                </span>
+              )}
+              {screening.filingStatus && (
+                <span data-testid="value-screening-filing-status">
+                  {screening.filingStatus}
+                </span>
+              )}
+              {screening.selectedCountries && screening.selectedCountries.length > 0 && (
+                <span data-testid="value-screening-countries">
+                  {screening.selectedCountries.join(", ")}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
 
         <div className="p-5 space-y-6">
           <div>

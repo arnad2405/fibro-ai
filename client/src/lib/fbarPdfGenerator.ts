@@ -94,6 +94,25 @@ class FbarPdfBuilder {
     this.doc.setTextColor(0);
     this.y += 22;
 
+    if (data.screening) {
+      const s = data.screening;
+      const parts: string[] = [];
+      if (s.visaType) parts.push(s.visaType);
+      if (s.taxResidency) parts.push(`${s.taxResidency} (${s.taxForm})`);
+      if (s.filingStatus) parts.push(s.filingStatus);
+      if (s.selectedCountries && s.selectedCountries.length > 0) parts.push(s.selectedCountries.join(", "));
+
+      if (parts.length > 0) {
+        this.doc.setFillColor(240, 248, 245);
+        this.doc.rect(MARGIN_LEFT, this.y - 2, CONTENT_WIDTH, 8, "F");
+        this.doc.setFontSize(7);
+        this.doc.setTextColor(80);
+        this.doc.text(`Tax Profile: ${parts.join("  ·  ")}`, MARGIN_LEFT + 3, this.y + 3);
+        this.doc.setTextColor(0);
+        this.y += 9;
+      }
+    }
+
     this.doc.setFontSize(7);
     this.doc.setTextColor(120);
     this.doc.text(

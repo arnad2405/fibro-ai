@@ -239,7 +239,7 @@ const usTreatyCountries = new Set([
   "Turkey", "Ukraine", "Vietnam",
 ]);
 
-function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; form: string; isResident: boolean } {
+export function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; form: string; isResident: boolean } {
   const visa = answers.visaType;
   const isMFJ = answers.filingStatus === "Married Filing Jointly";
 

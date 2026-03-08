@@ -108,7 +108,9 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
   - Parts IV/V shown as "Not applicable — individual filing"
   - Joint account warning about manual entry of owner details
 - **Data passing**: Module-level `setFbarPreviewData()` passes data from questionnaire to preview (no server round-trip, PII stays client-side)
-- **Smart defaults**: Reporting year 2024, Filer type Individual, Country defaults to US
+- **Screening data flow**: Personalization answers (visa type, filing status, years on visa, selected countries) flow into FBAR via `FbarScreeningData` on `FbarFormData.screening`; displayed in form header (web) and PDF "Tax Profile" line
+- **Smart defaults**: TIN type inferred from visa/years (Green Card→SSN, Student/F-1/J-1→ITIN, work visa <1yr→ITIN); single selected country pre-fills account country; reporting year 2024, filer type Individual, country defaults to US
+- **No duplicate questions**: FBAR questionnaire does not re-ask visa, filing status, or country — these flow from the personalization session
 - **Files**: `client/src/pages/FbarQuestionnaire.tsx`, `client/src/pages/FbarPreview.tsx`, `client/src/components/FbarFormView.tsx`, `client/src/lib/fbarPdfGenerator.ts`, `client/src/components/FbarFillModal.tsx`
 
 ## Recent Changes (March 2026)

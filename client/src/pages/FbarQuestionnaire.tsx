@@ -19,11 +19,13 @@ import { BetaBanner } from "@/components/BetaBanner";
 import { useSession } from "@/lib/sessionContext";
 import { useToast } from "@/hooks/use-toast";
 import { setFbarPreviewData } from "@/lib/fbarDataBridge";
+import { determineTaxResidency } from "@/lib/questionnaireEngine";
 import type {
   FbarFilerInfo,
   FbarAccount,
   FbarFormData,
   FbarAccountType,
+  FbarScreeningData,
   TinType,
 } from "@shared/schema";
 import {
@@ -69,13 +71,21 @@ const sectionForStep: Record<FbarStep, number> = {
   review: 2,
 };
 
-function createEmptyFilerInfo(): FbarFilerInfo {
+function inferTinType(visaType?: string, yearsOnWorkVisa?: string): TinType {
+  if (!visaType) return "SSN";
+  if (visaType === "Green Card / US Citizen") return "SSN";
+  if (visaType.includes("Student") || visaType.includes("F-1") || visaType.includes("J-1")) return "ITIN";
+  if (yearsOnWorkVisa === "Less than 1 year") return "ITIN";
+  return "SSN";
+}
+
+function createEmptyFilerInfo(visaType?: string, yearsOnWorkVisa?: string): FbarFilerInfo {
   return {
     firstName: "",
     middleInitial: "",
     lastName: "",
     dateOfBirth: "",
-    tinType: "SSN",
+    tinType: inferTinType(visaType, yearsOnWorkVisa),
     tinNumber: "",
     street: "",
     city: "",
@@ -85,14 +95,14 @@ function createEmptyFilerInfo(): FbarFilerInfo {
   };
 }
 
-function createEmptyAccount(): Omit<FbarAccount, "id"> {
+function createEmptyAccount(defaultCountry?: string): Omit<FbarAccount, "id"> {
   return {
     accountType: "Bank",
     institutionName: "",
     accountNumber: "",
     maxValue: "",
     valueUnknown: false,
-    institutionCountry: "",
+    institutionCountry: defaultCountry || "",
     isJointlyOwned: false,
   };
 }
@@ -104,16 +114,18 @@ export default function FbarQuestionnaire() {
   const { session, trackEvent } = useSession();
   const { toast } = useToast();
 
+  const personalization = session?.personalization;
+  const countries = session?.selectedCountries || [];
+  const defaultAccountCountry = countries.length === 1 ? countries[0] : "";
+
   const [step, setStep] = useState<FbarStep>("intro");
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [filerInfo, setFilerInfo] = useState<FbarFilerInfo>(createEmptyFilerInfo());
+  const [filerInfo, setFilerInfo] = useState<FbarFilerInfo>(() => createEmptyFilerInfo(personalization?.visaType, personalization?.yearsOnWorkVisa));
   const [accounts, setAccounts] = useState<FbarAccount[]>([]);
-  const [currentAccount, setCurrentAccount] = useState<Omit<FbarAccount, "id">>(createEmptyAccount());
+  const [currentAccount, setCurrentAccount] = useState<Omit<FbarAccount, "id">>(() => createEmptyAccount(defaultAccountCountry));
   const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [stepHistory, setStepHistory] = useState<FbarStep[]>([]);
-
-  const countries = session?.selectedCountries || [];
 
   useEffect(() => {
     trackEvent("page_view", { page: "fbar" }, "/fbar");
@@ -209,7 +221,7 @@ export default function FbarQuestionnaire() {
       const newAccount: FbarAccount = { ...currentAccount, id: `acc_${Date.now()}` };
       setAccounts(prev => [...prev, newAccount]);
     }
-    setCurrentAccount(createEmptyAccount());
+    setCurrentAccount(createEmptyAccount(defaultAccountCountry));
     transition("account-list");
   };
 
@@ -225,11 +237,24 @@ export default function FbarQuestionnaire() {
   };
 
   const handleFillForm = () => {
+    let screening: FbarScreeningData | undefined;
+    if (personalization) {
+      const residency = determineTaxResidency(personalization);
+      screening = {
+        filingStatus: personalization.filingStatus || "",
+        visaType: personalization.visaType || "",
+        taxResidency: residency.label,
+        taxForm: residency.form,
+        selectedCountries: countries,
+      };
+    }
+
     const formData: FbarFormData = {
       reportingYear: "2024",
       filerType: "Individual",
       filerInfo,
       accounts,
+      screening,
     };
     setFbarPreviewData(formData);
     trackEvent("fbar_form_generated", { accountCount: accounts.length });
@@ -580,7 +605,7 @@ export default function FbarQuestionnaire() {
         <Button
           variant="outline"
           onClick={() => {
-            setCurrentAccount(createEmptyAccount());
+            setCurrentAccount(createEmptyAccount(defaultAccountCountry));
             setEditingAccountId(null);
             handleBack();
           }}
@@ -662,7 +687,7 @@ export default function FbarQuestionnaire() {
       <Button
         variant="outline"
         onClick={() => {
-          setCurrentAccount(createEmptyAccount());
+          setCurrentAccount(createEmptyAccount(defaultAccountCountry));
           setEditingAccountId(null);
           transition("add-account");
         }}
