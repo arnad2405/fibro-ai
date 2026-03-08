@@ -126,6 +126,7 @@ export interface FbarFilerInfo {
   firstName: string;
   middleInitial: string;
   lastName: string;
+  suffix: string;
   dateOfBirth: string;
   tinType: TinType;
   tinNumber: string;
@@ -139,10 +140,15 @@ export interface FbarFilerInfo {
 export interface FbarAccount {
   id: string;
   accountType: FbarAccountType;
+  accountTypeOther: string;
   institutionName: string;
   accountNumber: string;
   maxValue: string;
   valueUnknown: boolean;
+  institutionStreet: string;
+  institutionCity: string;
+  institutionStateProvince: string;
+  institutionZip: string;
   institutionCountry: string;
   isJointlyOwned: boolean;
 }

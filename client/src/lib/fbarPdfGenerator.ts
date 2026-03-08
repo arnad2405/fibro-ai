@@ -171,41 +171,46 @@ class FbarPdfBuilder {
 
   private drawPartI(data: FbarFormData) {
     const { filerInfo, accounts } = data;
-    const has25Plus = accounts.length >= 25;
 
     this.drawSectionHeader("PART I — FILER INFORMATION");
 
     this.drawFieldRow([
-      { item: "1", label: "Last Name or Organization Name", value: filerInfo.lastName },
-      { item: "2", label: "First Name", value: filerInfo.firstName },
-      { item: "3", label: "Middle Initial", value: filerInfo.middleInitial },
+      { item: "1", label: "Calendar Year Reported", value: data.reportingYear },
+      { item: "2", label: "Type of Filer", value: data.filerType || "Individual" },
     ]);
 
     this.drawFieldRow([
-      { item: "4", label: `TIN (${filerInfo.tinType})`, value: filerInfo.tinNumber },
-      { item: "5", label: "TIN Type", value: filerInfo.tinType },
-      { item: "6", label: "Date of Birth (MM/DD/YYYY)", value: formatDate(filerInfo.dateOfBirth) },
+      { item: "3", label: "Taxpayer Identification Number (TIN)", value: filerInfo.tinNumber },
+      { item: "3a", label: "TIN Type", value: filerInfo.tinType },
     ]);
 
     this.drawFieldRow([
-      { item: "7", label: "Street Address", value: filerInfo.street },
+      { item: "4", label: "Last Name or Organization Name", value: filerInfo.lastName },
+      { item: "5", label: "First Name", value: filerInfo.firstName },
+      { item: "6", label: "Middle Initial", value: filerInfo.middleInitial },
     ]);
 
     this.drawFieldRow([
-      { item: "8", label: "City", value: filerInfo.city },
-      { item: "9", label: "State", value: filerInfo.state },
-      { item: "10", label: "ZIP / Postal Code", value: filerInfo.zip },
+      { item: "7", label: "Suffix", value: filerInfo.suffix },
     ]);
 
     this.drawFieldRow([
-      { item: "11", label: "Country", value: filerInfo.country },
-      { item: "12", label: "Type of Filer", value: "Individual" },
+      { item: "8", label: "Number and Street Address", value: filerInfo.street },
     ]);
 
     this.drawFieldRow([
-      { item: "13a", label: "Consolidated FBAR?", value: "No" },
-      { item: "14a", label: "25+ accounts (financial interest)?", value: has25Plus ? "Yes" : "No" },
-      { item: "14b", label: "25+ accounts (signature authority)?", value: "No" },
+      { item: "9", label: "City", value: filerInfo.city },
+      { item: "10", label: "State", value: filerInfo.state },
+      { item: "11", label: "ZIP / Postal Code", value: filerInfo.zip },
+    ]);
+
+    this.drawFieldRow([
+      { item: "12", label: "Country", value: filerInfo.country },
+    ]);
+
+    this.drawFieldRow([
+      { item: "13", label: "Date of Birth (MM/DD/YYYY)", value: formatDate(filerInfo.dateOfBirth) },
+      { item: "14", label: "Number of Financial Accounts", value: String(accounts.length) },
     ]);
   }
 
@@ -219,7 +224,7 @@ class FbarPdfBuilder {
     this.drawSectionHeader(`${partLabel} — ${partTitle}`);
 
     accounts.forEach((account, idx) => {
-      this.checkPageBreak(50);
+      this.checkPageBreak(80);
 
       if (accounts.length > 1) {
         this.doc.setFontSize(8);
@@ -238,7 +243,7 @@ class FbarPdfBuilder {
 
       this.drawFieldRow([
         { item: "16", label: "Account Type", value: account.accountType },
-        { item: "16a", label: "Other Type Description", value: account.accountType === "Other" ? "See notes" : "—" },
+        { item: "16a", label: "Other Type Description", value: account.accountType === "Other" ? (account.accountTypeOther || "—") : "—" },
       ]);
 
       this.drawFieldRow([
@@ -247,7 +252,17 @@ class FbarPdfBuilder {
       ]);
 
       this.drawFieldRow([
-        { item: "19", label: "Institution Address — Country", value: account.institutionCountry },
+        { item: "19", label: "Address of Financial Institution (Street)", value: account.institutionStreet },
+      ]);
+
+      this.drawFieldRow([
+        { item: "20", label: "City", value: account.institutionCity },
+        { item: "21", label: "State / Province", value: account.institutionStateProvince },
+        { item: "22", label: "ZIP / Postal Code", value: account.institutionZip },
+      ]);
+
+      this.drawFieldRow([
+        { item: "23", label: "Country", value: account.institutionCountry },
       ]);
 
       if (partLabel === "PART III") {

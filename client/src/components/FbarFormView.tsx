@@ -189,7 +189,6 @@ function AccountSection({
   part: "II" | "III";
 }) {
   const prefix = part === "II" ? "sep" : "jnt";
-  const itemOffset = 15;
   const formatMaxValue = (acc: FbarAccount) => {
     if (acc.valueUnknown) return "Unknown";
     if (!acc.maxValue) return "—";
@@ -215,42 +214,79 @@ function AccountSection({
       </div>
       <div className="px-4 py-2">
         <FormField
-          item={`${itemOffset}`}
-          label="Maximum Value"
+          item="15"
+          label="Maximum Value of Account (USD)"
           value={formatMaxValue(account)}
           tooltip="The maximum value of the account during the calendar year, converted to USD"
           fieldId={`${prefix}-${index}-max-value`}
         />
         <CheckboxField
-          item={`${itemOffset}a`}
-          label="Value Unknown"
+          item="15a"
+          label="Amount Unknown"
           checked={account.valueUnknown}
           tooltip="Check if the maximum value of the account is not known or cannot be determined"
           fieldId={`${prefix}-${index}-value-unknown`}
         />
         <FormField
-          item={`${itemOffset + 1}`}
+          item="16"
           label="Type of Account"
           value={account.accountType}
           tooltip="Bank account, securities account, or other financial account"
           fieldId={`${prefix}-${index}-account-type`}
         />
+        {account.accountType === "Other" && (
+          <FormField
+            item="16a"
+            label="Other Account Type Description"
+            value={account.accountTypeOther || undefined}
+            tooltip="If 'Other' is selected, describe the type of account"
+            fieldId={`${prefix}-${index}-account-type-other`}
+          />
+        )}
         <FormField
-          item={`${itemOffset + 2}`}
+          item="17"
           label="Name of Financial Institution"
           value={account.institutionName}
           tooltip="The name of the foreign financial institution where the account is maintained"
           fieldId={`${prefix}-${index}-institution`}
         />
         <FormField
-          item={`${itemOffset + 3}`}
+          item="18"
           label="Account Number"
           value={account.accountNumber || undefined}
           tooltip="The account number or other designation for the account"
           fieldId={`${prefix}-${index}-account-number`}
         />
         <FormField
-          item={`${itemOffset + 4}`}
+          item="19"
+          label="Address of Financial Institution"
+          value={account.institutionStreet || undefined}
+          tooltip="Street address of the foreign financial institution"
+          fieldId={`${prefix}-${index}-institution-street`}
+        />
+        <FormField
+          item="20"
+          label="City"
+          value={account.institutionCity || undefined}
+          tooltip="City where the financial institution is located"
+          fieldId={`${prefix}-${index}-institution-city`}
+        />
+        <FormField
+          item="21"
+          label="State/Province"
+          value={account.institutionStateProvince || undefined}
+          tooltip="State or province where the financial institution is located"
+          fieldId={`${prefix}-${index}-institution-state`}
+        />
+        <FormField
+          item="22"
+          label="ZIP/Postal Code"
+          value={account.institutionZip || undefined}
+          tooltip="ZIP or postal code of the financial institution"
+          fieldId={`${prefix}-${index}-institution-zip`}
+        />
+        <FormField
+          item="23"
           label="Country"
           value={account.institutionCountry}
           tooltip="The country where the financial institution is located"
@@ -259,7 +295,7 @@ function AccountSection({
         {part === "III" && (
           <div className="mt-2 px-2 py-2 rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40">
             <p className="text-xs text-amber-700 dark:text-amber-400">
-              Joint owner information (Items 24–33: number of joint owners, TIN, name, and address) must be completed manually on the BSA E-Filing System
+              Items 24–33 (number of joint owners, joint owner TIN, name, and address) must be completed manually on the BSA E-Filing System
             </p>
           </div>
         )}
@@ -269,10 +305,9 @@ function AccountSection({
 }
 
 export function FbarFormView({ data }: FbarFormViewProps) {
-  const { filerInfo, accounts, reportingYear, screening } = data;
+  const { filerInfo, accounts, reportingYear } = data;
   const separateAccounts = accounts.filter((a) => !a.isJointlyOwned);
   const jointAccounts = accounts.filter((a) => a.isJointlyOwned);
-  const has25Plus = accounts.length >= 25;
 
   return (
     <div
@@ -305,42 +340,31 @@ export function FbarFormView({ data }: FbarFormViewProps) {
                   Initial
                 </p>
               </div>
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground uppercase tracking-wide">
-                  Calendar Year
-                </p>
-                <p
-                  className="text-sm font-medium text-foreground"
-                  data-testid="value-calendar-year"
-                >
-                  {reportingYear}
-                </p>
-              </div>
             </div>
           </div>
         </div>
 
-        {screening && (
+        {data.screening && (
           <div className="bg-teal-50/50 dark:bg-teal-950/20 border-b border-border px-5 py-3" data-testid="screening-context">
             <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
-              {screening.visaType && (
+              {data.screening.visaType && (
                 <span data-testid="value-screening-visa">
-                  <span className="font-medium text-foreground">{screening.visaType}</span>
+                  <span className="font-medium text-foreground">{data.screening.visaType}</span>
                 </span>
               )}
-              {screening.taxResidency && (
+              {data.screening.taxResidency && (
                 <span data-testid="value-screening-residency">
-                  {screening.taxResidency} · {screening.taxForm}
+                  {data.screening.taxResidency} · {data.screening.taxForm}
                 </span>
               )}
-              {screening.filingStatus && (
+              {data.screening.filingStatus && (
                 <span data-testid="value-screening-filing-status">
-                  {screening.filingStatus}
+                  {data.screening.filingStatus}
                 </span>
               )}
-              {screening.selectedCountries && screening.selectedCountries.length > 0 && (
+              {data.screening.selectedCountries && data.screening.selectedCountries.length > 0 && (
                 <span data-testid="value-screening-countries">
-                  {screening.selectedCountries.join(", ")}
+                  {data.screening.selectedCountries.join(", ")}
                 </span>
               )}
             </div>
@@ -351,113 +375,113 @@ export function FbarFormView({ data }: FbarFormViewProps) {
           <div>
             <SectionHeader
               title="Part I — Filer Information"
-              subtitle="Items 1 through 14b"
+              subtitle="Items 1 through 14"
             />
             <div className="px-1">
               <FormField
                 item="1"
-                label="Last Name or Organization Name"
-                value={filerInfo.lastName}
-                tooltip="Enter the filer's last name. For organizations, enter the organization name."
-                fieldId="filer-last-name"
+                label="Calendar Year Reported"
+                value={reportingYear}
+                tooltip="The calendar year for which the FBAR is being filed"
+                fieldId="filer-calendar-year"
               />
               <FormField
                 item="2"
-                label="First Name"
-                value={filerInfo.firstName}
-                tooltip="Enter the filer's first name"
-                fieldId="filer-first-name"
+                label="Type of Filer"
+                value={data.filerType || "Individual"}
+                tooltip="Individual, Corporation, Partnership, Consolidated, or Other"
+                fieldId="filer-type"
               />
               <FormField
                 item="3"
-                label="Middle Initial"
-                value={filerInfo.middleInitial || undefined}
-                tooltip="Enter the filer's middle initial"
-                fieldId="filer-middle-initial"
-              />
-              <FormField
-                item="4"
                 label="Taxpayer Identification Number (TIN)"
                 value={filerInfo.tinNumber}
                 tooltip="Enter your SSN, ITIN, or EIN. This is used to identify the filer."
                 fieldId="filer-tin"
               />
               <FormField
-                item="5"
+                item="3a"
                 label="TIN Type"
                 value={filerInfo.tinType}
-                tooltip="The type of taxpayer identification number: SSN, ITIN, or EIN"
+                tooltip="The type of taxpayer identification number: SSN/ITIN, EIN, or Foreign"
                 fieldId="filer-tin-type"
               />
               <FormField
+                item="4"
+                label="Last Name or Organization Name"
+                value={filerInfo.lastName}
+                tooltip="Enter the filer's last name. For organizations, enter the organization name."
+                fieldId="filer-last-name"
+              />
+              <FormField
+                item="5"
+                label="First Name"
+                value={filerInfo.firstName}
+                tooltip="Enter the filer's first name"
+                fieldId="filer-first-name"
+              />
+              <FormField
                 item="6"
-                label="Date of Birth"
-                value={formatDate(filerInfo.dateOfBirth)}
-                tooltip="Enter the filer's date of birth (MM/DD/YYYY)"
-                fieldId="filer-dob"
+                label="Middle Initial"
+                value={filerInfo.middleInitial || undefined}
+                tooltip="Enter the filer's middle initial"
+                fieldId="filer-middle-initial"
               />
               <FormField
                 item="7"
-                label="Address"
+                label="Suffix"
+                value={filerInfo.suffix || undefined}
+                tooltip="Suffix such as Jr., Sr., III, etc."
+                fieldId="filer-suffix"
+              />
+              <FormField
+                item="8"
+                label="Number and Street Address"
                 value={filerInfo.street}
                 tooltip="Enter the filer's current street address"
                 fieldId="filer-street"
               />
               <FormField
-                item="8"
+                item="9"
                 label="City"
                 value={filerInfo.city}
                 tooltip="Enter the city of the filer's address"
                 fieldId="filer-city"
               />
               <FormField
-                item="9"
+                item="10"
                 label="State"
                 value={filerInfo.state}
                 tooltip="Enter the state or province of the filer's address"
                 fieldId="filer-state"
               />
               <FormField
-                item="10"
+                item="11"
                 label="ZIP / Postal Code"
                 value={filerInfo.zip}
                 tooltip="Enter the ZIP or postal code of the filer's address"
                 fieldId="filer-zip"
               />
               <FormField
-                item="11"
+                item="12"
                 label="Country"
                 value={filerInfo.country}
                 tooltip="Enter the country of the filer's address"
                 fieldId="filer-country"
               />
               <FormField
-                item="12"
-                label="Type of Filer"
-                value={data.filerType || "Individual"}
-                tooltip="Individual, Partnership, Corporation, Fiduciary/Trust, or Consolidated"
-                fieldId="filer-type"
+                item="13"
+                label="Date of Birth"
+                value={formatDate(filerInfo.dateOfBirth)}
+                tooltip="Enter the filer's date of birth (MM/DD/YYYY)"
+                fieldId="filer-dob"
               />
-              <CheckboxField
-                item="13a"
-                label="Consolidated FBAR"
-                checked={false}
-                tooltip="Check if filing a consolidated report for entities in which the filer has more than 50% ownership"
-                fieldId="filer-consolidated"
-              />
-              <CheckboxField
-                item="14a"
-                label="Filer has financial interest in 25 or more accounts"
-                checked={has25Plus}
-                tooltip="Check if the filer had a financial interest in 25 or more foreign financial accounts during the calendar year"
-                fieldId="filer-25plus-interest"
-              />
-              <CheckboxField
-                item="14b"
-                label="Filer has signature authority over 25 or more accounts"
-                checked={false}
-                tooltip="Check if the filer had signature authority over 25 or more foreign financial accounts during the calendar year"
-                fieldId="filer-25plus-signature"
+              <FormField
+                item="14"
+                label="Number of Financial Accounts"
+                value={String(accounts.length)}
+                tooltip="Total number of foreign financial accounts being reported"
+                fieldId="filer-num-accounts"
               />
             </div>
           </div>
@@ -466,7 +490,7 @@ export function FbarFormView({ data }: FbarFormViewProps) {
             <div>
               <SectionHeader
                 title="Part II — Information on Financial Account(s) Owned Separately"
-                subtitle={`${separateAccounts.length} account${separateAccounts.length !== 1 ? "s" : ""}`}
+                subtitle={`Items 15–23 · ${separateAccounts.length} account${separateAccounts.length !== 1 ? "s" : ""}`}
               />
               {separateAccounts.map((account, i) => (
                 <AccountSection
@@ -483,7 +507,7 @@ export function FbarFormView({ data }: FbarFormViewProps) {
             <div>
               <SectionHeader
                 title="Part III — Information on Financial Account(s) Owned Jointly"
-                subtitle={`${jointAccounts.length} account${jointAccounts.length !== 1 ? "s" : ""}`}
+                subtitle={`Items 15–33 · ${jointAccounts.length} account${jointAccounts.length !== 1 ? "s" : ""}`}
               />
               {jointAccounts.map((account, i) => (
                 <AccountSection
@@ -497,19 +521,25 @@ export function FbarFormView({ data }: FbarFormViewProps) {
           )}
 
           <div>
-            <SectionHeader title="Part IV — Signature Authority" />
+            <SectionHeader
+              title="Part IV — Information on Financial Account(s) Where Filer has Signature Authority but No Financial Interest"
+              subtitle="Items 15–23, 34–40"
+            />
             <div className="px-4 py-3 rounded-md bg-muted/30 border border-border">
               <p
                 className="text-sm text-muted-foreground"
                 data-testid="text-part-iv-na"
               >
-                Not applicable — individual filing
+                Not applicable — individual filing with financial interest only
               </p>
             </div>
           </div>
 
           <div>
-            <SectionHeader title="Part V — Consolidated Report" />
+            <SectionHeader
+              title="Part V — Information on Financial Account(s) of Consolidated Report"
+              subtitle="Items 15–23"
+            />
             <div className="px-4 py-3 rounded-md bg-muted/30 border border-border">
               <p
                 className="text-sm text-muted-foreground"

@@ -84,6 +84,7 @@ function createEmptyFilerInfo(visaType?: string, yearsOnWorkVisa?: string): Fbar
     firstName: "",
     middleInitial: "",
     lastName: "",
+    suffix: "",
     dateOfBirth: "",
     tinType: inferTinType(visaType, yearsOnWorkVisa),
     tinNumber: "",
@@ -98,10 +99,15 @@ function createEmptyFilerInfo(visaType?: string, yearsOnWorkVisa?: string): Fbar
 function createEmptyAccount(defaultCountry?: string): Omit<FbarAccount, "id"> {
   return {
     accountType: "Bank",
+    accountTypeOther: "",
     institutionName: "",
     accountNumber: "",
     maxValue: "",
     valueUnknown: false,
+    institutionStreet: "",
+    institutionCity: "",
+    institutionStateProvince: "",
+    institutionZip: "",
     institutionCountry: defaultCountry || "",
     isJointlyOwned: false,
   };
@@ -297,7 +303,7 @@ export default function FbarQuestionnaire() {
         <p className="text-muted-foreground">As it appears on your tax documents</p>
       </div>
       <div className="space-y-4">
-        <div className="grid grid-cols-[1fr_80px_1fr] gap-3">
+        <div className="grid grid-cols-[1fr_80px] gap-3">
           <div>
             <Label htmlFor="firstName" className="text-xs text-muted-foreground uppercase tracking-wide">First Name</Label>
             <Input
@@ -320,6 +326,8 @@ export default function FbarQuestionnaire() {
               data-testid="input-middle-initial"
             />
           </div>
+        </div>
+        <div className="grid grid-cols-[1fr_100px] gap-3">
           <div>
             <Label htmlFor="lastName" className="text-xs text-muted-foreground uppercase tracking-wide">Last Name</Label>
             <Input
@@ -330,6 +338,17 @@ export default function FbarQuestionnaire() {
               data-testid="input-last-name"
             />
             {errors.lastName && <p className="text-xs text-red-500 mt-1">{errors.lastName}</p>}
+          </div>
+          <div>
+            <Label htmlFor="suffix" className="text-xs text-muted-foreground uppercase tracking-wide">Suffix</Label>
+            <Input
+              id="suffix"
+              value={filerInfo.suffix}
+              onChange={e => updateFiler("suffix", e.target.value)}
+              placeholder="Jr., Sr."
+              className="mt-1"
+              data-testid="input-suffix"
+            />
           </div>
         </div>
       </div>
@@ -541,6 +560,19 @@ export default function FbarQuestionnaire() {
             {errors.institutionCountry && <p className="text-xs text-red-500 mt-1">{errors.institutionCountry}</p>}
           </div>
         </div>
+        {currentAccount.accountType === "Other" && (
+          <div>
+            <Label htmlFor="accountTypeOther" className="text-xs text-muted-foreground uppercase tracking-wide">Describe Account Type</Label>
+            <Input
+              id="accountTypeOther"
+              value={currentAccount.accountTypeOther}
+              onChange={e => updateAccount("accountTypeOther", e.target.value)}
+              placeholder="e.g. Insurance policy, Mutual fund"
+              className="mt-1"
+              data-testid="input-account-type-other"
+            />
+          </div>
+        )}
         <div>
           <Label htmlFor="instName" className="text-xs text-muted-foreground uppercase tracking-wide">Institution Name</Label>
           <Input
@@ -552,6 +584,52 @@ export default function FbarQuestionnaire() {
             data-testid="input-institution-name"
           />
           {errors.institutionName && <p className="text-xs text-red-500 mt-1">{errors.institutionName}</p>}
+        </div>
+        <div>
+          <Label htmlFor="instStreet" className="text-xs text-muted-foreground uppercase tracking-wide">Institution Street Address</Label>
+          <Input
+            id="instStreet"
+            value={currentAccount.institutionStreet}
+            onChange={e => updateAccount("institutionStreet", e.target.value)}
+            placeholder="Optional"
+            className="mt-1"
+            data-testid="input-institution-street"
+          />
+        </div>
+        <div className="grid grid-cols-[1fr_1fr_100px] gap-3">
+          <div>
+            <Label htmlFor="instCity" className="text-xs text-muted-foreground uppercase tracking-wide">City</Label>
+            <Input
+              id="instCity"
+              value={currentAccount.institutionCity}
+              onChange={e => updateAccount("institutionCity", e.target.value)}
+              placeholder="Optional"
+              className="mt-1"
+              data-testid="input-institution-city"
+            />
+          </div>
+          <div>
+            <Label htmlFor="instState" className="text-xs text-muted-foreground uppercase tracking-wide">State / Province</Label>
+            <Input
+              id="instState"
+              value={currentAccount.institutionStateProvince}
+              onChange={e => updateAccount("institutionStateProvince", e.target.value)}
+              placeholder="Optional"
+              className="mt-1"
+              data-testid="input-institution-state"
+            />
+          </div>
+          <div>
+            <Label htmlFor="instZip" className="text-xs text-muted-foreground uppercase tracking-wide">ZIP</Label>
+            <Input
+              id="instZip"
+              value={currentAccount.institutionZip}
+              onChange={e => updateAccount("institutionZip", e.target.value)}
+              placeholder="Optional"
+              className="mt-1"
+              data-testid="input-institution-zip"
+            />
+          </div>
         </div>
         <div>
           <Label htmlFor="accNum" className="text-xs text-muted-foreground uppercase tracking-wide">Account Number</Label>
@@ -735,7 +813,7 @@ export default function FbarQuestionnaire() {
             </Button>
           </div>
           <p className="font-semibold text-foreground">
-            {filerInfo.firstName} {filerInfo.middleInitial && `${filerInfo.middleInitial}. `}{filerInfo.lastName}
+            {filerInfo.firstName} {filerInfo.middleInitial && `${filerInfo.middleInitial}. `}{filerInfo.lastName}{filerInfo.suffix && ` ${filerInfo.suffix}`}
           </p>
           <p className="text-sm text-muted-foreground">
             {filerInfo.tinType}: {filerInfo.tinNumber} · DOB: {filerInfo.dateOfBirth}
