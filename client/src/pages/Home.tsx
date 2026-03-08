@@ -116,13 +116,12 @@ export default function Home() {
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
           <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
-            <div
-              className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-400/20 rounded-full px-4 py-1.5 mb-6 sm:mb-8"
-              data-testid="badge-penalty-warning"
+            <p
+              className="text-sm font-medium text-teal-400/90 tracking-wide mb-6 sm:mb-8"
+              data-testid="text-built-by-immigrants"
             >
-              <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
-              <span className="text-amber-300/90 text-xs sm:text-sm font-medium">Non-compliance penalties start at $10,000</span>
-            </div>
+              Built by immigrants, for immigrants
+            </p>
 
             <h1
               className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-5 sm:mb-6 leading-[1.08]"
@@ -192,12 +191,15 @@ export default function Home() {
             </div>
           </div>
 
-          <p
-            className="text-center text-sm font-medium text-teal-400/80 tracking-wide mt-10 sm:mt-12"
-            data-testid="text-built-by-immigrants"
-          >
-            Built by immigrants, for immigrants
-          </p>
+          <div className="flex justify-center mt-10 sm:mt-12">
+            <div
+              className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-400/20 rounded-full px-4 py-1.5"
+              data-testid="badge-penalty-warning"
+            >
+              <AlertTriangle className="h-3.5 w-3.5 text-amber-400" />
+              <span className="text-amber-300/90 text-xs sm:text-sm font-medium">Non-compliance penalties start at $10,000</span>
+            </div>
+          </div>
         </div>
       </section>
       <footer className="py-4 px-6 border-t border-white/[0.06] bg-slate-900 dark:bg-slate-950">
