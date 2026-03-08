@@ -278,7 +278,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: "Report all foreign accounts with combined balances exceeding $10,000. Filed with FinCEN, not the IRS.",
       deadline: "April 15 (auto-extends to October 15)",
       deadlineCategory: "extended-deadline",
-      penaltyInfo: "Up to $10,000 per violation (non-willful); greater of $100,000 or 50% of account balance (willful).",
+      penaltyInfo: "Up to $10,000 per violation; $100,000+ if willful.",
     });
   }
 
@@ -291,7 +291,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: `Report foreign assets exceeding ${threshold}. Filed with your return, separate from FBAR.`,
       deadline: "April 15",
       deadlineCategory: "due-with-return",
-      penaltyInfo: "$10,000 failure-to-file penalty; additional $10,000 per 30-day period of non-filing (up to $60,000 total).",
+      penaltyInfo: "$10,000 to $60,000 for failure to file.",
     });
   }
 
@@ -302,7 +302,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: "Report each non-US mutual fund or ETF you hold. A separate form is required for each fund.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
-      penaltyInfo: "Loss of favorable tax rates; excess distributions taxed at highest marginal rate plus interest charges.",
+      penaltyInfo: "Punitive tax rates on all distributions plus interest.",
     });
   }
 
@@ -315,7 +315,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
         description: `Disclose treaty-based positions for your retirement account. US-${treatyCountries.join(", ")} treaty may allow tax deferral on retirement income.`,
         deadline: "April 15",
         deadlineCategory: "due-with-return",
-        penaltyInfo: "$1,000 penalty per failure to disclose a treaty-based return position.",
+        penaltyInfo: "$1,000 per failure to disclose a treaty position.",
 
       });
     }
@@ -328,7 +328,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: "Report ownership of 10% or more in a foreign corporation.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
-      penaltyInfo: "$10,000 penalty per form, per year of non-filing.",
+      penaltyInfo: "$10,000 per form per year of non-filing.",
 
     });
   }
@@ -340,7 +340,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: "Filed by the foreign trust, but as a U.S. beneficiary you must ensure it's submitted.",
       deadline: "March 15",
       deadlineCategory: "action-now",
-      penaltyInfo: "Greater of $10,000 or 5% of the gross value of the trust's U.S.-owned portion.",
+      penaltyInfo: "$10,000 or 5% of the trust's U.S.-owned value.",
 
     });
     forms.push({
@@ -349,7 +349,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: "Report your relationship with a foreign trust and any distributions received.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
-      penaltyInfo: "35% of the gross value of distributions from the trust for failure to report.",
+      penaltyInfo: "35% of trust distributions for failure to report.",
 
     });
   }
@@ -363,7 +363,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
         description: "Report gifts or bequests exceeding $100,000 from non-U.S. persons.",
         deadline: "April 15",
         deadlineCategory: "due-with-return",
-        penaltyInfo: "25% of the amount of the gift for failure to report.",
+        penaltyInfo: "25% of the gift amount for failure to report.",
 
       });
     }

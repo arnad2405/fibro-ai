@@ -230,47 +230,47 @@ REFERENCE — COMPLETE FORM LIBRARY (use these exact field values when recommend
 1. FinCEN 114 (FBAR)
    formNumber: "FinCEN 114" | formName: "FBAR — Report of Foreign Bank Accounts"
    deadline: "April 15 (auto-extends to October 15)" | deadlineCategory: "extended-deadline"
-   penaltyInfo: "Up to $10,000 per violation (non-willful); greater of $100,000 or 50% of account balance (willful)."
+   penaltyInfo: "Up to $10,000 per violation; $100,000+ if willful."
 
 2. Form 8938 (FATCA)
    formNumber: "Form 8938" | formName: "FATCA — Statement of Specified Foreign Financial Assets"
    deadline: "April 15" | deadlineCategory: "due-with-return"
-   penaltyInfo: "$10,000 failure-to-file penalty; additional $10,000 per 30-day period of non-filing (up to $60,000 total)."
+   penaltyInfo: "$10,000 to $60,000 for failure to file."
 
 3. Form 8621 (PFIC)
    formNumber: "Form 8621" | formName: "PFIC — Passive Foreign Investment Company"
    deadline: "April 15" | deadlineCategory: "due-with-return"
-   penaltyInfo: "Loss of favorable tax rates; excess distributions taxed at highest marginal rate plus interest charges."
+   penaltyInfo: "Punitive tax rates on all distributions plus interest."
 
 4. Form 8833 (Treaty Position)
    formNumber: "Form 8833" | formName: "Treaty-Based Return Position"
    deadline: "April 15" | deadlineCategory: "due-with-return"
-   penaltyInfo: "$1,000 penalty per failure to disclose a treaty-based return position."
+   penaltyInfo: "$1,000 per failure to disclose a treaty position."
 
 5. Form 5471 (Foreign Corporations)
    formNumber: "Form 5471" | formName: "Information Return — U.S. Persons with Foreign Corporations"
    deadline: "April 15" | deadlineCategory: "due-with-return"
-   penaltyInfo: "$10,000 penalty per form, per year of non-filing."
+   penaltyInfo: "$10,000 per form per year of non-filing."
 
 6. Form 3520-A (Foreign Trust — Annual Return)
    formNumber: "Form 3520-A" | formName: "Annual Information Return of Foreign Trust with a U.S. Owner"
    deadline: "March 15" | deadlineCategory: "action-now"
-   penaltyInfo: "Greater of $10,000 or 5% of the gross value of the trust's U.S.-owned portion."
+   penaltyInfo: "$10,000 or 5% of the trust's U.S.-owned value."
 
 7. Form 3520 (Foreign Trusts & Large Gifts)
    formNumber: "Form 3520" | formName: "Annual Return — Transactions with Foreign Trusts and Receipt of Certain Foreign Gifts"
    deadline: "April 15" | deadlineCategory: "due-with-return"
-   penaltyInfo: "35% of gross value of trust distributions, or 25% of the gift amount, for failure to report."
+   penaltyInfo: "35% of trust distributions or 25% of gift amount."
 
 8. Form 2555 (Foreign Earned Income Exclusion)
    formNumber: "Form 2555" | formName: "Foreign Earned Income Exclusion"
    deadline: "April 15" | deadlineCategory: "due-with-return"
-   penaltyInfo: "Loss of exclusion benefit; potential back taxes and interest on excluded amounts."
+   penaltyInfo: "Loss of exclusion; back taxes and interest owed."
 
 9. Form 1116 (Foreign Tax Credit)
    formNumber: "Form 1116" | formName: "Foreign Tax Credit"
    deadline: "April 15" | deadlineCategory: "due-with-return"
-   penaltyInfo: "Loss of credit; double taxation on foreign-source income."
+   penaltyInfo: "Loss of credit; double taxation on foreign income."
 `;
 
       const userProfile = `
