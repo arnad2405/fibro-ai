@@ -87,7 +87,7 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
           <Button 
             size="sm" 
             variant="secondary"
-            className="bg-white text-teal-700 h-6 px-2.5 text-[11px] sm:h-8 sm:px-3 sm:text-sm rounded-md"
+            className="bg-white text-teal-700 h-5 px-2 text-[10px] sm:h-7 sm:px-2.5 sm:text-xs rounded"
             onClick={() => setShowModal(true)}
             data-banner-cta
             data-testid="button-banner-signup"
