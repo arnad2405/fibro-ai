@@ -60,6 +60,7 @@ export const allCountries = [
   { code: "RO", name: "Romania" },
   { code: "RU", name: "Russia" },
   { code: "SA", name: "Saudi Arabia" },
+  { code: "SG", name: "Singapore" },
   { code: "ZA", name: "South Africa" },
   { code: "ES", name: "Spain" },
   { code: "LK", name: "Sri Lanka" },
