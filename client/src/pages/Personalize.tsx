@@ -170,14 +170,6 @@ export default function Personalize() {
             <div className="flex items-center justify-center gap-2 text-muted-foreground mb-4">
               <Clock className="h-4 w-4" />
               <span className="text-sm font-medium">Takes under 2 minutes</span>
-              {countries.length > 0 && (
-                <>
-                  <span className="text-muted-foreground/40">·</span>
-                  {countries.map((country) => (
-                    <CountryFlagByName key={country} countryName={country} className="w-5 h-4" />
-                  ))}
-                </>
-              )}
             </div>
 
             <button
