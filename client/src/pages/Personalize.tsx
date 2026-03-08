@@ -33,6 +33,7 @@ export default function Personalize() {
   const [introSection, setIntroSection] = useState<SectionId | null>(null);
   const [prevSection, setPrevSection] = useState<SectionId | null>(null);
   const [questionHistory, setQuestionHistory] = useState<string[]>([]);
+  const [reviewingIndex, setReviewingIndex] = useState<number | null>(null);
 
   useEffect(() => {
     if (!session?.selectedCountries?.length) {
@@ -47,8 +48,49 @@ export default function Personalize() {
   const currentQuestion = rawQuestion ? getDynamicQuestion(rawQuestion, answers) : null;
   const progress = getProgressPercent(answers, countries);
 
+  const reviewQuestion = reviewingIndex !== null && questionHistory[reviewingIndex]
+    ? getDynamicQuestion(
+        allQuestions.find(q => q.id === questionHistory[reviewingIndex])!,
+        answers
+      )
+    : null;
+  const displayQuestion = reviewQuestion ?? currentQuestion;
+
   const handleAnswer = useCallback((questionId: keyof QuestionnaireAnswers, value: string | boolean) => {
+    const oldValue = answers[questionId];
     const newAnswers = { ...answers, [questionId]: value };
+
+    if (reviewingIndex !== null) {
+      const valueChanged = oldValue !== value;
+
+      if (valueChanged) {
+        const reviewedQuestionIdx = reviewingIndex;
+        const keysToKeep = questionHistory.slice(0, reviewedQuestionIdx + 1);
+        const cleanedAnswers: QuestionnaireAnswers = {};
+        for (const key of keysToKeep) {
+          const k = key as keyof QuestionnaireAnswers;
+          if (k === questionId) {
+            (cleanedAnswers as any)[k] = value;
+          } else if (newAnswers[k] !== undefined) {
+            (cleanedAnswers as any)[k] = newAnswers[k];
+          }
+        }
+        setQuestionHistory(keysToKeep);
+        setAnswers(cleanedAnswers);
+        setReviewingIndex(null);
+      } else {
+        if (reviewingIndex < questionHistory.length - 1) {
+          setIsTransitioning(true);
+          setTimeout(() => {
+            setReviewingIndex(reviewingIndex + 1);
+            setIsTransitioning(false);
+          }, 200);
+        } else {
+          setReviewingIndex(null);
+        }
+      }
+      return;
+    }
 
     setQuestionHistory(prev => {
       if (prev[prev.length - 1] !== questionId) {
@@ -80,7 +122,7 @@ export default function Personalize() {
 
       setIsTransitioning(false);
     }, 200);
-  }, [answers, countries, currentQuestion, setPersonalization, setIsPersonalized, trackEvent, navigate]);
+  }, [answers, countries, currentQuestion, reviewingIndex, questionHistory, setPersonalization, setIsPersonalized, trackEvent, navigate]);
 
   const dismissSectionIntro = useCallback(() => {
     setShowSectionIntro(false);
@@ -94,23 +136,34 @@ export default function Personalize() {
       return;
     }
 
+    if (reviewingIndex !== null) {
+      if (reviewingIndex > 0) {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setReviewingIndex(reviewingIndex - 1);
+          setIsTransitioning(false);
+        }, 200);
+      } else {
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setReviewingIndex(null);
+          setIsTransitioning(false);
+        }, 200);
+      }
+      return;
+    }
+
     if (questionHistory.length === 0) {
       setStarted(false);
       return;
     }
 
-    const newHistory = [...questionHistory];
-    const lastQuestionId = newHistory.pop()!;
-    setQuestionHistory(newHistory);
-
     setIsTransitioning(true);
     setTimeout(() => {
-      const newAnswers = { ...answers };
-      delete newAnswers[lastQuestionId as keyof QuestionnaireAnswers];
-      setAnswers(newAnswers);
+      setReviewingIndex(questionHistory.length - 1);
       setIsTransitioning(false);
     }, 200);
-  }, [showSectionIntro, questionHistory, answers]);
+  }, [showSectionIntro, questionHistory, reviewingIndex]);
 
 
   useEffect(() => {
@@ -203,9 +256,9 @@ export default function Personalize() {
             <FibroLogoLink />
           </div>
           <div className="flex items-center gap-4">
-            {currentQuestion && (
+            {displayQuestion && (
               <span className="text-sm text-muted-foreground hidden sm:inline">
-                {sectionLabels[currentQuestion.section]}
+                {sectionLabels[displayQuestion.section]}
               </span>
             )}
             <ThemeToggle />
@@ -222,7 +275,7 @@ export default function Personalize() {
       <div className="max-w-3xl mx-auto w-full px-6 pt-3 pb-1">
         <div className="flex items-center gap-1">
           {(["A", "B", "C", "D"] as SectionId[]).map((s, i) => {
-            const currentSec = currentQuestion?.section ?? introSection ?? "A";
+            const currentSec = displayQuestion?.section ?? introSection ?? "A";
             const isPast = s < currentSec;
             const isCurrent = s === currentSec;
             return (
@@ -259,59 +312,64 @@ export default function Personalize() {
             </div>
           )}
 
-          {!showSectionIntro && currentQuestion && (
-            <div className="space-y-6" data-testid={`question-${currentQuestion.id}`}>
+          {!showSectionIntro && displayQuestion && (
+            <div className="space-y-6" data-testid={`question-${displayQuestion.id}`}>
               <div>
-                <p className="text-sm font-medium text-teal-500 mb-2">
-                  {sectionLabels[currentQuestion.section]}
-                </p>
+                <div className="flex items-center gap-2 mb-2">
+                  <p className="text-sm font-medium text-teal-500">
+                    {sectionLabels[displayQuestion.section]}
+                  </p>
+                  {reviewingIndex !== null && (
+                    <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Editing</span>
+                  )}
+                </div>
                 <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
-                  {currentQuestion.questionText}
+                  {displayQuestion.questionText}
                 </h2>
-                <p className="text-muted-foreground">{currentQuestion.contextLine}</p>
+                <p className="text-muted-foreground">{displayQuestion.contextLine}</p>
               </div>
 
-              {currentQuestion.answerType === "dropdown" && currentQuestion.options && (
+              {displayQuestion.answerType === "dropdown" && displayQuestion.options && (
                 <div className="space-y-2">
-                  {currentQuestion.options.map((option) => (
+                  {displayQuestion.options.map((option) => (
                     <button
                       key={option}
-                      onClick={() => handleAnswer(currentQuestion.id, option)}
+                      onClick={() => handleAnswer(displayQuestion.id, option)}
                       className={`w-full text-left rounded-xl px-5 py-4 border-2 transition-all flex items-center justify-between group ${
-                        answers[currentQuestion.id] === option
+                        answers[displayQuestion.id] === option
                           ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30"
                           : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card"
                       }`}
-                      data-testid={`option-${currentQuestion.id}-${option.toLowerCase().replace(/[\s/()]+/g, "-")}`}
+                      data-testid={`option-${displayQuestion.id}-${option.toLowerCase().replace(/[\s/()]+/g, "-")}`}
                     >
                       <span className="font-medium text-foreground">{option}</span>
-                      {answers[currentQuestion.id] === option && <CheckCircle2 className="h-5 w-5 text-teal-500 flex-shrink-0" />}
+                      {answers[displayQuestion.id] === option && <CheckCircle2 className="h-5 w-5 text-teal-500 flex-shrink-0" />}
                     </button>
                   ))}
                 </div>
               )}
 
-              {currentQuestion.answerType === "yes-no" && (
+              {displayQuestion.answerType === "yes-no" && (
                 <div className="grid grid-cols-2 gap-3">
                   <button
-                    onClick={() => handleAnswer(currentQuestion.id, true)}
+                    onClick={() => handleAnswer(displayQuestion.id, true)}
                     className={`rounded-xl px-5 py-4 border-2 transition-all font-medium text-lg ${
-                      answers[currentQuestion.id] === true
+                      answers[displayQuestion.id] === true
                         ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300"
                         : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card text-foreground"
                     }`}
-                    data-testid={`option-${currentQuestion.id}-yes`}
+                    data-testid={`option-${displayQuestion.id}-yes`}
                   >
                     Yes
                   </button>
                   <button
-                    onClick={() => handleAnswer(currentQuestion.id, false)}
+                    onClick={() => handleAnswer(displayQuestion.id, false)}
                     className={`rounded-xl px-5 py-4 border-2 transition-all font-medium text-lg ${
-                      answers[currentQuestion.id] === false
+                      answers[displayQuestion.id] === false
                         ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300"
                         : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card text-foreground"
                     }`}
-                    data-testid={`option-${currentQuestion.id}-no`}
+                    data-testid={`option-${displayQuestion.id}-no`}
                   >
                     No
                   </button>
@@ -321,7 +379,7 @@ export default function Personalize() {
             </div>
           )}
 
-          {!showSectionIntro && currentQuestion && (
+          {!showSectionIntro && displayQuestion && (
             <p className="text-center text-muted-foreground text-xs mt-8">
               Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-xs font-mono border border-border">Enter</kbd> to continue
             </p>
