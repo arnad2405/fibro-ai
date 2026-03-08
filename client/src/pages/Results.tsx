@@ -120,38 +120,28 @@ export default function Results() {
 
     return (
       <div className="space-y-6 sm:space-y-10">
-        <Card className="border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20" data-testid="card-tax-residency">
-          <CardContent className="p-4 sm:p-6">
-            <div className="flex items-start gap-3 sm:gap-4">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-500/10 flex items-center justify-center flex-shrink-0">
-                <Shield className="h-5 w-5 sm:h-6 sm:w-6 text-teal-500" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Card className="border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20 sm:col-span-1" data-testid="card-tax-residency">
+            <CardContent className="p-3.5 sm:p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Shield className="h-4 w-4 text-teal-500 flex-shrink-0" />
+                <p className="text-xs text-muted-foreground">Tax Residency</p>
               </div>
-              <div>
-                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Tax Residency Determination</p>
-                <h3 className="text-lg sm:text-xl font-bold text-foreground" data-testid="text-residency">
-                  You are a {results.taxResidency} — filing Form {results.taxForm}
-                </h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Based on your visa status and time in the U.S.
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+              <p className="text-sm font-bold text-foreground leading-snug" data-testid="text-residency">
+                {results.taxResidency}
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">Filing Form {results.taxForm}</p>
+            </CardContent>
+          </Card>
           <Card className="border-0 shadow-md" data-testid="card-complexity">
-            <CardContent className="p-4 sm:p-5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                  <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Additional Forms to File</p>
-                  <p className="text-xl font-bold text-foreground" data-testid="badge-complexity">
-                    {results.triggeredForms.length}
-                  </p>
-                </div>
+            <CardContent className="p-3.5 sm:p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <Zap className="h-4 w-4 text-purple-400 flex-shrink-0" />
+                <p className="text-xs text-muted-foreground">Additional Forms</p>
               </div>
+              <p className="text-2xl font-bold text-foreground" data-testid="badge-complexity">
+                {results.triggeredForms.length}
+              </p>
             </CardContent>
           </Card>
           {(() => {
@@ -160,23 +150,17 @@ export default function Results() {
             const formatted = penalty.totalMinimum.toLocaleString("en-US");
             return (
               <Card className="border-0 shadow-md border-red-500/20" data-testid="card-penalty-exposure">
-                <CardContent className="p-4 sm:p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
-                      <ShieldAlert className="h-5 w-5 text-red-500" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Penalty Exposure</p>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xl font-bold text-red-600 dark:text-red-400" data-testid="text-penalty-total">
-                          {penalty.hasVariablePenalties ? `$${formatted}+` : `$${formatted}`}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground mt-0.5">
-                        {penalty.hasVariablePenalties ? "Minimum if you don't file" : "If you don't file"}
-                      </p>
-                    </div>
+                <CardContent className="p-3.5 sm:p-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <ShieldAlert className="h-4 w-4 text-red-500 flex-shrink-0" />
+                    <p className="text-xs text-muted-foreground">Penalty Exposure</p>
                   </div>
+                  <p className="text-2xl font-bold text-red-500 dark:text-red-400" data-testid="text-penalty-total">
+                    {penalty.hasVariablePenalties ? `$${formatted}+` : `$${formatted}`}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {penalty.hasVariablePenalties ? "Min. if you don't file" : "If you don't file"}
+                  </p>
                 </CardContent>
               </Card>
             );
