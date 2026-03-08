@@ -280,7 +280,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
-  if (answers.hasNonUSMutualFunds === true) {
+  if (answers.hasNonUSMutualFunds === true && isResident) {
     formCount++;
     forms.push({
       formNumber: "Form 8621",
@@ -292,7 +292,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
-  if (answers.hasHomeCountryRetirement === true) {
+  if (answers.hasHomeCountryRetirement === true && isResident) {
     const treatyCountries = selectedCountries.filter(c => usTreatyCountries.has(c));
     if (treatyCountries.length > 0) {
       formCount++;

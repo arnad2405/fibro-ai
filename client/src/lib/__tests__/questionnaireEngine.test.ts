@@ -241,7 +241,7 @@ describe("Form Triggering — Form 8621 (PFIC)", () => {
     expect(formNumbers(r)).not.toContain("Form 8621");
   });
 
-  it("triggers even for Non-Resident Alien", () => {
+  it("does NOT trigger for Non-Resident Alien", () => {
     const r = computeResults(makeAnswers({
       visaType: "Student/exchange visa (F-1, J-1, OPT)",
       yearsOnWorkVisa: "1-2 years",
@@ -249,7 +249,7 @@ describe("Form Triggering — Form 8621 (PFIC)", () => {
       hasNonUSMutualFunds: true,
     }), []);
     expect(r.taxResidency).toBe("Non-Resident Alien");
-    expect(formNumbers(r)).toContain("Form 8621");
+    expect(formNumbers(r)).not.toContain("Form 8621");
   });
 });
 
@@ -590,7 +590,7 @@ describe("Real-World Regression Scenarios", () => {
     expect(r.complexityLevel).toBe("simple");
   });
 
-  it("F-1, 1 year, Single, only mutual funds → NRA with only PFIC", () => {
+  it("F-1, 1 year, Single, only mutual funds → NRA with no forms (PFIC is resident-only)", () => {
     const r = computeResults(makeAnswers({
       visaType: "Student/exchange visa (F-1, J-1, OPT)",
       yearsOnWorkVisa: "Less than 1 year",
@@ -599,7 +599,7 @@ describe("Real-World Regression Scenarios", () => {
     }), []);
     expect(r.taxResidency).toBe("Non-Resident Alien");
     expect(r.taxForm).toBe("1040-NR");
-    expect(formNumbers(r)).toEqual(["Form 8621"]);
+    expect(r.triggeredForms.length).toBe(0);
   });
 
   it("H-1B, <1 year, Single, accounts > 10k → NRA, no FBAR", () => {
@@ -640,7 +640,30 @@ describe("Real-World Regression Scenarios", () => {
     expect(form3520Count).toBe(1);
   });
 
-  it("NRA with everything except residency-gated forms", () => {
+  it("REGRESSION: F-1, 1-2 years, Single, all financial data → NRA, no PFIC, no 8833", () => {
+    const r = computeResults(makeAnswers({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Single",
+      hasForeignAccounts: true,
+      foreignAccountsExceed10k: true,
+      foreignAssetsAboveFATCA: true,
+      hasNonUSMutualFunds: true,
+      hasHomeCountryRetirement: true,
+      ownsForeignEntity: false,
+      isBeneficiaryForeignTrust: false,
+      receivedLargeGiftFromNonUS: false,
+    }), treatyCountry);
+    expect(r.taxResidency).toBe("Non-Resident Alien");
+    expect(r.taxForm).toBe("1040-NR");
+    expect(formNumbers(r)).not.toContain("FinCEN 114");
+    expect(formNumbers(r)).not.toContain("Form 8938");
+    expect(formNumbers(r)).not.toContain("Form 8621");
+    expect(formNumbers(r)).not.toContain("Form 8833");
+    expect(r.triggeredForms.length).toBe(0);
+  });
+
+  it("NRA with everything: only non-residency-gated forms trigger (5471, 3520, 3520-A)", () => {
     const r = computeResults(makeAnswers({
       visaType: "Student/exchange visa (F-1, J-1, OPT)",
       yearsOnWorkVisa: "1-2 years",
@@ -657,8 +680,8 @@ describe("Real-World Regression Scenarios", () => {
     expect(r.taxResidency).toBe("Non-Resident Alien");
     expect(formNumbers(r)).not.toContain("FinCEN 114");
     expect(formNumbers(r)).not.toContain("Form 8938");
-    expect(formNumbers(r)).toContain("Form 8621");
-    expect(formNumbers(r)).toContain("Form 8833");
+    expect(formNumbers(r)).not.toContain("Form 8621");
+    expect(formNumbers(r)).not.toContain("Form 8833");
     expect(formNumbers(r)).toContain("Form 5471");
     expect(formNumbers(r)).toContain("Form 3520");
     expect(formNumbers(r)).toContain("Form 3520-A");
