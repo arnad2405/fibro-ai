@@ -11,7 +11,8 @@ export type PrimaryCountry = typeof primaryCountries[number];
 
 export const visaTypeOptions = [
   "Work visa (H-1B, L-1, O-1, H4-EAD, etc.)",
-  "Student/exchange visa (F-1, J-1, OPT)",
+  "Student visa (F-1 / OPT)",
+  "Exchange visitor (J-1)",
   "Green Card / US Citizen"
 ] as const;
 export type VisaType = typeof visaTypeOptions[number];

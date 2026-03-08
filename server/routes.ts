@@ -305,11 +305,13 @@ Your task: Review the user's questionnaire answers and the automated engine's as
 
 KEY RULES:
 - FBAR (FinCEN 114) and most information-reporting forms apply ONLY to Resident Aliens (Form 1040 filers). Non-Resident Aliens (Form 1040-NR) are generally exempt from FBAR, FATCA, and most foreign information reporting.
-- F-1/J-1/OPT students in their exempt period are Non-Resident Aliens — most reporting forms do NOT apply.
 - Green Card holders and US Citizens are always Resident Aliens.
-- Work visa holders (H-1B, L-1, etc.) become Resident Aliens after meeting the Substantial Presence Test (generally 1+ year in the US).
-- Married Filing Jointly with a US citizen/resident spouse can elect Resident Alien status under IRC §6013(g).
-- Form 8833 only applies if the user has a home-country retirement account AND their country has an active US tax treaty.
+- Work visa holders (H-1B, L-1, O-1, H4-EAD): "Less than 1 year" without MFJ = Non-Resident Alien. "1-2 years" or more = Resident Alien. No exceptions.
+- Student visa (F-1 / OPT): exempt individual for 5 years. "Less than 1 year" through "3-5 years" = Non-Resident Alien. "5-10 years" or "10+ years" = Resident Alien.
+- Exchange visitor (J-1): exempt individual for only 2 years. "Less than 1 year" or "1-2 years" = Non-Resident Alien. "3-5 years" or more = Resident Alien.
+- Married Filing Jointly with a US citizen/resident spouse can elect Resident Alien status under IRC §6013(g) regardless of visa type.
+- IMPORTANT: Apply these rules exactly as written. Do not deviate based on assumptions about the Substantial Presence Test calculation.
+- Form 8833 applies to both Resident and Non-Resident Aliens who have a home-country retirement account AND whose country has an active US tax treaty.
 - Form 2555 (FEIE) applies if the user worked abroad (paid foreign employment income) — only suggest if strongly indicated by their country profile and situation.
 - Form 1116 (Foreign Tax Credit) is relevant when a user pays taxes to a foreign government on income that is also taxable in the US — consider based on their countries and income situation.
 - If the user has foreign mutual funds/ETFs, each fund requires a SEPARATE Form 8621 — note this in the description.

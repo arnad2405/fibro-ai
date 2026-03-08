@@ -161,7 +161,14 @@ export function getNextQuestion(
   if (!answered.has("filingStatus")) return questionMap.get("filingStatus")!;
 
   const residency = determineTaxResidency(answers);
-  if (!residency.isResident) return null;
+  if (!residency.isResident) {
+    // NRAs in treaty countries still need to answer about home-country retirement
+    // accounts — they may need Form 8833 to disclose a treaty-based position.
+    if (selectedCountries.some(c => usTreatyCountries.has(c)) && !answered.has("hasHomeCountryRetirement")) {
+      return questionMap.get("hasHomeCountryRetirement")!;
+    }
+    return null;
+  }
 
   if (!answered.has("hasForeignAccounts")) return questionMap.get("hasForeignAccounts")!;
 
@@ -198,7 +205,8 @@ export function getProgressPercent(answers: QuestionnaireAnswers, selectedCountr
 
   let totalQuestions: number;
   if (isNRA) {
-    totalQuestions = skipYears ? 2 : 3;
+    const hasTreatyCountry = selectedCountries.some(c => usTreatyCountries.has(c));
+    totalQuestions = skipYears ? 2 : (hasTreatyCountry ? 4 : 3);
   } else {
     const base = skipYears ? 10 : 11;
     totalQuestions = answers.hasForeignAccounts === false ? base - 1 : base;
@@ -246,9 +254,21 @@ export function determineTaxResidency(answers: QuestionnaireAnswers): { label: s
   if (visa === "Green Card / US Citizen") {
     return { label: "Resident Alien", form: "1040", isResident: true };
   }
-  if (visa === "Student/exchange visa (F-1, J-1, OPT)") {
+  if (visa === "Student visa (F-1 / OPT)") {
+    // F-1/OPT holders are exempt individuals for 5 years — NRA until year 5
     const years = answers.yearsOnWorkVisa;
     if (years === "5-10 years" || years === "10+ years") {
+      return { label: "Resident Alien", form: "1040", isResident: true };
+    }
+    if (isMFJ) {
+      return { label: "Resident Alien (MFJ election)", form: "1040", isResident: true };
+    }
+    return { label: "Non-Resident Alien", form: "1040-NR", isResident: false };
+  }
+  if (visa === "Exchange visitor (J-1)") {
+    // J-1 holders are exempt individuals for only 2 years — NRA for 1-2 years, RA from year 3+
+    const years = answers.yearsOnWorkVisa;
+    if (years === "3-5 years" || years === "5-10 years" || years === "10+ years") {
       return { label: "Resident Alien", form: "1040", isResident: true };
     }
     if (isMFJ) {
@@ -306,7 +326,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
-  if (answers.hasHomeCountryRetirement === true && isResident) {
+  if (answers.hasHomeCountryRetirement === true) {
     const treatyCountries = selectedCountries.filter(c => usTreatyCountries.has(c));
     if (treatyCountries.length > 0) {
       forms.push({
