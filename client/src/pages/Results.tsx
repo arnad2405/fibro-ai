@@ -42,6 +42,12 @@ import {
   Sparkles,
 } from "lucide-react";
 
+// ─── LLM Verification Toggle ───────────────────────────────────────────────
+// Set to true to re-enable the GPT-4o verification layer once the prompt
+// and residency decision tree have been hardened.
+const VERIFICATION_ENABLED = false;
+// ────────────────────────────────────────────────────────────────────────────
+
 const steps = ["Countries", "Personalize", "Results"];
 
 const getDeadlineCategoryLabels = (taxForm: string): Record<DeadlineCategory, string> => ({
@@ -200,7 +206,9 @@ export default function Results() {
   useEffect(() => {
     if (isPersonalized && results && personalization && !hasTriggeredVerification.current) {
       hasTriggeredVerification.current = true;
-      verifyMutation.mutate({ countries, answers: personalization, initialResults: results });
+      if (VERIFICATION_ENABLED) {
+        verifyMutation.mutate({ countries, answers: personalization, initialResults: results });
+      }
       setTimeout(() => setMinLoadingDone(true), 5000);
     }
   }, []);
