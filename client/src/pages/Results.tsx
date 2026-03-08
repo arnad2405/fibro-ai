@@ -152,7 +152,7 @@ export default function Results() {
                 </div>
               </div>
               <p className="text-sm text-muted-foreground">
-                {results.triggeredForms.length} form{results.triggeredForms.length !== 1 ? "s" : ""} identified based on your answers
+                {results.triggeredForms.filter(f => !f.isAutoInferred).length} form{results.triggeredForms.filter(f => !f.isAutoInferred).length !== 1 ? "s" : ""} triggered by your answers, plus auto-detected items
               </p>
             </CardContent>
           </Card>

@@ -75,12 +75,19 @@ shared/              # Shared types and schema
 The personalization flow uses a CPA-validated questionnaire decision tree located at `client/src/lib/questionnaireEngine.ts`.
 - **4 sections, up to 11 questions** with conditional branching (most users see 7-9)
 - Sections: About You (A), Foreign Accounts (B), Investments & Retirement (C), Entities, Trusts & Gifts (D)
-- Smart skip logic: Naturalized Citizens/Green Card holders skip visa years; Q5 NO skips Q5a
-- "I'm not sure" answers are flagged for CPA review on the results page
+- Smart skip logic: Green Card/Citizen skips visa years; hasForeignAccounts=NO skips foreignAccountsExceed10k
+- Back/forward navigation: Users can review and change previous answers; changed answers clear downstream answers affected by skip logic
 - `getNextQuestion(answers, countries)` returns next question or null when complete
-- `computeResults(answers, countries)` returns triggered forms, complexity, CPA cost range, unsure items
+- `computeResults(answers, countries)` returns triggered forms, complexity, CPA cost range
 - Results page groups forms by urgency: "Action needed now", "Due with your return", "Extended deadline"
 - Types: `QuestionnaireAnswers` defined in `shared/schema.ts`
+
+### Form Mapping Accuracy Rules
+- **Residency gating**: FBAR (FinCEN 114), Form 8938 (FATCA), and Form 1116 (Foreign Tax Credit) only trigger for Resident Aliens — non-resident aliens filing 1040-NR are excluded from these forms
+- **Base form included**: The base return form (1040 or 1040-NR) is always shown in results as an auto-detected item
+- **Treaty check**: Form 8833 (Treaty-Based Return Position) only triggers if the user's selected country has a US tax treaty — `usTreatyCountries` set maintained in questionnaireEngine.ts
+- **Deduplication**: Form 3520 is deduplicated if triggered by both foreign trust and large gift scenarios
+- **Complexity**: Based on formCount (excludes auto-inferred items like base form and Form 1116)
 
 ## Recent Changes (March 2026)
 - Replaced 5-question personalization with CPA-validated 11-question decision tree questionnaire
@@ -89,6 +96,8 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - Results page now shows forms grouped by deadline urgency with penalty info
 - Added complexity assessment (Simple/Moderate/Complex) with estimated CPA cost range
 - Tax residency determination (1040 vs 1040-NR) shown prominently in results
+- Accuracy improvements: residency-gated forms, treaty country validation, base form in results
+- Back/forward navigation in questionnaire with answer preservation and smart downstream clearing
 
 ## Admin Analytics
 The admin analytics page is accessible at `/admin/analytics` and requires password authentication.

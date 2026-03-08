@@ -210,48 +210,62 @@ export interface QuestionnaireResults {
   estimatedCPACost: string;
 }
 
-function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; form: string } {
+const usTreatyCountries = new Set([
+  "India", "China", "United Kingdom", "Canada", "Australia", "Austria",
+  "Bangladesh", "Belgium", "Czech Republic", "Denmark", "Egypt", "Estonia",
+  "Finland", "France", "Germany", "Greece", "Hungary", "Iceland", "Indonesia",
+  "Ireland", "Israel", "Italy", "Japan", "South Korea", "Latvia", "Lithuania",
+  "Luxembourg", "Mexico", "Morocco", "Netherlands", "New Zealand", "Norway",
+  "Pakistan", "Philippines", "Poland", "Portugal", "Romania", "Russia",
+  "South Africa", "Spain", "Sri Lanka", "Sweden", "Switzerland", "Thailand",
+  "Turkey", "Ukraine", "Vietnam",
+]);
+
+function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; form: string; isResident: boolean } {
   const visa = answers.visaType;
   if (visa === "Green Card / US Citizen") {
-    return { label: "Resident Alien", form: "1040" };
+    return { label: "Resident Alien", form: "1040", isResident: true };
   }
   if (visa === "Student/exchange visa (F-1, J-1, OPT)") {
     const years = answers.yearsOnWorkVisa;
     if (years === "5-10 years" || years === "10+ years") {
-      return { label: "Resident Alien", form: "1040" };
+      return { label: "Resident Alien", form: "1040", isResident: true };
     }
-    return { label: "Non-Resident Alien", form: "1040-NR" };
+    return { label: "Non-Resident Alien", form: "1040-NR", isResident: false };
   }
   const years = answers.yearsOnWorkVisa;
   if (years === "Less than 1 year") {
-    return { label: "Non-Resident Alien", form: "1040-NR" };
+    return { label: "Non-Resident Alien", form: "1040-NR", isResident: false };
   }
-  return { label: "Resident Alien", form: "1040" };
+  return { label: "Resident Alien", form: "1040", isResident: true };
 }
 
 export function computeResults(answers: QuestionnaireAnswers, selectedCountries: string[]): QuestionnaireResults {
   const residency = determineTaxResidency(answers);
+  const isResident = residency.isResident;
   const forms: TriggeredForm[] = [];
-  let yesCount = 0;
+  let formCount = 0;
 
-  if (answers.hasForeignAccounts === true) {
-    yesCount++;
-    forms.push({
-      formNumber: "Form 1116",
-      formName: "Foreign Tax Credit",
-      description: "Claim a credit for taxes paid to a foreign country to avoid double taxation.",
-      deadline: "April 15",
-      deadlineCategory: "due-with-return",
-      penaltyInfo: "No specific penalty, but missing this credit means overpaying taxes.",
-      isAutoInferred: true,
-    });
-  }
+  forms.push({
+    formNumber: `Form ${residency.form}`,
+    formName: residency.form === "1040"
+      ? "U.S. Individual Income Tax Return"
+      : "U.S. Nonresident Alien Income Tax Return",
+    description: residency.form === "1040"
+      ? "Your base tax return as a U.S. tax resident. All worldwide income must be reported."
+      : "Your base tax return as a non-resident alien. Only U.S.-source income must be reported.",
+    deadline: "April 15",
+    deadlineCategory: "due-with-return",
+    penaltyInfo: "Failure-to-file penalty of 5% of unpaid taxes per month, up to 25%.",
+    isAutoInferred: true,
+  });
 
-  if (answers.foreignAccountsExceed10k === true) {
+  if (answers.foreignAccountsExceed10k === true && isResident) {
+    formCount++;
     forms.push({
       formNumber: "FinCEN 114",
       formName: "FBAR — Report of Foreign Bank Accounts",
-      description: "Report all foreign financial accounts if the aggregate value exceeded $10,000 at any point during the year.",
+      description: "Report all foreign financial accounts if the aggregate value exceeded $10,000 at any point during the year. Filed separately with FinCEN, not the IRS.",
       deadline: "April 15 (auto-extends to October 15)",
       deadlineCategory: "extended-deadline",
       penaltyInfo: "Up to $10,000 per account for non-willful violations; up to $100,000 or 50% of account balance for willful violations.",
@@ -259,14 +273,14 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
-  if (answers.foreignAssetsAboveFATCA === true) {
-    yesCount++;
+  if (answers.foreignAssetsAboveFATCA === true && isResident) {
+    formCount++;
     const isMFJ = answers.filingStatus === "Married Filing Jointly";
     const threshold = isMFJ ? "$100,000 (end of year) / $150,000 (any time)" : "$50,000 (end of year) / $75,000 (any time)";
     forms.push({
       formNumber: "Form 8938",
       formName: "FATCA — Statement of Specified Foreign Financial Assets",
-      description: `Report foreign financial assets exceeding the threshold (${threshold}).`,
+      description: `Report foreign financial assets exceeding the threshold (${threshold}). Filed with your tax return — separate from FBAR.`,
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 failure-to-file penalty, plus $10,000 for each 30-day period of continued non-filing (up to $60,000).",
@@ -274,12 +288,25 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
+  if (answers.hasForeignAccounts === true && isResident) {
+    formCount++;
+    forms.push({
+      formNumber: "Form 1116",
+      formName: "Foreign Tax Credit",
+      description: "Claim a credit for income taxes paid to a foreign government to avoid double taxation. Required if you paid or accrued foreign taxes on foreign-source income.",
+      deadline: "April 15",
+      deadlineCategory: "due-with-return",
+      penaltyInfo: "No specific penalty, but missing this credit means overpaying U.S. taxes.",
+      isAutoInferred: true,
+    });
+  }
+
   if (answers.hasNonUSMutualFunds === true) {
-    yesCount++;
+    formCount++;
     forms.push({
       formNumber: "Form 8621",
       formName: "PFIC — Passive Foreign Investment Company",
-      description: "Report each non-US mutual fund or ETF you hold. A separate form is required for each fund.",
+      description: "Report each non-US mutual fund or ETF you hold. A separate form is required for each fund. Applies to both residents and non-residents with U.S.-connected income.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "Loss of favorable tax rates; excess distributions taxed at highest marginal rate plus interest charges.",
@@ -288,24 +315,27 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   }
 
   if (answers.hasHomeCountryRetirement === true) {
-    yesCount++;
-    forms.push({
-      formNumber: "Form 8833",
-      formName: "Treaty-Based Return Position",
-      description: "Disclose treaty-based positions for home country retirement or pension accounts.",
-      deadline: "April 15",
-      deadlineCategory: "due-with-return",
-      penaltyInfo: "$1,000 penalty per failure to disclose a treaty-based return position.",
-      isAutoInferred: false,
-    });
+    const treatyCountries = selectedCountries.filter(c => usTreatyCountries.has(c));
+    if (treatyCountries.length > 0) {
+      formCount++;
+      forms.push({
+        formNumber: "Form 8833",
+        formName: "Treaty-Based Return Position",
+        description: `Disclose treaty-based positions for your retirement or pension account. The U.S. has a tax treaty with ${treatyCountries.join(", ")} that may allow deferral of tax on retirement income.`,
+        deadline: "April 15",
+        deadlineCategory: "due-with-return",
+        penaltyInfo: "$1,000 penalty per failure to disclose a treaty-based return position.",
+        isAutoInferred: false,
+      });
+    }
   }
 
   if (answers.ownsForeignEntity === true) {
-    yesCount++;
+    formCount++;
     forms.push({
       formNumber: "Form 5471",
       formName: "Information Return — U.S. Persons with Foreign Corporations",
-      description: "Report ownership of 10% or more in a foreign corporation.",
+      description: "Report ownership of 10% or more in a foreign corporation. One of the most complex international forms.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 penalty per form, per year of non-filing.",
@@ -314,11 +344,11 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   }
 
   if (answers.isBeneficiaryForeignTrust === true) {
-    yesCount++;
+    formCount++;
     forms.push({
       formNumber: "Form 3520-A",
       formName: "Annual Information Return of Foreign Trust with a U.S. Owner",
-      description: "Filed by the foreign trust, but as a U.S. beneficiary you must ensure it's submitted.",
+      description: "Filed by the foreign trust, but as a U.S. beneficiary you must ensure it's submitted. Has the earliest deadline of any international form.",
       deadline: "March 15",
       deadlineCategory: "action-now",
       penaltyInfo: "Greater of $10,000 or 5% of the gross value of the trust's U.S.-owned portion.",
@@ -336,13 +366,13 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   }
 
   if (answers.receivedLargeGiftFromNonUS === true) {
-    yesCount++;
+    formCount++;
     const hasForm3520 = forms.some(f => f.formNumber === "Form 3520");
     if (!hasForm3520) {
       forms.push({
         formNumber: "Form 3520",
         formName: "Annual Return — Reporting Large Gifts from Foreign Persons",
-        description: "Report gifts or bequests exceeding $100,000 from non-U.S. persons.",
+        description: "Report gifts or bequests exceeding $100,000 from non-U.S. persons. The gift itself isn't taxed, but failure to report carries steep penalties.",
         deadline: "April 15",
         deadlineCategory: "due-with-return",
         penaltyInfo: "25% of the amount of the gift for failure to report.",
@@ -353,10 +383,10 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
 
   let complexityLevel: ComplexityLevel;
   let estimatedCPACost: string;
-  if (yesCount <= 1) {
+  if (formCount <= 1) {
     complexityLevel = "simple";
     estimatedCPACost = "$500 – $1,000";
-  } else if (yesCount <= 3) {
+  } else if (formCount <= 3) {
     complexityLevel = "moderate";
     estimatedCPACost = "$1,000 – $2,500";
   } else {
