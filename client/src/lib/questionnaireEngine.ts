@@ -262,7 +262,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: "Report all foreign accounts with combined balances exceeding $10,000. Filed with FinCEN, not the IRS.",
       deadline: "April 15 (auto-extends to October 15)",
       deadlineCategory: "extended-deadline",
-      penaltyInfo: "Up to $10,000 per account for non-willful violations; up to $100,000 or 50% of account balance for willful violations.",
+      penaltyInfo: "Up to $10,000 per violation (non-willful); greater of $100,000 or 50% of account balance (willful).",
     });
   }
 
@@ -276,7 +276,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       description: `Report foreign assets exceeding ${threshold}. Filed with your return, separate from FBAR.`,
       deadline: "April 15",
       deadlineCategory: "due-with-return",
-      penaltyInfo: "$10,000 failure-to-file penalty, plus $10,000 for each 30-day period of continued non-filing (up to $60,000).",
+      penaltyInfo: "$10,000 failure-to-file penalty; additional $10,000 per 30-day period of non-filing (up to $60,000 total).",
     });
   }
 
