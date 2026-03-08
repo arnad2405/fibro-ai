@@ -10,13 +10,9 @@ export const primaryCountries = ["India", "Singapore", "UAE", "China"] as const;
 export type PrimaryCountry = typeof primaryCountries[number];
 
 export const visaTypeOptions = [
-  "H-1B",
-  "L-1",
-  "O-1",
-  "F-1/J-1 (Student)",
-  "Green Card",
-  "Naturalized Citizen",
-  "Other"
+  "Work visa (H-1B, L-1, O-1, H4-EAD, etc.)",
+  "Student/exchange visa (F-1, J-1, OPT)",
+  "Green Card / US Citizen"
 ] as const;
 export type VisaType = typeof visaTypeOptions[number];
 

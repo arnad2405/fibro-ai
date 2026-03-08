@@ -40,7 +40,7 @@ export const allQuestions: QuestionDef[] = [
   {
     id: "yearsOnWorkVisa",
     section: "A",
-    questionText: "How long have you been on your current work visa?",
+    questionText: "How long have you been in the U.S. on this visa?",
     contextLine: "The number of years in the U.S. affects whether you're treated as a resident or non-resident for tax purposes.",
     answerType: "dropdown",
     options: yearsOnWorkVisaOptions,
@@ -145,7 +145,7 @@ export function getNextQuestion(
   if (!answered.has("visaType")) return questionMap.get("visaType")!;
 
   const visa = answers.visaType;
-  const skipYears = visa === "Naturalized Citizen" || visa === "Green Card";
+  const skipYears = visa === "Green Card / US Citizen";
   if (!skipYears && !answered.has("yearsOnWorkVisa")) return questionMap.get("yearsOnWorkVisa")!;
 
   if (!answered.has("filingStatus")) return questionMap.get("filingStatus")!;
@@ -178,7 +178,7 @@ export function getCurrentSection(answers: QuestionnaireAnswers, selectedCountri
 
 export function getProgressPercent(answers: QuestionnaireAnswers, selectedCountries: string[]): number {
   const visa = answers.visaType;
-  const skipYears = visa === "Naturalized Citizen" || visa === "Green Card";
+  const skipYears = visa === "Green Card / US Citizen";
   const totalPossible = skipYears ? 10 : 11;
   const skipForeignDetail = answers.hasForeignAccounts === false;
   const effective = skipYears ? 10 : 11;
@@ -219,10 +219,10 @@ export interface QuestionnaireResults {
 
 function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; form: string } {
   const visa = answers.visaType;
-  if (visa === "Naturalized Citizen" || visa === "Green Card") {
+  if (visa === "Green Card / US Citizen") {
     return { label: "Resident Alien", form: "1040" };
   }
-  if (visa === "F-1/J-1 (Student)") {
+  if (visa === "Student/exchange visa (F-1, J-1, OPT)") {
     const years = answers.yearsOnWorkVisa;
     if (years === "5-10 years" || years === "10+ years") {
       return { label: "Resident Alien", form: "1040" };
