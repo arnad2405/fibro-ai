@@ -80,21 +80,19 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
 
   return (
     <>
-      <div className={`bg-gradient-to-r from-teal-600 to-teal-500 text-white py-3 px-6 ${className}`} onClick={handlePageClick}>
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-3 text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5" />
-            <span className="font-medium">Get early access to Fibro AI</span>
-          </div>
+      <div className={`bg-gradient-to-r from-teal-600 to-teal-500 text-white py-1.5 px-3 sm:py-3 sm:px-6 ${className}`} onClick={handlePageClick}>
+        <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 sm:gap-3">
+          <Sparkles className="h-3.5 w-3.5 sm:h-5 sm:w-5 flex-shrink-0" />
+          <span className="text-xs sm:text-base font-medium">Get early access to Fibro AI</span>
           <Button 
             size="sm" 
             variant="secondary"
-            className="bg-white text-teal-700"
+            className="bg-white text-teal-700 h-6 px-2.5 text-[11px] sm:h-8 sm:px-3 sm:text-sm rounded-md"
             onClick={() => setShowModal(true)}
             data-banner-cta
             data-testid="button-banner-signup"
           >
-            Sign Up Now
+            Sign Up
           </Button>
         </div>
       </div>
