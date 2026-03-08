@@ -11,6 +11,7 @@ import {
   allQuestions,
   getNextQuestion,
   getProgressPercent,
+  getDynamicQuestion,
   sectionLabels,
   sectionDescriptions,
   type QuestionDef,
@@ -43,7 +44,8 @@ export default function Personalize() {
 
   const countries = session?.selectedCountries || [];
 
-  const currentQuestion = started ? getNextQuestion(answers, countries) : null;
+  const rawQuestion = started ? getNextQuestion(answers, countries) : null;
+  const currentQuestion = rawQuestion ? getDynamicQuestion(rawQuestion, answers) : null;
   const progress = getProgressPercent(answers, countries);
 
   const handleAnswer = useCallback((questionId: keyof QuestionnaireAnswers, value: string | boolean | "unsure") => {

@@ -113,6 +113,25 @@ export const allQuestions: QuestionDef[] = [
 
 const questionMap = new Map(allQuestions.map(q => [q.id, q]));
 
+export function getFATCAThreshold(filingStatus?: string): { endOfYear: string; anyTime: string } {
+  if (filingStatus === "Married Filing Jointly") {
+    return { endOfYear: "$100,000", anyTime: "$150,000" };
+  }
+  return { endOfYear: "$50,000", anyTime: "$75,000" };
+}
+
+export function getDynamicQuestion(question: QuestionDef, answers: QuestionnaireAnswers): QuestionDef {
+  if (question.id === "foreignAssetsAboveFATCA" && answers.filingStatus) {
+    const t = getFATCAThreshold(answers.filingStatus);
+    return {
+      ...question,
+      questionText: `Do your total foreign financial assets exceed ${t.endOfYear}?`,
+      contextLine: `Based on your filing status (${answers.filingStatus}), you must report if foreign assets exceed ${t.endOfYear} at year-end or ${t.anyTime} at any point during the year.`,
+    };
+  }
+  return question;
+}
+
 export function getQuestionDef(id: keyof QuestionnaireAnswers): QuestionDef | undefined {
   return questionMap.get(id);
 }
