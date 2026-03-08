@@ -83,11 +83,13 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - Types: `QuestionnaireAnswers` defined in `shared/schema.ts`
 
 ### Form Mapping Accuracy Rules
-- **Residency gating**: FBAR (FinCEN 114), Form 8938 (FATCA), and Form 1116 (Foreign Tax Credit) only trigger for Resident Aliens — non-resident aliens filing 1040-NR are excluded from these forms
-- **Base form included**: The base return form (1040 or 1040-NR) is always shown in results as an auto-detected item
-- **Treaty check**: Form 8833 (Treaty-Based Return Position) only triggers if the user's selected country has a US tax treaty — `usTreatyCountries` set maintained in questionnaireEngine.ts
-- **Deduplication**: Form 3520 is deduplicated if triggered by both foreign trust and large gift scenarios
-- **Complexity**: Based on formCount (excludes auto-inferred items like base form and Form 1116)
+- **Residency gating**: FBAR (FinCEN 114) and Form 8938 (FATCA) only trigger for Resident Aliens — non-resident aliens filing 1040-NR are excluded
+- **No base form in list**: Form 1040/1040-NR is shown in the Tax Residency card at the top; urgency group labels say "Due with Your Form 1040 Return" (or 1040-NR) instead
+- **No Form 1116**: Foreign Tax Credit removed — having foreign accounts doesn't mean you paid foreign taxes; doesn't fit compliance-first focus
+- **No auto-detected concept**: `isAutoInferred` removed; all forms are directly triggered by user answers
+- **No CPA cost card**: Estimated CPA cost range removed from results
+- **Treaty check**: Form 8833 only triggers if selected country has a US tax treaty — `usTreatyCountries` set in questionnaireEngine.ts
+- **Deduplication**: Form 3520 deduplicated if triggered by both foreign trust and large gift scenarios
 
 ## Recent Changes (March 2026)
 - Replaced 5-question personalization with CPA-validated 11-question decision tree questionnaire

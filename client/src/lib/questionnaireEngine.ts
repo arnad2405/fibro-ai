@@ -197,7 +197,6 @@ export interface TriggeredForm {
   deadline: string;
   deadlineCategory: DeadlineCategory;
   penaltyInfo: string;
-  isAutoInferred: boolean;
 }
 
 export type ComplexityLevel = "simple" | "moderate" | "complex";
@@ -207,7 +206,6 @@ export interface QuestionnaireResults {
   taxForm: string;
   triggeredForms: TriggeredForm[];
   complexityLevel: ComplexityLevel;
-  estimatedCPACost: string;
 }
 
 const usTreatyCountries = new Set([
@@ -246,20 +244,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
   const forms: TriggeredForm[] = [];
   let formCount = 0;
 
-  forms.push({
-    formNumber: `Form ${residency.form}`,
-    formName: residency.form === "1040"
-      ? "U.S. Individual Income Tax Return"
-      : "U.S. Nonresident Alien Income Tax Return",
-    description: residency.form === "1040"
-      ? "Your base tax return as a U.S. tax resident. All worldwide income must be reported."
-      : "Your base tax return as a non-resident alien. Only U.S.-source income must be reported.",
-    deadline: "April 15",
-    deadlineCategory: "due-with-return",
-    penaltyInfo: "Failure-to-file penalty of 5% of unpaid taxes per month, up to 25%.",
-    isAutoInferred: true,
-  });
-
   if (answers.foreignAccountsExceed10k === true && isResident) {
     formCount++;
     forms.push({
@@ -269,7 +253,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadline: "April 15 (auto-extends to October 15)",
       deadlineCategory: "extended-deadline",
       penaltyInfo: "Up to $10,000 per account for non-willful violations; up to $100,000 or 50% of account balance for willful violations.",
-      isAutoInferred: false,
     });
   }
 
@@ -284,20 +267,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 failure-to-file penalty, plus $10,000 for each 30-day period of continued non-filing (up to $60,000).",
-      isAutoInferred: false,
-    });
-  }
-
-  if (answers.hasForeignAccounts === true && isResident) {
-    formCount++;
-    forms.push({
-      formNumber: "Form 1116",
-      formName: "Foreign Tax Credit",
-      description: "Claim a credit for income taxes paid to a foreign government to avoid double taxation. Required if you paid or accrued foreign taxes on foreign-source income.",
-      deadline: "April 15",
-      deadlineCategory: "due-with-return",
-      penaltyInfo: "No specific penalty, but missing this credit means overpaying U.S. taxes.",
-      isAutoInferred: true,
     });
   }
 
@@ -310,7 +279,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "Loss of favorable tax rates; excess distributions taxed at highest marginal rate plus interest charges.",
-      isAutoInferred: false,
     });
   }
 
@@ -325,7 +293,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
         deadline: "April 15",
         deadlineCategory: "due-with-return",
         penaltyInfo: "$1,000 penalty per failure to disclose a treaty-based return position.",
-        isAutoInferred: false,
+
       });
     }
   }
@@ -339,7 +307,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 penalty per form, per year of non-filing.",
-      isAutoInferred: false,
+
     });
   }
 
@@ -352,7 +320,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadline: "March 15",
       deadlineCategory: "action-now",
       penaltyInfo: "Greater of $10,000 or 5% of the gross value of the trust's U.S.-owned portion.",
-      isAutoInferred: false,
+
     });
     forms.push({
       formNumber: "Form 3520",
@@ -361,7 +329,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "35% of the gross value of distributions from the trust for failure to report.",
-      isAutoInferred: false,
+
     });
   }
 
@@ -376,22 +344,18 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
         deadline: "April 15",
         deadlineCategory: "due-with-return",
         penaltyInfo: "25% of the amount of the gift for failure to report.",
-        isAutoInferred: false,
+
       });
     }
   }
 
   let complexityLevel: ComplexityLevel;
-  let estimatedCPACost: string;
   if (formCount <= 1) {
     complexityLevel = "simple";
-    estimatedCPACost = "$500 – $1,000";
   } else if (formCount <= 3) {
     complexityLevel = "moderate";
-    estimatedCPACost = "$1,000 – $2,500";
   } else {
     complexityLevel = "complex";
-    estimatedCPACost = "$2,500 – $5,000+";
   }
 
   forms.sort((a, b) => {
@@ -408,6 +372,5 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     taxForm: residency.form,
     triggeredForms: forms,
     complexityLevel,
-    estimatedCPACost,
   };
 }

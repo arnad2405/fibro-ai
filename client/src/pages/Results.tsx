@@ -30,16 +30,15 @@ import {
   MapPin,
   Shield,
   Zap,
-  Sparkles,
 } from "lucide-react";
 
 const steps = ["Countries", "Personalize", "Results"];
 
-const deadlineCategoryLabels: Record<DeadlineCategory, string> = {
+const getDeadlineCategoryLabels = (taxForm: string): Record<DeadlineCategory, string> => ({
   "action-now": "Action Needed Now",
-  "due-with-return": "Due with Your Tax Return",
+  "due-with-return": `Due with Your Form ${taxForm} Return`,
   "extended-deadline": "Extended Deadline",
-};
+});
 
 const deadlineCategoryIcons: Record<DeadlineCategory, typeof AlertTriangle> = {
   "action-now": AlertTriangle,
@@ -137,43 +136,26 @@ export default function Results() {
           </CardContent>
         </Card>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          <Card className="border-0 shadow-md" data-testid="card-complexity">
-            <CardContent className="p-5">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
-                  <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Filing Complexity</p>
+        <Card className="border-0 shadow-md" data-testid="card-complexity">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground">Filing Complexity</p>
+                <div className="flex items-center gap-2">
                   <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
                     {complexityConfig[results.complexityLevel].label}
                   </Badge>
+                  <span className="text-sm text-muted-foreground">
+                    — {results.triggeredForms.length} additional form{results.triggeredForms.length !== 1 ? "s" : ""} identified
+                  </span>
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground">
-                {results.triggeredForms.filter(f => !f.isAutoInferred).length} form{results.triggeredForms.filter(f => !f.isAutoInferred).length !== 1 ? "s" : ""} triggered by your answers, plus auto-detected items
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-0 shadow-md" data-testid="card-cpa-cost">
-            <CardContent className="p-5">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                  <Briefcase className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Estimated CPA Cost</p>
-                  <p className="font-bold text-foreground text-lg" data-testid="text-cpa-cost">{results.estimatedCPACost}</p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Typical range for your filing complexity
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {results.triggeredForms.length > 0 && (
           <div className="space-y-8">
@@ -190,13 +172,14 @@ export default function Results() {
 
               const colors = deadlineCategoryColors[category];
               const Icon = deadlineCategoryIcons[category];
+              const categoryLabels = getDeadlineCategoryLabels(results.taxForm);
 
               return (
                 <div key={category} data-testid={`section-${category}`}>
                   <div className={`flex items-center gap-2 mb-4 px-3 py-2 rounded-lg ${colors.bg} ${colors.border} border`}>
                     <Icon className={`h-4 w-4 ${colors.icon}`} />
                     <span className={`text-sm font-semibold ${colors.text}`}>
-                      {deadlineCategoryLabels[category]}
+                      {categoryLabels[category]}
                     </span>
                   </div>
 
@@ -213,12 +196,6 @@ export default function Results() {
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                                 <span className="font-bold text-foreground">{form.formNumber}</span>
-                                {form.isAutoInferred && (
-                                  <Badge variant="secondary" className="text-xs flex items-center gap-1">
-                                    <Sparkles className="h-3 w-3" />
-                                    Auto-detected
-                                  </Badge>
-                                )}
                               </div>
                               <h3 className="font-semibold text-foreground mb-1">{form.formName}</h3>
                               <p className="text-sm text-muted-foreground mb-3">{form.description}</p>
