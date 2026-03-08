@@ -140,26 +140,55 @@ export default function Results() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-0 shadow-md" data-testid="card-complexity">
-          <CardContent className="p-5">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground">Filing Complexity</p>
-                <div className="flex items-center gap-2">
-                  <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
-                    {complexityConfig[results.complexityLevel].label}
-                  </Badge>
-                  <span className="text-sm text-muted-foreground">
-                    — {results.triggeredForms.length} additional form{results.triggeredForms.length !== 1 ? "s" : ""} identified
-                  </span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <Card className="border-0 shadow-md" data-testid="card-complexity">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                  <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Filing Complexity</p>
+                  <div className="flex items-center gap-2">
+                    <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
+                      {complexityConfig[results.complexityLevel].label}
+                    </Badge>
+                    <span className="text-sm text-muted-foreground">
+                      — {results.triggeredForms.length} additional form{results.triggeredForms.length !== 1 ? "s" : ""} identified
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+          {(() => {
+            const penalty = computePenaltyExposure(results.triggeredForms);
+            if (penalty.totalMinimum === 0) return null;
+            const formatted = penalty.totalMinimum.toLocaleString("en-US");
+            return (
+              <Card className="border-0 shadow-md border-red-500/20" data-testid="card-penalty-exposure">
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
+                      <ShieldAlert className="h-5 w-5 text-red-500" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Penalty Exposure</p>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xl font-bold text-red-600 dark:text-red-400" data-testid="text-penalty-total">
+                          {penalty.hasVariablePenalties ? `$${formatted}+` : `$${formatted}`}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {penalty.hasVariablePenalties ? "Minimum if you don't file" : "If you don't file"}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })()}
+        </div>
         {results.triggeredForms.length > 0 && (
           <div className="space-y-8">
             <div className="flex items-center justify-between">
@@ -234,41 +263,6 @@ export default function Results() {
                 </div>
               );
             })}
-
-            {(() => {
-              const penalty = computePenaltyExposure(results.triggeredForms);
-              if (penalty.totalMinimum === 0) return null;
-              const formatted = penalty.totalMinimum.toLocaleString("en-US");
-              return (
-                <Card className="border-red-500/20 bg-red-950/5 dark:bg-red-950/10" data-testid="card-penalty-exposure">
-                  <CardContent className="p-5">
-                    <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
-                        <ShieldAlert className="h-5 w-5 text-red-500" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-foreground mb-1">Estimated Penalty Exposure</h3>
-                        <p className="text-2xl font-bold text-red-600 dark:text-red-400 mb-2" data-testid="text-penalty-total">
-                          {penalty.hasVariablePenalties ? `$${formatted}+` : `$${formatted}`}
-                        </p>
-                        <p className="text-sm text-muted-foreground mb-3">
-                          {penalty.hasVariablePenalties
-                            ? "Minimum penalties if you don't file the forms above. Actual penalties may be higher based on account balances and transaction amounts."
-                            : "Total penalties if you don't file the forms above."}
-                        </p>
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                          {penalty.breakdown.map(b => (
-                            <span key={b.formNumber}>
-                              {b.formNumber}: {b.isMinimum ? `$${b.amount.toLocaleString("en-US")}+` : `$${b.amount.toLocaleString("en-US")}`}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })()}
           </div>
         )}
         {results.triggeredForms.length === 0 && (
