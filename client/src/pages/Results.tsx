@@ -39,7 +39,6 @@ import {
   Zap,
   Bell,
   PenLine,
-  Loader2,
   Lightbulb,
   Sparkles,
 } from "lucide-react";
@@ -84,6 +83,62 @@ const complexityConfig: Record<ComplexityLevel, { label: string; color: string; 
   moderate: { label: "Moderate", color: "text-amber-600 dark:text-amber-400", badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" },
   complex: { label: "Complex", color: "text-red-600 dark:text-red-400", badgeClass: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300" },
 };
+
+const VERIFICATION_MESSAGES = [
+  "Analyzing your visa and residency status...",
+  "Cross-referencing treaty country agreements...",
+  "Checking foreign account reporting thresholds...",
+  "Verifying form requirements for your situation...",
+  "Reviewing penalty exposure calculations...",
+];
+
+function VerificationLoader() {
+  const [msgIndex, setMsgIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setMsgIndex(i => (i + 1) % VERIFICATION_MESSAGES.length);
+        setVisible(true);
+      }, 350);
+    }, 2400);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="flex flex-col items-center justify-center py-24 gap-7" data-testid="loading-verification">
+      <div className="relative flex items-center justify-center w-24 h-24">
+        <div className="absolute inset-0 rounded-full bg-teal-500/10 animate-ping" style={{ animationDuration: "1.8s" }} />
+        <div className="absolute inset-2 rounded-full bg-teal-500/15 animate-pulse" style={{ animationDuration: "2.4s" }} />
+        <div className="relative w-16 h-16 rounded-full bg-teal-500/20 border border-teal-500/30 flex items-center justify-center">
+          <Sparkles className="h-7 w-7 text-teal-400" />
+        </div>
+      </div>
+
+      <div className="text-center space-y-2 max-w-xs">
+        <p className="text-base font-semibold text-foreground">Your Tax Co-Pilot is working hard...</p>
+        <p
+          className="text-sm text-muted-foreground transition-all duration-300"
+          style={{ opacity: visible ? 1 : 0, transform: visible ? "translateY(0)" : "translateY(4px)", minHeight: "1.25rem" }}
+        >
+          {VERIFICATION_MESSAGES[msgIndex]}
+        </p>
+      </div>
+
+      <div className="flex items-center gap-1.5">
+        {[0, 150, 300].map(delay => (
+          <div
+            key={delay}
+            className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-bounce"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Results() {
   const [, navigate] = useLocation();
@@ -556,12 +611,7 @@ export default function Results() {
           )}
 
           {isPersonalized && results ? (
-            verifyMutation.isPending ? (
-              <div className="flex flex-col items-center justify-center py-24 gap-4" data-testid="loading-verification">
-                <Loader2 className="h-10 w-10 text-teal-500 animate-spin" />
-                <p className="text-muted-foreground text-sm">Your Tax Co-Pilot is working hard...</p>
-              </div>
-            ) : renderPersonalizedResults()
+            verifyMutation.isPending ? <VerificationLoader /> : renderPersonalizedResults()
           ) : renderGenericComplianceContent()}
 
         </div>
