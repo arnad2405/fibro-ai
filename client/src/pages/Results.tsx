@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +22,7 @@ import {
   type TriggeredForm,
   type DeadlineCategory,
   type ComplexityLevel,
+  type QuestionnaireResults,
 } from "@/lib/questionnaireEngine";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -36,6 +39,9 @@ import {
   Zap,
   Bell,
   PenLine,
+  Loader2,
+  Lightbulb,
+  Sparkles,
 } from "lucide-react";
 
 const steps = ["Countries", "Personalize", "Results"];
@@ -85,6 +91,9 @@ export default function Results() {
   const [showSignupModal, setShowSignupModal] = useState(false);
   const [showReminderModal, setShowReminderModal] = useState(false);
   const [showFbarFillModal, setShowFbarFillModal] = useState(false);
+  const [verifiedResults, setVerifiedResults] = useState<QuestionnaireResults | null>(null);
+  const [verificationMeta, setVerificationMeta] = useState<{ confirmed: boolean; reasoning: string; insights: string } | null>(null);
+  const hasTriggeredVerification = useRef(false);
   const { toast } = useToast();
 
   const handleCardClick = () => {
@@ -109,23 +118,63 @@ export default function Results() {
     ? computeResults(personalization, countries)
     : null;
 
+  const verifyMutation = useMutation({
+    mutationFn: async (data: { countries: string[]; answers: typeof personalization; initialResults: typeof results }) => {
+      const res = await apiRequest("POST", "/api/verify-results", data);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      if (!data.error && data.triggeredForms) {
+        setVerifiedResults({
+          taxResidency: data.taxResidency,
+          taxForm: data.taxForm,
+          triggeredForms: data.triggeredForms,
+          complexityLevel: data.complexityLevel,
+        });
+        setVerificationMeta({
+          confirmed: data.confirmed,
+          reasoning: data.reasoning || "",
+          insights: data.insights || "",
+        });
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (isPersonalized && results && personalization && !hasTriggeredVerification.current) {
+      hasTriggeredVerification.current = true;
+      verifyMutation.mutate({ countries, answers: personalization, initialResults: results });
+    }
+  }, []);
+
+  const activeResults = verifiedResults ?? results;
+
   const groupedForms: Record<DeadlineCategory, TriggeredForm[]> = {
     "action-now": [],
     "due-with-return": [],
     "extended-deadline": [],
   };
 
-  if (results) {
-    results.triggeredForms.forEach(f => {
+  if (activeResults) {
+    activeResults.triggeredForms.forEach(f => {
       groupedForms[f.deadlineCategory].push(f);
     });
   }
 
   const renderPersonalizedResults = () => {
-    if (!results) return null;
+    if (!activeResults) return null;
 
     return (
       <div className="space-y-6 sm:space-y-10">
+        {verificationMeta && !verificationMeta.confirmed && (
+          <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50" data-testid="banner-ai-correction">
+            <AlertCircle className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mb-0.5">Results refined by AI</p>
+              <p className="text-sm text-amber-700 dark:text-amber-400">{verificationMeta.reasoning}</p>
+            </div>
+          </div>
+        )}
         <Card className="border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20" data-testid="card-tax-residency">
           <CardContent className="p-4 sm:p-6">
             <div className="flex items-start gap-3 sm:gap-4">
@@ -135,7 +184,7 @@ export default function Results() {
               <div>
                 <p className="text-xs sm:text-sm text-muted-foreground mb-1">Tax Residency Determination</p>
                 <h3 className="text-lg sm:text-xl font-bold text-foreground" data-testid="text-residency">
-                  You are a {results.taxResidency} — filing Form {results.taxForm}
+                  You are a {activeResults.taxResidency} — filing Form {activeResults.taxForm}
                 </h3>
                 <p className="text-sm text-muted-foreground mt-1">
                   Based on your visa status and time in the U.S.
@@ -154,11 +203,11 @@ export default function Results() {
                 <div>
                   <p className="text-xs text-muted-foreground">Filing Complexity</p>
                   <div className="flex items-center gap-2 mt-1">
-                    <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
-                      {complexityConfig[results.complexityLevel].label}
+                    <Badge className={`${complexityConfig[activeResults.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
+                      {complexityConfig[activeResults.complexityLevel].label}
                     </Badge>
                     <span className="text-sm text-muted-foreground">
-                      — {results.triggeredForms.length} additional form{results.triggeredForms.length !== 1 ? "s" : ""} identified
+                      — {activeResults.triggeredForms.length} additional form{activeResults.triggeredForms.length !== 1 ? "s" : ""} identified
                     </span>
                   </div>
                 </div>
@@ -166,7 +215,7 @@ export default function Results() {
             </CardContent>
           </Card>
           {(() => {
-            const penalty = computePenaltyExposure(results.triggeredForms);
+            const penalty = computePenaltyExposure(activeResults.triggeredForms);
             if (penalty.totalMinimum === 0) return null;
             const formatted = penalty.totalMinimum.toLocaleString("en-US");
             return (
@@ -193,7 +242,16 @@ export default function Results() {
             );
           })()}
         </div>
-        {results.triggeredForms.length > 0 && (
+        {verificationMeta?.insights && (
+          <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50" data-testid="card-ai-insights">
+            <Lightbulb className="h-4 w-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-0.5">Tax Insight</p>
+              <p className="text-sm text-blue-700 dark:text-blue-400">{verificationMeta.insights}</p>
+            </div>
+          </div>
+        )}
+        {activeResults.triggeredForms.length > 0 && (
           <div className="space-y-6 sm:space-y-8">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2 sm:gap-3 text-foreground">
@@ -220,7 +278,7 @@ export default function Results() {
 
               const colors = deadlineCategoryColors[category];
               const Icon = deadlineCategoryIcons[category];
-              const categoryLabels = getDeadlineCategoryLabels(results.taxForm);
+              const categoryLabels = getDeadlineCategoryLabels(activeResults.taxForm);
 
               return (
                 <div key={category} data-testid={`section-${category}`}>
@@ -295,7 +353,7 @@ export default function Results() {
             })}
           </div>
         )}
-        {results.triggeredForms.length === 0 && (
+        {activeResults.triggeredForms.length === 0 && (
           <Card className="border-0 shadow-md" data-testid="card-no-forms">
             <CardContent className="p-8 text-center">
               <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
@@ -303,7 +361,7 @@ export default function Results() {
               </div>
               <h3 className="text-lg font-semibold text-foreground mb-2">No Additional Forms Identified</h3>
               <p className="text-muted-foreground">
-                Based on your answers, you may only need to file your base return (Form {results.taxForm}).
+                Based on your answers, you may only need to file your base return (Form {activeResults.taxForm}).
                 Consult a CPA to confirm.
               </p>
             </CardContent>
@@ -443,9 +501,17 @@ export default function Results() {
       <main className="px-4 sm:px-6 py-6 sm:py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6 sm:mb-10">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 sm:mb-3" data-testid="text-results-title">
-              {isPersonalized ? "Your Personalized Tax Checklist" : "Your Compliance Results"}
-            </h1>
+            <div className="flex flex-wrap items-center gap-3 mb-2 sm:mb-3">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground" data-testid="text-results-title">
+                {isPersonalized ? "Your Personalized Tax Checklist" : "Your Compliance Results"}
+              </h1>
+              {isPersonalized && verificationMeta?.confirmed && (
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/10 border border-teal-500/30" data-testid="badge-ai-verified">
+                  <Sparkles className="h-3 w-3 text-teal-500" />
+                  <span className="text-xs font-medium text-teal-600 dark:text-teal-400">AI Verified</span>
+                </div>
+              )}
+            </div>
             <p className="text-sm sm:text-lg text-muted-foreground">
               {isPersonalized
                 ? "Based on your answers, here are the forms, deadlines, and risks specific to your situation."
@@ -489,7 +555,14 @@ export default function Results() {
             </Card>
           )}
 
-          {isPersonalized && results ? renderPersonalizedResults() : renderGenericComplianceContent()}
+          {isPersonalized && results ? (
+            verifyMutation.isPending ? (
+              <div className="flex flex-col items-center justify-center py-24 gap-4" data-testid="loading-verification">
+                <Loader2 className="h-10 w-10 text-teal-500 animate-spin" />
+                <p className="text-muted-foreground text-sm">Your Tax Co-Pilot is working hard...</p>
+              </div>
+            ) : renderPersonalizedResults()
+          ) : renderGenericComplianceContent()}
 
         </div>
       </main>
@@ -497,16 +570,16 @@ export default function Results() {
       <TaxCopilot
         countries={countries}
         useCase={useCase}
-        results={results}
+        results={activeResults}
         personalization={personalization}
       />
 
-      {results && (
+      {activeResults && (
         <ReminderModal
           open={showReminderModal}
           onOpenChange={setShowReminderModal}
-          triggeredForms={results.triggeredForms}
-          taxForm={results.taxForm}
+          triggeredForms={activeResults.triggeredForms}
+          taxForm={activeResults.taxForm}
         />
       )}
 

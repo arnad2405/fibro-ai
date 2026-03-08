@@ -216,5 +216,155 @@ TONE: Concise, direct, and helpful. Use bullet points for clarity. Avoid unneces
     }
   });
 
+  app.post("/api/verify-results", async (req, res) => {
+    try {
+      const { countries, answers, initialResults } = req.body;
+
+      if (!answers || !initialResults) {
+        return res.status(400).json({ error: "Missing required fields" });
+      }
+
+      const formLibraryReference = `
+REFERENCE — COMPLETE FORM LIBRARY (use these exact field values when recommending these forms):
+
+1. FinCEN 114 (FBAR)
+   formNumber: "FinCEN 114" | formName: "FBAR — Report of Foreign Bank Accounts"
+   deadline: "April 15 (auto-extends to October 15)" | deadlineCategory: "extended-deadline"
+   penaltyInfo: "Up to $10,000 per violation (non-willful); greater of $100,000 or 50% of account balance (willful)."
+
+2. Form 8938 (FATCA)
+   formNumber: "Form 8938" | formName: "FATCA — Statement of Specified Foreign Financial Assets"
+   deadline: "April 15" | deadlineCategory: "due-with-return"
+   penaltyInfo: "$10,000 failure-to-file penalty; additional $10,000 per 30-day period of non-filing (up to $60,000 total)."
+
+3. Form 8621 (PFIC)
+   formNumber: "Form 8621" | formName: "PFIC — Passive Foreign Investment Company"
+   deadline: "April 15" | deadlineCategory: "due-with-return"
+   penaltyInfo: "Loss of favorable tax rates; excess distributions taxed at highest marginal rate plus interest charges."
+
+4. Form 8833 (Treaty Position)
+   formNumber: "Form 8833" | formName: "Treaty-Based Return Position"
+   deadline: "April 15" | deadlineCategory: "due-with-return"
+   penaltyInfo: "$1,000 penalty per failure to disclose a treaty-based return position."
+
+5. Form 5471 (Foreign Corporations)
+   formNumber: "Form 5471" | formName: "Information Return — U.S. Persons with Foreign Corporations"
+   deadline: "April 15" | deadlineCategory: "due-with-return"
+   penaltyInfo: "$10,000 penalty per form, per year of non-filing."
+
+6. Form 3520-A (Foreign Trust — Annual Return)
+   formNumber: "Form 3520-A" | formName: "Annual Information Return of Foreign Trust with a U.S. Owner"
+   deadline: "March 15" | deadlineCategory: "action-now"
+   penaltyInfo: "Greater of $10,000 or 5% of the gross value of the trust's U.S.-owned portion."
+
+7. Form 3520 (Foreign Trusts & Large Gifts)
+   formNumber: "Form 3520" | formName: "Annual Return — Transactions with Foreign Trusts and Receipt of Certain Foreign Gifts"
+   deadline: "April 15" | deadlineCategory: "due-with-return"
+   penaltyInfo: "35% of gross value of trust distributions, or 25% of the gift amount, for failure to report."
+
+8. Form 2555 (Foreign Earned Income Exclusion)
+   formNumber: "Form 2555" | formName: "Foreign Earned Income Exclusion"
+   deadline: "April 15" | deadlineCategory: "due-with-return"
+   penaltyInfo: "Loss of exclusion benefit; potential back taxes and interest on excluded amounts."
+
+9. Form 1116 (Foreign Tax Credit)
+   formNumber: "Form 1116" | formName: "Foreign Tax Credit"
+   deadline: "April 15" | deadlineCategory: "due-with-return"
+   penaltyInfo: "Loss of credit; double taxation on foreign-source income."
+`;
+
+      const userProfile = `
+USER PROFILE FROM QUESTIONNAIRE:
+- Visa / immigration status: ${answers.visaType || "Not specified"}
+- Years in the U.S.: ${answers.yearsOnWorkVisa || "Not specified"}
+- Filing status: ${answers.filingStatus || "Not specified"}
+- Has foreign bank/financial accounts: ${answers.hasForeignAccounts ?? "Not answered"}
+- Foreign accounts aggregate exceeded $10,000: ${answers.foreignAccountsExceed10k ?? "Not answered"}
+- Foreign assets above FATCA threshold: ${answers.foreignAssetsAboveFATCA ?? "Not answered"}
+- Holds non-US mutual funds or ETFs (PFICs): ${answers.hasNonUSMutualFunds ?? "Not answered"}
+- Has home-country retirement account: ${answers.hasHomeCountryRetirement ?? "Not answered"}
+- Owns 10%+ of a foreign corporation: ${answers.ownsForeignEntity ?? "Not answered"}
+- Is beneficiary of a foreign trust: ${answers.isBeneficiaryForeignTrust ?? "Not answered"}
+- Received large gifts (>$100K) from non-US persons: ${answers.receivedLargeGiftFromNonUS ?? "Not answered"}
+- Countries with financial ties: ${countries?.length > 0 ? countries.join(", ") : "None specified"}
+
+INITIAL AUTOMATED ASSESSMENT:
+- Tax Residency: ${initialResults.taxResidency}
+- Base Tax Form: Form ${initialResults.taxForm}
+- Complexity Level: ${initialResults.complexityLevel}
+- Forms triggered by rules engine (${initialResults.triggeredForms.length} total):
+${initialResults.triggeredForms.length > 0
+  ? initialResults.triggeredForms.map((f: any) => `  • ${f.formNumber} (${f.formName})`).join("\n")
+  : "  None — engine found no additional filing requirements."
+}
+`;
+
+      const systemPrompt = `You are a senior US tax CPA with 20+ years of experience specializing in cross-border tax compliance for immigrants. You review automated tax assessments and verify their accuracy.
+
+Your task: Review the user's questionnaire answers and the automated engine's assessment, then return a verified, authoritative result.
+
+KEY RULES:
+- FBAR (FinCEN 114) and most information-reporting forms apply ONLY to Resident Aliens (Form 1040 filers). Non-Resident Aliens (Form 1040-NR) are generally exempt from FBAR, FATCA, and most foreign information reporting.
+- F-1/J-1/OPT students in their exempt period are Non-Resident Aliens — most reporting forms do NOT apply.
+- Green Card holders and US Citizens are always Resident Aliens.
+- Work visa holders (H-1B, L-1, etc.) become Resident Aliens after meeting the Substantial Presence Test (generally 1+ year in the US).
+- Married Filing Jointly with a US citizen/resident spouse can elect Resident Alien status under IRC §6013(g).
+- Form 8833 only applies if the user has a home-country retirement account AND their country has an active US tax treaty.
+- Form 2555 (FEIE) applies if the user worked abroad (paid foreign employment income) — only suggest if strongly indicated by their country profile and situation.
+- Form 1116 (Foreign Tax Credit) is relevant when a user pays taxes to a foreign government on income that is also taxable in the US — consider based on their countries and income situation.
+- If the user has foreign mutual funds/ETFs, each fund requires a SEPARATE Form 8621 — note this in the description.
+
+${formLibraryReference}
+
+RESPONSE FORMAT — you MUST return valid JSON only, no commentary outside the JSON:
+{
+  "confirmed": boolean,
+  "taxResidency": string,
+  "taxForm": string,
+  "complexityLevel": "simple" | "moderate" | "complex",
+  "triggeredForms": [
+    {
+      "formNumber": string,
+      "formName": string,
+      "description": string,
+      "deadline": string,
+      "deadlineCategory": "action-now" | "due-with-return" | "extended-deadline",
+      "penaltyInfo": string
+    }
+  ],
+  "reasoning": string,
+  "insights": string
+}
+
+complexity rules: 0-1 forms = "simple", 2-3 forms = "moderate", 4+ forms = "complex"
+confirmed = true only if triggeredForms is identical to the engine's output AND taxResidency/taxForm match.
+reasoning: 1-2 sentences. If confirmed: affirm the assessment is accurate. If not: explain what was corrected and why.
+insights: 1-2 sentences of actionable, situation-specific information this user should know. Empty string "" if nothing specific to add beyond the forms list.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userProfile },
+        ],
+        response_format: { type: "json_object" },
+        max_tokens: 2048,
+        temperature: 0.1,
+      });
+
+      const raw = completion.choices[0]?.message?.content || "{}";
+      const parsed = JSON.parse(raw);
+
+      if (!parsed.triggeredForms || !Array.isArray(parsed.triggeredForms)) {
+        return res.json({ error: true });
+      }
+
+      res.json(parsed);
+    } catch (error) {
+      console.error("Verify results error:", error);
+      res.json({ error: true });
+    }
+  });
+
   return httpServer;
 }
