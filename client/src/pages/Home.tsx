@@ -153,9 +153,9 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 max-w-4xl mx-auto">
-            <div className="group rounded-2xl p-6 sm:p-7 border border-teal-400/20 bg-white/[0.04] backdrop-blur-sm transition-all hover:bg-white/[0.07] hover:border-teal-400/30" data-testid="card-pillar-compliance">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-11 h-11 rounded-xl bg-teal-500/15 flex items-center justify-center">
+            <div className="group rounded-2xl p-4 sm:p-5 border border-teal-400/20 bg-white/[0.04] backdrop-blur-sm transition-all hover:bg-white/[0.07] hover:border-teal-400/30" data-testid="card-pillar-compliance">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-9 h-9 rounded-xl bg-teal-500/15 flex items-center justify-center">
                   <FileCheck className="h-5 w-5 text-teal-400" />
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-teal-400 uppercase tracking-wider">
@@ -167,9 +167,9 @@ export default function Home() {
               <p className="text-slate-400 text-sm leading-relaxed">Know exactly which forms to file, when they're due, and what happens if you miss them.</p>
             </div>
 
-            <div className="group rounded-2xl p-6 sm:p-7 border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm transition-all hover:bg-white/[0.05] hover:border-white/[0.12]" data-testid="card-pillar-optimization">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-11 h-11 rounded-xl bg-blue-500/10 flex items-center justify-center">
+            <div className="group rounded-2xl p-4 sm:p-5 border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm transition-all hover:bg-white/[0.05] hover:border-white/[0.12]" data-testid="card-pillar-optimization">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-9 h-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
                   <TrendingUp className="h-5 w-5 text-blue-400/70" />
                 </div>
                 <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Coming soon</span>
@@ -178,9 +178,9 @@ export default function Home() {
               <p className="text-slate-500 text-sm leading-relaxed">Maximize deductions, leverage tax treaties, and reduce your cross-border tax burden.</p>
             </div>
 
-            <div className="group rounded-2xl p-6 sm:p-7 border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm transition-all hover:bg-white/[0.05] hover:border-white/[0.12]" data-testid="card-pillar-planning">
-              <div className="flex items-center justify-between mb-4">
-                <div className="w-11 h-11 rounded-xl bg-purple-500/10 flex items-center justify-center">
+            <div className="group rounded-2xl p-4 sm:p-5 border border-white/[0.08] bg-white/[0.03] backdrop-blur-sm transition-all hover:bg-white/[0.05] hover:border-white/[0.12]" data-testid="card-pillar-planning">
+              <div className="flex items-center justify-between mb-3">
+                <div className="w-9 h-9 rounded-xl bg-purple-500/10 flex items-center justify-center">
                   <Calendar className="h-5 w-5 text-purple-400/70" />
                 </div>
                 <span className="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Coming soon</span>
