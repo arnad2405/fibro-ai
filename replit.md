@@ -97,16 +97,16 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - **Questionnaire route**: `/fbar` — Typeform-style flow collecting filer info + foreign accounts
 - **Preview route**: `/fbar/preview` — Full FinCEN Form 114 replica with pre-filled data
 - **Entry point**: "Fill Now" on FBAR card in Results → FbarFillModal → `/fbar` questionnaire → `/fbar/preview`
-- **Screens**: Intro → Name (+ suffix) → DOB → TIN → Address → Add Account (repeatable, includes institution address) → Account List → Review → Pre-filled Form Preview
-- **Types**: `FbarFilerInfo` (with suffix), `FbarAccount` (with institution address fields), `FbarFormData` defined in `shared/schema.ts`
+- **Screens**: Intro → Name (+ suffix) → DOB → TIN → Address → Add Account (repeatable, includes institution address + optional joint owner details) → Account List → Signature Authority Question → [If yes: Add Sig Account → Sig Account List] → Review → Pre-filled Form Preview
+- **Types**: `FbarFilerInfo` (with suffix), `FbarAccount` (with institution address fields + optional `jointOwnerInfo`), `FbarJointOwnerInfo`, `FbarSignatureAccount`, `FbarFormData` (with optional `signatureAccounts`) defined in `shared/schema.ts`
 - **Form Preview — exact FinCEN 114 replica**:
   - Item numbers match the official FinCEN Line Item Filing Instructions exactly so users can copy-paste directly into BSA E-Filing
   - Header: Filing Type (Initial/Amended) + Calendar Year (not numbered items)
   - Part I (Items 2–14b): Type of filer (2), TIN/TIN type (3/3a), Foreign ID (4, N/A when TIN provided), DOB (5), Name last/first/MI/suffix (6/7/8/8a), Address street/city/state/ZIP/country (9/10/11/12/13), 25+ accounts interest/signature (14a/14b)
   - Part II (Items 15–23): Always shown even if no separate accounts; Max value/unknown (15/15a), account type/other (16/16a), institution name (17), account number (18), institution address street/city/state/ZIP/country (19/20/21/22/23)
-  - Part III (Items 15–33): Always shown even if no joint accounts; Same as Part II + joint owner Items 24–33 listed individually (24=number of owners, 25/25a=TIN, 26–28a=name, 29–33=address)
-  - Part IV (Items 15–23, 34–43): Shown as N/A with all field names listed dimmed (34=last name, 35/35a=TIN, 36=first, 37/37a=MI/suffix, 38–42=address, 43=filer title)
-  - Part V (Items 15–23, 34–42): Shown as N/A with all field names listed dimmed (34=org name, 35/35a=TIN, 38–42=address)
+  - Part III (Items 15–33): Always shown even if no joint accounts; Same as Part II + joint owner Items 24–33 populated from questionnaire `jointOwnerInfo` when available (24=number of owners, 25/25a=TIN, 26–28a=name, 29–33=address)
+  - Part IV (Items 15–23, 34–43): Populated from `signatureAccounts` when user has signature authority; shows account info (15-23) + account owner details (34=last name, 35/35a=TIN, 36=first, 37/37a=MI/suffix, 38–42=address, 43=filer title). When no sig accounts, shows "Not applicable"
+  - Part V (Items 15–23, 34–42): Shown as N/A — for U.S. parent corporations filing consolidated FBAR, not applicable to individual filers
   - Signature (Items 44–46): 44=filer signature, 44a=third party checkbox, 45=filer title, 46=date
   - Copy-to-clipboard button on each field value, "Copy All" button, info tooltips
   - Downloadable PDF via jspdf with bordered field boxes matching government form style (`client/src/lib/fbarPdfGenerator.ts`)

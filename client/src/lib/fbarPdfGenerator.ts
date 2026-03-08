@@ -1,5 +1,5 @@
 import jsPDF from "jspdf";
-import type { FbarFormData, FbarAccount } from "@shared/schema";
+import type { FbarFormData, FbarAccount, FbarSignatureAccount } from "@shared/schema";
 
 const PAGE_WIDTH = 210;
 const PAGE_HEIGHT = 297;
@@ -161,6 +161,8 @@ class FbarPdfBuilder {
   private drawPartI(data: FbarFormData) {
     const { filerInfo, accounts } = data;
     const has25Plus = accounts.length >= 25;
+    const sigCount = data.signatureAccounts?.length || 0;
+    const hasSig25Plus = sigCount >= 25;
 
     this.drawSectionHeader("Part I  Filer Information");
 
@@ -201,7 +203,7 @@ class FbarPdfBuilder {
 
     this.drawFieldRow([
       { item: "14a", label: "Financial interest in 25 or more accounts?", value: has25Plus ? `Yes (${accounts.length})` : "No", widthRatio: 1 },
-      { item: "14b", label: "Signature authority over 25 or more accounts?", value: "No", widthRatio: 1 },
+      { item: "14b", label: "Signature authority over 25 or more accounts?", value: hasSig25Plus ? `Yes (${sigCount})` : (sigCount > 0 ? `No (${sigCount})` : "No"), widthRatio: 1 },
     ]);
   }
 
@@ -274,41 +276,68 @@ class FbarPdfBuilder {
 
       if (partLabel === "Part III") {
         this.checkPageBreak(60);
-        this.doc.setFillColor(255, 252, 240);
-        this.doc.setDrawColor(200, 180, 100);
-        this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 6, "FD");
-        this.doc.setFontSize(6);
-        this.doc.setTextColor(120, 90, 0);
-        this.doc.text(
-          "Items 24\u201333: Joint owner information \u2014 complete on BSA E-Filing System",
-          MARGIN_LEFT + 2,
-          this.y + 4
-        );
-        this.doc.setTextColor(0);
-        this.y += 6;
+        const jo = account.jointOwnerInfo;
 
-        this.drawFieldRow([
-          { item: "24", label: "Number of joint owners for this account", value: "" },
-        ]);
-        this.drawFieldRow([
-          { item: "25", label: "Principal joint owner\u2019s TIN", value: "", widthRatio: 2 },
-          { item: "25a", label: "TIN type", value: "", widthRatio: 1 },
-        ]);
-        this.drawFieldRow([
-          { item: "26", label: "Last name or organization name", value: "", widthRatio: 3 },
-          { item: "27", label: "First name", value: "", widthRatio: 2 },
-          { item: "28", label: "M.I.", value: "", widthRatio: 0.5 },
-          { item: "28a", label: "Suffix", value: "", widthRatio: 0.7 },
-        ]);
-        this.drawFieldRow([
-          { item: "29", label: "Address (number, street, apt. or suite no.)", value: "" },
-        ]);
-        this.drawFieldRow([
-          { item: "30", label: "City", value: "", widthRatio: 3 },
-          { item: "31", label: "State", value: "", widthRatio: 1 },
-          { item: "32", label: "ZIP/Postal Code", value: "", widthRatio: 1.5 },
-          { item: "33", label: "Country", value: "", widthRatio: 2 },
-        ]);
+        if (jo) {
+          this.drawFieldRow([
+            { item: "24", label: "Number of joint owners for this account", value: jo.numJointOwners },
+          ]);
+          this.drawFieldRow([
+            { item: "25", label: "Principal joint owner\u2019s TIN", value: jo.tin, widthRatio: 2 },
+            { item: "25a", label: "TIN type", value: jo.tinType, widthRatio: 1 },
+          ]);
+          this.drawFieldRow([
+            { item: "26", label: "Last name or organization name", value: jo.lastName, widthRatio: 3 },
+            { item: "27", label: "First name", value: jo.firstName, widthRatio: 2 },
+            { item: "28", label: "M.I.", value: jo.middleInitial, widthRatio: 0.5 },
+            { item: "28a", label: "Suffix", value: jo.suffix, widthRatio: 0.7 },
+          ]);
+          this.drawFieldRow([
+            { item: "29", label: "Address (number, street, apt. or suite no.)", value: jo.street },
+          ]);
+          this.drawFieldRow([
+            { item: "30", label: "City", value: jo.city, widthRatio: 3 },
+            { item: "31", label: "State", value: jo.state, widthRatio: 1 },
+            { item: "32", label: "ZIP/Postal Code", value: jo.zip, widthRatio: 1.5 },
+            { item: "33", label: "Country", value: jo.country, widthRatio: 2 },
+          ]);
+        } else {
+          this.doc.setFillColor(255, 252, 240);
+          this.doc.setDrawColor(200, 180, 100);
+          this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 6, "FD");
+          this.doc.setFontSize(6);
+          this.doc.setTextColor(120, 90, 0);
+          this.doc.text(
+            "Items 24\u201333: Joint owner information \u2014 complete on BSA E-Filing System",
+            MARGIN_LEFT + 2,
+            this.y + 4
+          );
+          this.doc.setTextColor(0);
+          this.y += 6;
+
+          this.drawFieldRow([
+            { item: "24", label: "Number of joint owners for this account", value: "" },
+          ]);
+          this.drawFieldRow([
+            { item: "25", label: "Principal joint owner\u2019s TIN", value: "", widthRatio: 2 },
+            { item: "25a", label: "TIN type", value: "", widthRatio: 1 },
+          ]);
+          this.drawFieldRow([
+            { item: "26", label: "Last name or organization name", value: "", widthRatio: 3 },
+            { item: "27", label: "First name", value: "", widthRatio: 2 },
+            { item: "28", label: "M.I.", value: "", widthRatio: 0.5 },
+            { item: "28a", label: "Suffix", value: "", widthRatio: 0.7 },
+          ]);
+          this.drawFieldRow([
+            { item: "29", label: "Address (number, street, apt. or suite no.)", value: "" },
+          ]);
+          this.drawFieldRow([
+            { item: "30", label: "City", value: "", widthRatio: 3 },
+            { item: "31", label: "State", value: "", widthRatio: 1 },
+            { item: "32", label: "ZIP/Postal Code", value: "", widthRatio: 1.5 },
+            { item: "33", label: "Country", value: "", widthRatio: 2 },
+          ]);
+        }
       }
 
       if (idx < accounts.length - 1) {
@@ -330,11 +359,107 @@ class FbarPdfBuilder {
     this.y += 10;
   }
 
-  private drawSkippedSections() {
-    this.drawNASection(
-      "Part IV  Information on Financial Account(s) Where Filer Has Signature Authority but No Financial Interest (Items 15\u201323, 34\u201343)",
-      "Not applicable \u2014 individual filing with financial interest only"
+  private drawSignatureAccountSection(sigAccounts: FbarSignatureAccount[]) {
+    this.drawSectionHeader(
+      "Part IV  Information on Financial Account(s) Where Filer Has Signature Authority but No Financial Interest (Items 15\u201323, 34\u201343)"
     );
+
+    if (sigAccounts.length === 0) {
+      this.checkPageBreak(10);
+      this.doc.setDrawColor(0);
+      this.doc.setLineWidth(0.3);
+      this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 8, "S");
+      this.doc.setFontSize(7);
+      this.doc.setTextColor(100);
+      this.doc.text(
+        "Not applicable \u2014 individual filing with financial interest only",
+        MARGIN_LEFT + 2,
+        this.y + 5
+      );
+      this.doc.setTextColor(0);
+      this.y += 10;
+      return;
+    }
+
+    sigAccounts.forEach((sa, idx) => {
+      this.checkPageBreak(120);
+
+      if (sigAccounts.length > 1) {
+        this.checkPageBreak(8);
+        this.doc.setFillColor(250, 250, 250);
+        this.doc.setDrawColor(180);
+        this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 6, "FD");
+        this.doc.setFontSize(7);
+        this.doc.setFont("helvetica", "bold");
+        this.doc.setTextColor(60);
+        this.doc.text(`Signature Authority Account ${idx + 1} of ${sigAccounts.length}`, MARGIN_LEFT + 2, this.y + 4);
+        this.doc.setFont("helvetica", "normal");
+        this.doc.setTextColor(0);
+        this.y += 6;
+      }
+
+      this.drawFieldRow([
+        { item: "15", label: "Maximum value of account during calendar year", value: sa.valueUnknown ? "Unknown" : (sa.maxValue ? `$${Number(sa.maxValue).toLocaleString("en-US")}` : ""), widthRatio: 2 },
+        { item: "15a", label: "Amount unknown", value: sa.valueUnknown ? "Yes" : "No", widthRatio: 1 },
+      ]);
+
+      this.drawFieldRow([
+        { item: "16", label: "Type of account", value: sa.accountType, widthRatio: 1 },
+        { item: "16a", label: "Other (specify)", value: sa.accountType === "Other" ? (sa.accountTypeOther || "") : "", widthRatio: 1 },
+      ]);
+
+      this.drawFieldRow([
+        { item: "17", label: "Name of financial institution", value: sa.institutionName, widthRatio: 2 },
+        { item: "18", label: "Account number or other designation", value: sa.accountNumber, widthRatio: 1 },
+      ]);
+
+      this.drawFieldRow([
+        { item: "19", label: "Address of financial institution (number and street)", value: sa.institutionStreet },
+      ]);
+
+      this.drawFieldRow([
+        { item: "20", label: "City", value: sa.institutionCity, widthRatio: 3 },
+        { item: "21", label: "State/Province", value: sa.institutionStateProvince, widthRatio: 1.5 },
+        { item: "22", label: "ZIP/Postal Code", value: sa.institutionZip, widthRatio: 1.5 },
+        { item: "23", label: "Country", value: sa.institutionCountry, widthRatio: 2 },
+      ]);
+
+      this.drawFieldRow([
+        { item: "34", label: "Last name of account owner", value: sa.ownerLastName, widthRatio: 3 },
+        { item: "35", label: "First name", value: sa.ownerFirstName, widthRatio: 2 },
+        { item: "36", label: "M.I.", value: sa.ownerMiddleInitial, widthRatio: 0.5 },
+        { item: "36a", label: "Suffix", value: sa.ownerSuffix, widthRatio: 0.7 },
+      ]);
+
+      this.drawFieldRow([
+        { item: "37", label: "Owner\u2019s TIN", value: sa.ownerTin, widthRatio: 2 },
+        { item: "37a", label: "TIN type", value: sa.ownerTinType, widthRatio: 1 },
+      ]);
+
+      this.drawFieldRow([
+        { item: "38", label: "Address (number, street, apt. or suite no.)", value: sa.ownerStreet },
+      ]);
+
+      this.drawFieldRow([
+        { item: "39", label: "City", value: sa.ownerCity, widthRatio: 3 },
+        { item: "40", label: "State", value: sa.ownerState, widthRatio: 1 },
+        { item: "41", label: "ZIP/Postal Code", value: sa.ownerZip, widthRatio: 1.5 },
+        { item: "42", label: "Country", value: sa.ownerCountry, widthRatio: 2 },
+      ]);
+
+      this.drawFieldRow([
+        { item: "43", label: "Title of filer with signature authority", value: sa.filerTitle },
+      ]);
+
+      if (idx < sigAccounts.length - 1) {
+        this.y += 2;
+      }
+    });
+  }
+
+  private drawSkippedSections(data: FbarFormData) {
+    const sigAccounts = data.signatureAccounts || [];
+    this.drawSignatureAccountSection(sigAccounts);
     this.drawNASection(
       "Part V  Information on Financial Account(s) of United States Person in Consolidated Report (Items 15\u201323, 34\u201342)",
       "Not applicable \u2014 individual filing"
@@ -389,7 +514,7 @@ class FbarPdfBuilder {
 
     this.drawAccountSection("Part II", "Information on Financial Account(s) Owned Separately", separateAccounts);
     this.drawAccountSection("Part III", "Information on Financial Account(s) Owned Jointly", jointAccounts);
-    this.drawSkippedSections();
+    this.drawSkippedSections(data);
     this.drawSignature();
     this.drawDisclaimer();
 

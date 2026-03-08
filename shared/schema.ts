@@ -137,6 +137,21 @@ export interface FbarFilerInfo {
   country: string;
 }
 
+export interface FbarJointOwnerInfo {
+  numJointOwners: string;
+  tin: string;
+  tinType: TinType;
+  lastName: string;
+  firstName: string;
+  middleInitial: string;
+  suffix: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
 export interface FbarAccount {
   id: string;
   accountType: FbarAccountType;
@@ -151,6 +166,34 @@ export interface FbarAccount {
   institutionZip: string;
   institutionCountry: string;
   isJointlyOwned: boolean;
+  jointOwnerInfo?: FbarJointOwnerInfo;
+}
+
+export interface FbarSignatureAccount {
+  id: string;
+  accountType: FbarAccountType;
+  accountTypeOther: string;
+  institutionName: string;
+  accountNumber: string;
+  maxValue: string;
+  valueUnknown: boolean;
+  institutionStreet: string;
+  institutionCity: string;
+  institutionStateProvince: string;
+  institutionZip: string;
+  institutionCountry: string;
+  ownerLastName: string;
+  ownerFirstName: string;
+  ownerMiddleInitial: string;
+  ownerSuffix: string;
+  ownerTin: string;
+  ownerTinType: TinType;
+  ownerStreet: string;
+  ownerCity: string;
+  ownerState: string;
+  ownerZip: string;
+  ownerCountry: string;
+  filerTitle: string;
 }
 
 export interface FbarScreeningData {
@@ -166,6 +209,7 @@ export interface FbarFormData {
   filerType: string;
   filerInfo: FbarFilerInfo;
   accounts: FbarAccount[];
+  signatureAccounts?: FbarSignatureAccount[];
   screening?: FbarScreeningData;
 }
 

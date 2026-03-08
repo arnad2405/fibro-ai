@@ -26,6 +26,8 @@ import type {
   FbarFormData,
   FbarAccountType,
   FbarScreeningData,
+  FbarJointOwnerInfo,
+  FbarSignatureAccount,
   TinType,
 } from "@shared/schema";
 import {
@@ -40,11 +42,12 @@ import {
   CheckCircle2,
   Building2,
   FileText,
+  Users,
 } from "lucide-react";
 
 const steps = ["Countries", "Personalize", "Results"];
 
-type FbarStep = "intro" | "name" | "dob" | "tin" | "address" | "add-account" | "account-list" | "review";
+type FbarStep = "intro" | "name" | "dob" | "tin" | "address" | "add-account" | "account-list" | "sig-auth-question" | "add-sig-account" | "sig-account-list" | "review";
 
 const US_STATES = [
   "AL","AK","AZ","AR","CA","CO","CT","DE","FL","GA","HI","ID","IL","IN","IA","KS",
@@ -68,6 +71,9 @@ const sectionForStep: Record<FbarStep, number> = {
   address: 0,
   "add-account": 1,
   "account-list": 1,
+  "sig-auth-question": 1,
+  "add-sig-account": 1,
+  "sig-account-list": 1,
   review: 2,
 };
 
@@ -96,6 +102,23 @@ function createEmptyFilerInfo(visaType?: string, yearsOnWorkVisa?: string): Fbar
   };
 }
 
+function createEmptyJointOwnerInfo(): FbarJointOwnerInfo {
+  return {
+    numJointOwners: "",
+    tin: "",
+    tinType: "SSN",
+    lastName: "",
+    firstName: "",
+    middleInitial: "",
+    suffix: "",
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+    country: "United States",
+  };
+}
+
 function createEmptyAccount(defaultCountry?: string): Omit<FbarAccount, "id"> {
   return {
     accountType: "Bank",
@@ -110,6 +133,34 @@ function createEmptyAccount(defaultCountry?: string): Omit<FbarAccount, "id"> {
     institutionZip: "",
     institutionCountry: defaultCountry || "",
     isJointlyOwned: false,
+  };
+}
+
+function createEmptySigAccount(defaultCountry?: string): Omit<FbarSignatureAccount, "id"> {
+  return {
+    accountType: "Bank",
+    accountTypeOther: "",
+    institutionName: "",
+    accountNumber: "",
+    maxValue: "",
+    valueUnknown: false,
+    institutionStreet: "",
+    institutionCity: "",
+    institutionStateProvince: "",
+    institutionZip: "",
+    institutionCountry: defaultCountry || "",
+    ownerLastName: "",
+    ownerFirstName: "",
+    ownerMiddleInitial: "",
+    ownerSuffix: "",
+    ownerTin: "",
+    ownerTinType: "EIN",
+    ownerStreet: "",
+    ownerCity: "",
+    ownerState: "",
+    ownerZip: "",
+    ownerCountry: "United States",
+    filerTitle: "",
   };
 }
 
@@ -132,6 +183,10 @@ export default function FbarQuestionnaire() {
   const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [stepHistory, setStepHistory] = useState<FbarStep[]>([]);
+  const [hasSignatureAuthority, setHasSignatureAuthority] = useState(false);
+  const [signatureAccounts, setSignatureAccounts] = useState<FbarSignatureAccount[]>([]);
+  const [currentSigAccount, setCurrentSigAccount] = useState<Omit<FbarSignatureAccount, "id">>(() => createEmptySigAccount(defaultAccountCountry));
+  const [editingSigAccountId, setEditingSigAccountId] = useState<string | null>(null);
 
   useEffect(() => {
     trackEvent("page_view", { page: "fbar" }, "/fbar");
@@ -214,17 +269,75 @@ export default function FbarQuestionnaire() {
     if (!currentAccount.institutionName.trim()) e.institutionName = "Required";
     if (!currentAccount.maxValue.trim() && !currentAccount.valueUnknown) e.maxValue = "Required unless value is unknown";
     if (!currentAccount.institutionCountry) e.institutionCountry = "Required";
+    if (currentAccount.isJointlyOwned && currentAccount.jointOwnerInfo) {
+      if (!currentAccount.jointOwnerInfo.lastName.trim()) e.joLastName = "Required";
+      if (!currentAccount.jointOwnerInfo.firstName.trim()) e.joFirstName = "Required";
+    }
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
+  const updateJointOwner = (field: keyof FbarJointOwnerInfo, value: string) => {
+    setCurrentAccount(prev => ({
+      ...prev,
+      jointOwnerInfo: { ...(prev.jointOwnerInfo || createEmptyJointOwnerInfo()), [field]: value },
+    }));
+    if (errors[`jo${field.charAt(0).toUpperCase()}${field.slice(1)}`]) {
+      setErrors(prev => { const n = { ...prev }; delete n[`jo${field.charAt(0).toUpperCase()}${field.slice(1)}`]; return n; });
+    }
+  };
+
+  const updateSigAccount = (field: keyof Omit<FbarSignatureAccount, "id">, value: string | boolean) => {
+    setCurrentSigAccount(prev => ({ ...prev, [field]: value }));
+    if (errors[field as string]) setErrors(prev => { const n = { ...prev }; delete n[field as string]; return n; });
+  };
+
+  const validateSigAccount = () => {
+    const e: Record<string, string> = {};
+    if (!currentSigAccount.institutionName.trim()) e.institutionName = "Required";
+    if (!currentSigAccount.maxValue.trim() && !currentSigAccount.valueUnknown) e.maxValue = "Required unless value is unknown";
+    if (!currentSigAccount.institutionCountry) e.institutionCountry = "Required";
+    if (!currentSigAccount.ownerLastName.trim()) e.ownerLastName = "Required";
+    if (!currentSigAccount.filerTitle.trim()) e.filerTitle = "Required";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const saveSigAccount = () => {
+    if (!validateSigAccount()) return;
+    if (editingSigAccountId) {
+      setSignatureAccounts(prev => prev.map(a => a.id === editingSigAccountId ? { ...currentSigAccount, id: editingSigAccountId } : a));
+      setEditingSigAccountId(null);
+    } else {
+      const newSigAccount: FbarSignatureAccount = { ...currentSigAccount, id: `sig_${Date.now()}` };
+      setSignatureAccounts(prev => [...prev, newSigAccount]);
+    }
+    setCurrentSigAccount(createEmptySigAccount(defaultAccountCountry));
+    transition("sig-account-list");
+  };
+
+  const editSigAccount = (account: FbarSignatureAccount) => {
+    const { id, ...rest } = account;
+    setCurrentSigAccount(rest);
+    setEditingSigAccountId(id);
+    transition("add-sig-account");
+  };
+
+  const removeSigAccount = (id: string) => {
+    setSignatureAccounts(prev => prev.filter(a => a.id !== id));
+  };
+
   const saveAccount = () => {
     if (!validateAccount()) return;
+    const accountToSave = {
+      ...currentAccount,
+      jointOwnerInfo: currentAccount.isJointlyOwned ? (currentAccount.jointOwnerInfo || createEmptyJointOwnerInfo()) : undefined,
+    };
     if (editingAccountId) {
-      setAccounts(prev => prev.map(a => a.id === editingAccountId ? { ...currentAccount, id: editingAccountId } : a));
+      setAccounts(prev => prev.map(a => a.id === editingAccountId ? { ...accountToSave, id: editingAccountId } : a));
       setEditingAccountId(null);
     } else {
-      const newAccount: FbarAccount = { ...currentAccount, id: `acc_${Date.now()}` };
+      const newAccount: FbarAccount = { ...accountToSave, id: `acc_${Date.now()}` };
       setAccounts(prev => [...prev, newAccount]);
     }
     setCurrentAccount(createEmptyAccount(defaultAccountCountry));
@@ -260,6 +373,7 @@ export default function FbarQuestionnaire() {
       filerType: "Individual",
       filerInfo,
       accounts,
+      signatureAccounts: hasSignatureAuthority && signatureAccounts.length > 0 ? signatureAccounts : undefined,
       screening,
     };
     setFbarPreviewData(formData);
@@ -671,13 +785,170 @@ export default function FbarQuestionnaire() {
           <Checkbox
             id="jointlyOwned"
             checked={currentAccount.isJointlyOwned}
-            onCheckedChange={v => updateAccount("isJointlyOwned", !!v)}
+            onCheckedChange={v => {
+              updateAccount("isJointlyOwned", !!v);
+              if (v && !currentAccount.jointOwnerInfo) {
+                setCurrentAccount(prev => ({ ...prev, jointOwnerInfo: createEmptyJointOwnerInfo() }));
+              }
+            }}
             data-testid="checkbox-jointly-owned"
           />
           <Label htmlFor="jointlyOwned" className="text-sm text-foreground cursor-pointer">
             This is a jointly owned account (Part III)
           </Label>
         </div>
+        {currentAccount.isJointlyOwned && (
+          <div className="space-y-4 p-4 rounded-lg border border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20">
+            <div className="flex items-center gap-2 mb-1">
+              <Users className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              <p className="text-sm font-semibold text-teal-700 dark:text-teal-300">Principal Joint Owner Details (Items 24–33)</p>
+            </div>
+            <div>
+              <Label htmlFor="joNumOwners" className="text-xs text-muted-foreground uppercase tracking-wide">Number of Joint Owners (Item 24)</Label>
+              <Input
+                id="joNumOwners"
+                type="number"
+                value={currentAccount.jointOwnerInfo?.numJointOwners || ""}
+                onChange={e => updateJointOwner("numJointOwners", e.target.value)}
+                placeholder="e.g. 2"
+                className="mt-1 max-w-[120px]"
+                data-testid="input-jo-num-owners"
+              />
+            </div>
+            <div className="grid grid-cols-[140px_1fr] gap-3">
+              <div>
+                <Label className="text-xs text-muted-foreground uppercase tracking-wide">TIN Type (Item 25a)</Label>
+                <Select value={currentAccount.jointOwnerInfo?.tinType || "SSN"} onValueChange={v => updateJointOwner("tinType", v)}>
+                  <SelectTrigger className="mt-1" data-testid="select-jo-tin-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="SSN">SSN</SelectItem>
+                    <SelectItem value="ITIN">ITIN</SelectItem>
+                    <SelectItem value="EIN">EIN</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="joTin" className="text-xs text-muted-foreground uppercase tracking-wide">TIN (Item 25)</Label>
+                <Input
+                  id="joTin"
+                  value={currentAccount.jointOwnerInfo?.tin || ""}
+                  onChange={e => updateJointOwner("tin", e.target.value)}
+                  placeholder="Optional"
+                  className="mt-1"
+                  data-testid="input-jo-tin"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-[1fr_80px] gap-3">
+              <div>
+                <Label htmlFor="joFirstName" className="text-xs text-muted-foreground uppercase tracking-wide">First Name (Item 27)</Label>
+                <Input
+                  id="joFirstName"
+                  value={currentAccount.jointOwnerInfo?.firstName || ""}
+                  onChange={e => updateJointOwner("firstName", e.target.value)}
+                  className={`mt-1 ${errors.joFirstName ? "border-red-500" : ""}`}
+                  data-testid="input-jo-first-name"
+                />
+                {errors.joFirstName && <p className="text-xs text-red-500 mt-1">{errors.joFirstName}</p>}
+              </div>
+              <div>
+                <Label htmlFor="joMI" className="text-xs text-muted-foreground uppercase tracking-wide">M.I. (28)</Label>
+                <Input
+                  id="joMI"
+                  value={currentAccount.jointOwnerInfo?.middleInitial || ""}
+                  onChange={e => updateJointOwner("middleInitial", e.target.value.slice(0, 1).toUpperCase())}
+                  className="mt-1"
+                  maxLength={1}
+                  data-testid="input-jo-middle-initial"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-[1fr_100px] gap-3">
+              <div>
+                <Label htmlFor="joLastName" className="text-xs text-muted-foreground uppercase tracking-wide">Last Name (Item 26)</Label>
+                <Input
+                  id="joLastName"
+                  value={currentAccount.jointOwnerInfo?.lastName || ""}
+                  onChange={e => updateJointOwner("lastName", e.target.value)}
+                  className={`mt-1 ${errors.joLastName ? "border-red-500" : ""}`}
+                  data-testid="input-jo-last-name"
+                />
+                {errors.joLastName && <p className="text-xs text-red-500 mt-1">{errors.joLastName}</p>}
+              </div>
+              <div>
+                <Label htmlFor="joSuffix" className="text-xs text-muted-foreground uppercase tracking-wide">Suffix (28a)</Label>
+                <Input
+                  id="joSuffix"
+                  value={currentAccount.jointOwnerInfo?.suffix || ""}
+                  onChange={e => updateJointOwner("suffix", e.target.value)}
+                  placeholder="Jr., Sr."
+                  className="mt-1"
+                  data-testid="input-jo-suffix"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="joStreet" className="text-xs text-muted-foreground uppercase tracking-wide">Street Address (Item 29)</Label>
+              <Input
+                id="joStreet"
+                value={currentAccount.jointOwnerInfo?.street || ""}
+                onChange={e => updateJointOwner("street", e.target.value)}
+                placeholder="Optional"
+                className="mt-1"
+                data-testid="input-jo-street"
+              />
+            </div>
+            <div className="grid grid-cols-[1fr_1fr_100px] gap-3">
+              <div>
+                <Label htmlFor="joCity" className="text-xs text-muted-foreground uppercase tracking-wide">City (Item 30)</Label>
+                <Input
+                  id="joCity"
+                  value={currentAccount.jointOwnerInfo?.city || ""}
+                  onChange={e => updateJointOwner("city", e.target.value)}
+                  placeholder="Optional"
+                  className="mt-1"
+                  data-testid="input-jo-city"
+                />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground uppercase tracking-wide">State (Item 31)</Label>
+                <Select value={currentAccount.jointOwnerInfo?.state || ""} onValueChange={v => updateJointOwner("state", v)}>
+                  <SelectTrigger className="mt-1" data-testid="select-jo-state">
+                    <SelectValue placeholder="State" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {US_STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="joZip" className="text-xs text-muted-foreground uppercase tracking-wide">ZIP (Item 32)</Label>
+                <Input
+                  id="joZip"
+                  value={currentAccount.jointOwnerInfo?.zip || ""}
+                  onChange={e => updateJointOwner("zip", e.target.value)}
+                  placeholder="Optional"
+                  className="mt-1"
+                  data-testid="input-jo-zip"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground uppercase tracking-wide">Country (Item 33)</Label>
+              <Select value={currentAccount.jointOwnerInfo?.country || "United States"} onValueChange={v => updateJointOwner("country", v)}>
+                <SelectTrigger className="mt-1" data-testid="select-jo-country">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="United States">United States</SelectItem>
+                  {COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        )}
       </div>
       <div className="flex gap-3">
         <Button
@@ -778,9 +1049,462 @@ export default function FbarQuestionnaire() {
 
       {accounts.length > 0 && (
         <Button
-          onClick={() => transition("review")}
+          onClick={() => transition("sig-auth-question")}
           className="w-full bg-teal-500 text-white rounded-xl py-3"
           data-testid="button-continue-accounts"
+        >
+          Continue <ArrowRight className="h-4 w-4 ml-2" />
+        </Button>
+      )}
+    </div>
+  );
+
+  const renderSigAuthQuestion = () => (
+    <div className="space-y-6" data-testid="fbar-step-sig-auth-question">
+      <div>
+        <p className="text-sm font-medium text-teal-500 mb-2">Signature Authority (Part IV)</p>
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Do you have signature authority over any foreign accounts you don't own?</h2>
+        <p className="text-muted-foreground">
+          This means you can control the disposition of money, funds, or other assets held in a foreign financial account by direct communication — even if you have no financial interest in the account.
+        </p>
+      </div>
+      <div className="space-y-3">
+        <Button
+          variant="outline"
+          onClick={() => {
+            setHasSignatureAuthority(true);
+            if (signatureAccounts.length > 0) {
+              transition("sig-account-list");
+            } else {
+              transition("add-sig-account");
+            }
+          }}
+          className="w-full rounded-xl py-4 text-base justify-start px-5 border-2"
+          data-testid="button-sig-auth-yes"
+        >
+          <CheckCircle2 className="h-5 w-5 mr-3 text-teal-500" />
+          Yes, I have signature authority over other accounts
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setHasSignatureAuthority(false);
+            transition("review");
+          }}
+          className="w-full rounded-xl py-4 text-base justify-start px-5 border-2"
+          data-testid="button-sig-auth-no"
+        >
+          No, only accounts I own or co-own
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Common example: you're a treasurer or officer at a company with a foreign bank account.
+      </p>
+    </div>
+  );
+
+  const renderAddSigAccountStep = () => (
+    <div className="space-y-6" data-testid="fbar-step-add-sig-account">
+      <div>
+        <p className="text-sm font-medium text-teal-500 mb-2">Signature Authority Accounts</p>
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
+          {editingSigAccountId ? "Edit signature authority account" : "Add a signature authority account"}
+        </h2>
+        <p className="text-muted-foreground">
+          Foreign account you can sign on but don't personally own (Part IV, Items 15–43)
+        </p>
+      </div>
+      <div className="space-y-4">
+        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Account Information (Items 15–23)</p>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wide">Account Type</Label>
+            <Select value={currentSigAccount.accountType} onValueChange={v => updateSigAccount("accountType", v as FbarAccountType)}>
+              <SelectTrigger className="mt-1" data-testid="select-sig-account-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Bank">Bank</SelectItem>
+                <SelectItem value="Securities">Securities</SelectItem>
+                <SelectItem value="Other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground uppercase tracking-wide">Country</Label>
+            <Select value={currentSigAccount.institutionCountry} onValueChange={v => updateSigAccount("institutionCountry", v)}>
+              <SelectTrigger className={`mt-1 ${errors.institutionCountry ? "border-red-500" : ""}`} data-testid="select-sig-institution-country">
+                <SelectValue placeholder="Select country" />
+              </SelectTrigger>
+              <SelectContent>
+                {prioritizedCountries.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            {errors.institutionCountry && <p className="text-xs text-red-500 mt-1">{errors.institutionCountry}</p>}
+          </div>
+        </div>
+        {currentSigAccount.accountType === "Other" && (
+          <div>
+            <Label htmlFor="sigAccountTypeOther" className="text-xs text-muted-foreground uppercase tracking-wide">Describe Account Type</Label>
+            <Input
+              id="sigAccountTypeOther"
+              value={currentSigAccount.accountTypeOther}
+              onChange={e => updateSigAccount("accountTypeOther", e.target.value)}
+              placeholder="e.g. Insurance policy"
+              className="mt-1"
+              data-testid="input-sig-account-type-other"
+            />
+          </div>
+        )}
+        <div>
+          <Label htmlFor="sigInstName" className="text-xs text-muted-foreground uppercase tracking-wide">Institution Name</Label>
+          <Input
+            id="sigInstName"
+            value={currentSigAccount.institutionName}
+            onChange={e => updateSigAccount("institutionName", e.target.value)}
+            className={`mt-1 ${errors.institutionName ? "border-red-500" : ""}`}
+            data-testid="input-sig-institution-name"
+          />
+          {errors.institutionName && <p className="text-xs text-red-500 mt-1">{errors.institutionName}</p>}
+        </div>
+        <div>
+          <Label htmlFor="sigInstStreet" className="text-xs text-muted-foreground uppercase tracking-wide">Institution Street Address</Label>
+          <Input
+            id="sigInstStreet"
+            value={currentSigAccount.institutionStreet}
+            onChange={e => updateSigAccount("institutionStreet", e.target.value)}
+            placeholder="Optional"
+            className="mt-1"
+            data-testid="input-sig-institution-street"
+          />
+        </div>
+        <div className="grid grid-cols-[1fr_1fr_100px] gap-3">
+          <div>
+            <Label htmlFor="sigInstCity" className="text-xs text-muted-foreground uppercase tracking-wide">City</Label>
+            <Input
+              id="sigInstCity"
+              value={currentSigAccount.institutionCity}
+              onChange={e => updateSigAccount("institutionCity", e.target.value)}
+              placeholder="Optional"
+              className="mt-1"
+              data-testid="input-sig-institution-city"
+            />
+          </div>
+          <div>
+            <Label htmlFor="sigInstState" className="text-xs text-muted-foreground uppercase tracking-wide">State / Province</Label>
+            <Input
+              id="sigInstState"
+              value={currentSigAccount.institutionStateProvince}
+              onChange={e => updateSigAccount("institutionStateProvince", e.target.value)}
+              placeholder="Optional"
+              className="mt-1"
+              data-testid="input-sig-institution-state"
+            />
+          </div>
+          <div>
+            <Label htmlFor="sigInstZip" className="text-xs text-muted-foreground uppercase tracking-wide">ZIP</Label>
+            <Input
+              id="sigInstZip"
+              value={currentSigAccount.institutionZip}
+              onChange={e => updateSigAccount("institutionZip", e.target.value)}
+              placeholder="Optional"
+              className="mt-1"
+              data-testid="input-sig-institution-zip"
+            />
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="sigAccNum" className="text-xs text-muted-foreground uppercase tracking-wide">Account Number</Label>
+          <Input
+            id="sigAccNum"
+            value={currentSigAccount.accountNumber}
+            onChange={e => updateSigAccount("accountNumber", e.target.value)}
+            placeholder="Optional"
+            className="mt-1"
+            data-testid="input-sig-account-number"
+          />
+        </div>
+        <div>
+          <Label htmlFor="sigMaxVal" className="text-xs text-muted-foreground uppercase tracking-wide">Maximum Value in 2024 (USD)</Label>
+          <Input
+            id="sigMaxVal"
+            type="number"
+            value={currentSigAccount.maxValue}
+            onChange={e => updateSigAccount("maxValue", e.target.value)}
+            placeholder="e.g. 50000"
+            className={`mt-1 ${errors.maxValue ? "border-red-500" : ""}`}
+            disabled={currentSigAccount.valueUnknown}
+            data-testid="input-sig-max-value"
+          />
+          {errors.maxValue && <p className="text-xs text-red-500 mt-1">{errors.maxValue}</p>}
+          <div className="flex items-center gap-2 mt-2">
+            <Checkbox
+              id="sigValueUnknown"
+              checked={currentSigAccount.valueUnknown}
+              onCheckedChange={v => updateSigAccount("valueUnknown", !!v)}
+              data-testid="checkbox-sig-value-unknown"
+            />
+            <Label htmlFor="sigValueUnknown" className="text-sm text-muted-foreground cursor-pointer">
+              Value is genuinely unknown
+            </Label>
+          </div>
+        </div>
+
+        <div className="border-t border-border pt-4 mt-4">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-4">Account Owner Information (Items 34–43)</p>
+          <div className="space-y-4">
+            <div className="grid grid-cols-[1fr_80px] gap-3">
+              <div>
+                <Label htmlFor="ownerFirstName" className="text-xs text-muted-foreground uppercase tracking-wide">Owner First Name (Item 36)</Label>
+                <Input
+                  id="ownerFirstName"
+                  value={currentSigAccount.ownerFirstName}
+                  onChange={e => updateSigAccount("ownerFirstName", e.target.value)}
+                  placeholder="Optional for organizations"
+                  className="mt-1"
+                  data-testid="input-owner-first-name"
+                />
+              </div>
+              <div>
+                <Label htmlFor="ownerMI" className="text-xs text-muted-foreground uppercase tracking-wide">M.I. (37)</Label>
+                <Input
+                  id="ownerMI"
+                  value={currentSigAccount.ownerMiddleInitial}
+                  onChange={e => updateSigAccount("ownerMiddleInitial", e.target.value.slice(0, 1).toUpperCase())}
+                  className="mt-1"
+                  maxLength={1}
+                  data-testid="input-owner-middle-initial"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-[1fr_100px] gap-3">
+              <div>
+                <Label htmlFor="ownerLastName" className="text-xs text-muted-foreground uppercase tracking-wide">Owner Last Name / Organization (Item 34)</Label>
+                <Input
+                  id="ownerLastName"
+                  value={currentSigAccount.ownerLastName}
+                  onChange={e => updateSigAccount("ownerLastName", e.target.value)}
+                  className={`mt-1 ${errors.ownerLastName ? "border-red-500" : ""}`}
+                  data-testid="input-owner-last-name"
+                />
+                {errors.ownerLastName && <p className="text-xs text-red-500 mt-1">{errors.ownerLastName}</p>}
+              </div>
+              <div>
+                <Label htmlFor="ownerSuffix" className="text-xs text-muted-foreground uppercase tracking-wide">Suffix (37a)</Label>
+                <Input
+                  id="ownerSuffix"
+                  value={currentSigAccount.ownerSuffix}
+                  onChange={e => updateSigAccount("ownerSuffix", e.target.value)}
+                  placeholder="Jr., Sr."
+                  className="mt-1"
+                  data-testid="input-owner-suffix"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-[140px_1fr] gap-3">
+              <div>
+                <Label className="text-xs text-muted-foreground uppercase tracking-wide">TIN Type (Item 35a)</Label>
+                <Select value={currentSigAccount.ownerTinType} onValueChange={v => updateSigAccount("ownerTinType", v)}>
+                  <SelectTrigger className="mt-1" data-testid="select-owner-tin-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="SSN">SSN</SelectItem>
+                    <SelectItem value="ITIN">ITIN</SelectItem>
+                    <SelectItem value="EIN">EIN</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="ownerTin" className="text-xs text-muted-foreground uppercase tracking-wide">Owner TIN (Item 35)</Label>
+                <Input
+                  id="ownerTin"
+                  value={currentSigAccount.ownerTin}
+                  onChange={e => updateSigAccount("ownerTin", e.target.value)}
+                  placeholder="Optional"
+                  className="mt-1"
+                  data-testid="input-owner-tin"
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="ownerStreet" className="text-xs text-muted-foreground uppercase tracking-wide">Owner Street Address (Item 38)</Label>
+              <Input
+                id="ownerStreet"
+                value={currentSigAccount.ownerStreet}
+                onChange={e => updateSigAccount("ownerStreet", e.target.value)}
+                placeholder="Optional"
+                className="mt-1"
+                data-testid="input-owner-street"
+              />
+            </div>
+            <div className="grid grid-cols-[1fr_1fr_100px] gap-3">
+              <div>
+                <Label htmlFor="ownerCity" className="text-xs text-muted-foreground uppercase tracking-wide">City (Item 39)</Label>
+                <Input
+                  id="ownerCity"
+                  value={currentSigAccount.ownerCity}
+                  onChange={e => updateSigAccount("ownerCity", e.target.value)}
+                  placeholder="Optional"
+                  className="mt-1"
+                  data-testid="input-owner-city"
+                />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground uppercase tracking-wide">State (Item 40)</Label>
+                <Select value={currentSigAccount.ownerState} onValueChange={v => updateSigAccount("ownerState", v)}>
+                  <SelectTrigger className="mt-1" data-testid="select-owner-state">
+                    <SelectValue placeholder="State" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {US_STATES.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="ownerZip" className="text-xs text-muted-foreground uppercase tracking-wide">ZIP (Item 41)</Label>
+                <Input
+                  id="ownerZip"
+                  value={currentSigAccount.ownerZip}
+                  onChange={e => updateSigAccount("ownerZip", e.target.value)}
+                  placeholder="Optional"
+                  className="mt-1"
+                  data-testid="input-owner-zip"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground uppercase tracking-wide">Owner Country (Item 42)</Label>
+              <Select value={currentSigAccount.ownerCountry} onValueChange={v => updateSigAccount("ownerCountry", v)}>
+                <SelectTrigger className="mt-1" data-testid="select-owner-country">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="United States">United States</SelectItem>
+                  {COUNTRIES.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="filerTitle" className="text-xs text-muted-foreground uppercase tracking-wide">Your Title / Role (Item 43)</Label>
+              <Input
+                id="filerTitle"
+                value={currentSigAccount.filerTitle}
+                onChange={e => updateSigAccount("filerTitle", e.target.value)}
+                placeholder="e.g. Treasurer, CFO, Director"
+                className={`mt-1 ${errors.filerTitle ? "border-red-500" : ""}`}
+                data-testid="input-filer-title"
+              />
+              {errors.filerTitle && <p className="text-xs text-red-500 mt-1">{errors.filerTitle}</p>}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="flex gap-3">
+        <Button
+          variant="outline"
+          onClick={() => {
+            setCurrentSigAccount(createEmptySigAccount(defaultAccountCountry));
+            setEditingSigAccountId(null);
+            handleBack();
+          }}
+          className="rounded-xl"
+          data-testid="button-cancel-sig-account"
+        >
+          Cancel
+        </Button>
+        <Button
+          onClick={saveSigAccount}
+          className="flex-1 bg-teal-500 text-white rounded-xl"
+          data-testid="button-save-sig-account"
+        >
+          {editingSigAccountId ? "Update Account" : "Save Account"}
+        </Button>
+      </div>
+    </div>
+  );
+
+  const renderSigAccountListStep = () => (
+    <div className="space-y-6" data-testid="fbar-step-sig-account-list">
+      <div>
+        <p className="text-sm font-medium text-teal-500 mb-2">Signature Authority Accounts</p>
+        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Signature authority accounts</h2>
+        <p className="text-muted-foreground">
+          {signatureAccounts.length === 0
+            ? "Add accounts you have signature authority over"
+            : `${signatureAccounts.length} account${signatureAccounts.length !== 1 ? "s" : ""} added`}
+        </p>
+      </div>
+
+      {signatureAccounts.length > 0 && (
+        <div className="space-y-3">
+          {signatureAccounts.map(account => (
+            <Card key={account.id} className="border border-border" data-testid={`card-sig-account-${account.id}`}>
+              <CardContent className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Users className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-foreground">{account.institutionName}</p>
+                      <p className="text-sm text-muted-foreground">
+                        Part IV · {account.accountType} · {account.institutionCountry}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        Owner: {account.ownerLastName}{account.ownerFirstName ? `, ${account.ownerFirstName}` : ""} · Title: {account.filerTitle}
+                      </p>
+                      <p className="text-sm font-medium text-teal-600 dark:text-teal-400 mt-0.5">
+                        {account.valueUnknown ? "Value unknown" : `$${Number(account.maxValue).toLocaleString("en-US")} max`}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => editSigAccount(account)}
+                      className="h-8 w-8"
+                      data-testid={`button-edit-sig-account-${account.id}`}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => removeSigAccount(account.id)}
+                      className="h-8 w-8 text-red-500"
+                      data-testid={`button-remove-sig-account-${account.id}`}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Button
+        variant="outline"
+        onClick={() => {
+          setCurrentSigAccount(createEmptySigAccount(defaultAccountCountry));
+          setEditingSigAccountId(null);
+          transition("add-sig-account");
+        }}
+        className="w-full rounded-xl border-2 border-dashed py-4"
+        data-testid="button-add-sig-account"
+      >
+        <Plus className="h-4 w-4 mr-1.5" />
+        Add {signatureAccounts.length > 0 ? "Another" : "a Signature Authority"} Account
+      </Button>
+
+      {signatureAccounts.length > 0 && (
+        <Button
+          onClick={() => transition("review")}
+          className="w-full bg-teal-500 text-white rounded-xl py-3"
+          data-testid="button-continue-sig-accounts"
         >
           Continue <ArrowRight className="h-4 w-4 ml-2" />
         </Button>
@@ -850,14 +1574,54 @@ export default function FbarQuestionnaire() {
             <p className="text-sm font-medium text-teal-600 dark:text-teal-400">
               {account.valueUnknown ? "Value unknown" : `$${Number(account.maxValue).toLocaleString("en-US")}`}
             </p>
-            {account.isJointlyOwned && (
-              <p className="text-xs text-amber-600 dark:text-amber-400 mt-1">
-                Joint owner details must be entered manually on FinCEN 114
+            {account.isJointlyOwned && account.jointOwnerInfo && (
+              <p className="text-xs text-teal-600 dark:text-teal-400 mt-1">
+                Joint owner: {account.jointOwnerInfo.firstName} {account.jointOwnerInfo.lastName}
               </p>
             )}
           </CardContent>
         </Card>
       ))}
+
+      {hasSignatureAuthority && signatureAccounts.length > 0 && (
+        <>
+          <div className="pt-2">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Part IV — Signature Authority</p>
+          </div>
+          {signatureAccounts.map((account, i) => (
+            <Card key={account.id} className="border-purple-500/30" data-testid={`card-review-sig-account-${i}`}>
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between mb-3">
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Part IV — Sig Auth Account {i + 1}
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => editSigAccount(account)}
+                    className="text-xs text-teal-600 dark:text-teal-400 font-medium h-auto py-1 px-2"
+                    data-testid={`button-edit-review-sig-account-${i}`}
+                  >
+                    <Pencil className="h-3 w-3 mr-1" /> Edit
+                  </Button>
+                </div>
+                <p className="font-semibold text-foreground">
+                  {account.institutionName} {account.accountNumber && `· #${account.accountNumber}`}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  {account.accountType} · {account.institutionCountry}
+                </p>
+                <p className="text-sm text-muted-foreground">
+                  Owner: {account.ownerLastName}{account.ownerFirstName ? `, ${account.ownerFirstName}` : ""} · Your title: {account.filerTitle}
+                </p>
+                <p className="text-sm font-medium text-teal-600 dark:text-teal-400">
+                  {account.valueUnknown ? "Value unknown" : `$${Number(account.maxValue).toLocaleString("en-US")}`}
+                </p>
+              </CardContent>
+            </Card>
+          ))}
+        </>
+      )}
 
       <Button
         onClick={handleFillForm}
@@ -883,6 +1647,9 @@ export default function FbarQuestionnaire() {
       case "address": return renderAddressStep();
       case "add-account": return renderAddAccountStep();
       case "account-list": return renderAccountListStep();
+      case "sig-auth-question": return renderSigAuthQuestion();
+      case "add-sig-account": return renderAddSigAccountStep();
+      case "sig-account-list": return renderSigAccountListStep();
       case "review": return renderReviewStep();
     }
   };
