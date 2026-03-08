@@ -135,7 +135,6 @@ export default function Results() {
             </div>
           </CardContent>
         </Card>
-
         <Card className="border-0 shadow-md" data-testid="card-complexity">
           <CardContent className="p-5">
             <div className="flex items-center gap-3">
@@ -156,7 +155,6 @@ export default function Results() {
             </div>
           </CardContent>
         </Card>
-
         {results.triggeredForms.length > 0 && (
           <div className="space-y-8">
             <h2 className="text-2xl font-bold flex items-center gap-3 text-foreground">
@@ -182,7 +180,6 @@ export default function Results() {
                       {categoryLabels[category]}
                     </span>
                   </div>
-
                   <div className="space-y-3">
                     {forms.map((form, idx) => (
                       <Card
@@ -223,7 +220,6 @@ export default function Results() {
             })}
           </div>
         )}
-
         {results.triggeredForms.length === 0 && (
           <Card className="border-0 shadow-md" data-testid="card-no-forms">
             <CardContent className="p-8 text-center">
@@ -238,7 +234,6 @@ export default function Results() {
             </CardContent>
           </Card>
         )}
-
       </div>
     );
   };
@@ -349,7 +344,6 @@ export default function Results() {
         externalOpen={showSignupModal}
         onOpenChange={setShowSignupModal}
       />
-
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border md:pr-80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -366,13 +360,11 @@ export default function Results() {
           <ThemeToggle />
         </div>
       </header>
-
       <div className="border-b border-border bg-muted/30 md:pr-80">
         <div className="max-w-3xl mx-auto">
           <ProgressBar currentStep={2} steps={steps} />
         </div>
       </div>
-
       <main className="px-6 py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
           <div className="mb-10">
@@ -482,14 +474,10 @@ export default function Results() {
           {isPersonalized && results ? renderPersonalizedResults() : renderGenericComplianceContent()}
 
           <div className="mt-12 p-4 border border-border rounded-lg bg-muted/30">
-            <p className="text-sm text-muted-foreground italic text-center">
-              This information is for educational purposes only and does not constitute tax or legal advice.
-              Tax laws are complex and change frequently. Please consult a qualified tax professional for your specific situation.
-            </p>
+            <p className="text-sm text-muted-foreground italic text-center">This information does not constitute tax or legal advice. Please consult a qualified tax professional for additional queries.</p>
           </div>
         </div>
       </main>
-
       <TaxCopilot
         countries={countries}
         useCase={useCase}
