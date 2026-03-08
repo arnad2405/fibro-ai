@@ -39,7 +39,6 @@ import {
   Zap,
   Bell,
   PenLine,
-  Lightbulb,
   Sparkles,
 } from "lucide-react";
 
@@ -147,7 +146,8 @@ export default function Results() {
   const [showReminderModal, setShowReminderModal] = useState(false);
   const [showFbarFillModal, setShowFbarFillModal] = useState(false);
   const [verifiedResults, setVerifiedResults] = useState<QuestionnaireResults | null>(null);
-  const [verificationMeta, setVerificationMeta] = useState<{ confirmed: boolean; reasoning: string; insights: string } | null>(null);
+  const [verificationMeta, setVerificationMeta] = useState<{ confirmed: boolean; reasoning: string } | null>(null);
+  const [minLoadingDone, setMinLoadingDone] = useState(false);
   const hasTriggeredVerification = useRef(false);
   const { toast } = useToast();
 
@@ -189,9 +189,11 @@ export default function Results() {
         setVerificationMeta({
           confirmed: data.confirmed,
           reasoning: data.reasoning || "",
-          insights: data.insights || "",
         });
       }
+    },
+    onError: () => {
+      setMinLoadingDone(true);
     },
   });
 
@@ -199,6 +201,7 @@ export default function Results() {
     if (isPersonalized && results && personalization && !hasTriggeredVerification.current) {
       hasTriggeredVerification.current = true;
       verifyMutation.mutate({ countries, answers: personalization, initialResults: results });
+      setTimeout(() => setMinLoadingDone(true), 5000);
     }
   }, []);
 
@@ -297,15 +300,6 @@ export default function Results() {
             );
           })()}
         </div>
-        {verificationMeta?.insights && (
-          <div className="flex items-start gap-3 px-4 py-3 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/50" data-testid="card-ai-insights">
-            <Lightbulb className="h-4 w-4 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 mb-0.5">Tax Insight</p>
-              <p className="text-sm text-blue-700 dark:text-blue-400">{verificationMeta.insights}</p>
-            </div>
-          </div>
-        )}
         {activeResults.triggeredForms.length > 0 && (
           <div className="space-y-6 sm:space-y-8">
             <div className="flex items-center justify-between flex-wrap gap-3">
@@ -556,17 +550,9 @@ export default function Results() {
       <main className="px-4 sm:px-6 py-6 sm:py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
           <div className="mb-6 sm:mb-10">
-            <div className="flex flex-wrap items-center gap-3 mb-2 sm:mb-3">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground" data-testid="text-results-title">
-                {isPersonalized ? "Your Personalized Tax Checklist" : "Your Compliance Results"}
-              </h1>
-              {isPersonalized && verificationMeta?.confirmed && (
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/10 border border-teal-500/30" data-testid="badge-ai-verified">
-                  <Sparkles className="h-3 w-3 text-teal-500" />
-                  <span className="text-xs font-medium text-teal-600 dark:text-teal-400">AI Verified</span>
-                </div>
-              )}
-            </div>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 sm:mb-3" data-testid="text-results-title">
+              {isPersonalized ? "Your Personalized Tax Checklist" : "Your Compliance Results"}
+            </h1>
             <p className="text-sm sm:text-lg text-muted-foreground">
               {isPersonalized
                 ? "Based on your answers, here are the forms, deadlines, and risks specific to your situation."
@@ -611,7 +597,7 @@ export default function Results() {
           )}
 
           {isPersonalized && results ? (
-            verifyMutation.isPending ? <VerificationLoader /> : renderPersonalizedResults()
+            (verifyMutation.isPending || !minLoadingDone) ? <VerificationLoader /> : renderPersonalizedResults()
           ) : renderGenericComplianceContent()}
 
         </div>
