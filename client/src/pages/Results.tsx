@@ -386,7 +386,7 @@ export default function Results() {
                                   <div className="flex items-center gap-1 sm:gap-1.5 text-xs">
                                     <AlertCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-500" />
                                     <span className="text-muted-foreground">Penalty:</span>
-                                    <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
+                                    <span className="font-medium text-amber-700 dark:text-amber-400">{(() => { const w = form.penaltyInfo.split(' '); return w.length > 10 ? w.slice(0, 10).join(' ') + '...' : form.penaltyInfo; })()}</span>
                                   </div>
                                 </div>
                               </div>
