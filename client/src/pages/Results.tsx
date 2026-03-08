@@ -11,6 +11,7 @@ import { countryContent } from "@/lib/countryData";
 import { CountryFlagByName } from "@/components/CountryFlag";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
+import { ReminderModal } from "@/components/ReminderModal";
 import {
   computeResults,
   type TriggeredForm,
@@ -30,6 +31,7 @@ import {
   MapPin,
   Shield,
   Zap,
+  Bell,
 } from "lucide-react";
 
 const steps = ["Countries", "Personalize", "Results"];
@@ -77,6 +79,7 @@ export default function Results() {
   const [, navigate] = useLocation();
   const { session, trackEvent } = useSession();
   const [showSignupModal, setShowSignupModal] = useState(false);
+  const [showReminderModal, setShowReminderModal] = useState(false);
 
   const handleCardClick = () => {
     trackEvent("card_click_signup_trigger", { page: "results" });
@@ -157,12 +160,23 @@ export default function Results() {
         </Card>
         {results.triggeredForms.length > 0 && (
           <div className="space-y-8">
-            <h2 className="text-2xl font-bold flex items-center gap-3 text-foreground">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
-                <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-              </div>
-              Your Required Forms
-            </h2>
+            <div className="flex items-center justify-between">
+              <h2 className="text-2xl font-bold flex items-center gap-3 text-foreground">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                  <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                </div>
+                Your Required Forms
+              </h2>
+              <Button
+                variant="outline"
+                onClick={() => setShowReminderModal(true)}
+                className="flex items-center gap-2 border-teal-500/30 text-teal-600 dark:text-teal-400"
+                data-testid="button-set-reminders"
+              >
+                <Bell className="h-4 w-4" />
+                Set reminders
+              </Button>
+            </div>
 
             {(["action-now", "due-with-return", "extended-deadline"] as DeadlineCategory[]).map(category => {
               const forms = groupedForms[category];
@@ -482,6 +496,15 @@ export default function Results() {
         countries={countries}
         useCase={useCase}
       />
+
+      {results && (
+        <ReminderModal
+          open={showReminderModal}
+          onOpenChange={setShowReminderModal}
+          triggeredForms={results.triggeredForms}
+          taxForm={results.taxForm}
+        />
+      )}
     </div>
   );
 }

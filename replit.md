@@ -100,6 +100,7 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - Tax residency determination (1040 vs 1040-NR) shown prominently in results
 - Accuracy improvements: residency-gated forms, treaty country validation, base form in results
 - Back/forward navigation in questionnaire with answer preservation and smart downstream clearing
+- Deadline reminder signup: Bell icon + "Set reminders" button next to "Your Required Forms" heading opens a modal listing user's deadlines with email signup (reuses beta-signup API endpoint)
 
 ## Admin Analytics
 The admin analytics page is accessible at `/admin/analytics` and requires password authentication.
