@@ -83,6 +83,7 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - Types: `QuestionnaireAnswers` defined in `shared/schema.ts`
 
 ### Form Mapping Accuracy Rules
+- **MFJ residency election**: Non-Resident Aliens (F-1 < 5 years, work visa < 1 year) who select "Married Filing Jointly" are treated as Resident Aliens via IRC Section 6013(g) election — shown as "Resident Alien (MFJ election)"
 - **Residency gating**: FBAR (FinCEN 114) and Form 8938 (FATCA) only trigger for Resident Aliens — non-resident aliens filing 1040-NR are excluded
 - **No base form in list**: Form 1040/1040-NR is shown in the Tax Residency card at the top; urgency group labels say "Due with Your Form 1040 Return" (or 1040-NR) instead
 - **No Form 1116**: Foreign Tax Credit removed — having foreign accounts doesn't mean you paid foreign taxes; doesn't fit compliance-first focus

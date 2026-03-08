@@ -223,6 +223,8 @@ const usTreatyCountries = new Set([
 
 function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; form: string; isResident: boolean } {
   const visa = answers.visaType;
+  const isMFJ = answers.filingStatus === "Married Filing Jointly";
+
   if (visa === "Green Card / US Citizen") {
     return { label: "Resident Alien", form: "1040", isResident: true };
   }
@@ -231,10 +233,16 @@ function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; 
     if (years === "5-10 years" || years === "10+ years") {
       return { label: "Resident Alien", form: "1040", isResident: true };
     }
+    if (isMFJ) {
+      return { label: "Resident Alien (MFJ election)", form: "1040", isResident: true };
+    }
     return { label: "Non-Resident Alien", form: "1040-NR", isResident: false };
   }
   const years = answers.yearsOnWorkVisa;
   if (years === "Less than 1 year") {
+    if (isMFJ) {
+      return { label: "Resident Alien (MFJ election)", form: "1040", isResident: true };
+    }
     return { label: "Non-Resident Alien", form: "1040-NR", isResident: false };
   }
   return { label: "Resident Alien", form: "1040", isResident: true };
