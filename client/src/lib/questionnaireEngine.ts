@@ -160,6 +160,9 @@ export function getNextQuestion(
 
   if (!answered.has("filingStatus")) return questionMap.get("filingStatus")!;
 
+  const residency = determineTaxResidency(answers);
+  if (!residency.isResident) return null;
+
   if (!answered.has("hasForeignAccounts")) return questionMap.get("hasForeignAccounts")!;
 
   if (answers.hasForeignAccounts === true && !answered.has("foreignAccountsExceed10k")) {
@@ -189,13 +192,20 @@ export function getCurrentSection(answers: QuestionnaireAnswers, selectedCountri
 export function getProgressPercent(answers: QuestionnaireAnswers, selectedCountries: string[]): number {
   const visa = answers.visaType;
   const skipYears = visa === "Green Card / US Citizen";
-  const totalPossible = skipYears ? 10 : 11;
-  const skipForeignDetail = answers.hasForeignAccounts === false;
-  const effective = skipYears ? 10 : 11;
-  const adjustedTotal = skipForeignDetail ? effective - 1 : effective;
+
+  const residencyKnown = answers.filingStatus !== undefined && answers.visaType !== undefined;
+  const isNRA = residencyKnown && !determineTaxResidency(answers).isResident;
+
+  let totalQuestions: number;
+  if (isNRA) {
+    totalQuestions = skipYears ? 2 : 3;
+  } else {
+    const base = skipYears ? 10 : 11;
+    totalQuestions = answers.hasForeignAccounts === false ? base - 1 : base;
+  }
 
   const count = Object.keys(answers).filter(k => answers[k as keyof QuestionnaireAnswers] !== undefined).length;
-  return Math.min(Math.round((count / adjustedTotal) * 100), 100);
+  return Math.min(Math.round((count / totalQuestions) * 100), 100);
 }
 
 export type DeadlineCategory = "action-now" | "due-with-return" | "extended-deadline";

@@ -493,6 +493,62 @@ describe("Skip Logic (getNextQuestion)", () => {
     const next = getNextQuestion(makeAnswers({}), []);
     expect(next).toBeNull();
   });
+
+  it("NRA skip: F-1, 1-2 years, Single → no more questions after Section A", () => {
+    const next = getNextQuestion({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Single",
+    }, []);
+    expect(next).toBeNull();
+  });
+
+  it("NRA skip: Work visa, <1 year, Single → no more questions after Section A", () => {
+    const next = getNextQuestion({
+      visaType: "Work visa (H-1B, L-1, O-1, H4-EAD, etc.)",
+      yearsOnWorkVisa: "Less than 1 year",
+      filingStatus: "Single",
+    }, []);
+    expect(next).toBeNull();
+  });
+
+  it("NRA skip: F-1, 3-5 years, Married Filing Separately → no more questions", () => {
+    const next = getNextQuestion({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "3-5 years",
+      filingStatus: "Married Filing Separately",
+    }, []);
+    expect(next).toBeNull();
+  });
+
+  it("does NOT skip for F-1 + MFJ (MFJ election makes them resident)", () => {
+    const next = getNextQuestion({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Married Filing Jointly",
+    }, []);
+    expect(next).not.toBeNull();
+    expect(next?.id).toBe("hasForeignAccounts");
+  });
+
+  it("does NOT skip for Green Card", () => {
+    const next = getNextQuestion({
+      visaType: "Green Card / US Citizen",
+      filingStatus: "Single",
+    }, []);
+    expect(next).not.toBeNull();
+    expect(next?.id).toBe("hasForeignAccounts");
+  });
+
+  it("does NOT skip for Work visa, 3-5 years (resident)", () => {
+    const next = getNextQuestion({
+      visaType: "Work visa (H-1B, L-1, O-1, H4-EAD, etc.)",
+      yearsOnWorkVisa: "3-5 years",
+      filingStatus: "Single",
+    }, []);
+    expect(next).not.toBeNull();
+    expect(next?.id).toBe("hasForeignAccounts");
+  });
 });
 
 describe("Dynamic Question Text (getDynamicQuestion)", () => {
@@ -701,6 +757,18 @@ describe("Real-World Regression Scenarios", () => {
     expect(formNumbers(r)).toContain("Form 3520-A");
     const form3520Count = r.triggeredForms.filter(f => f.formNumber === "Form 3520").length;
     expect(form3520Count).toBe(1);
+  });
+
+  it("NRA with only Section A answers (no B/C/D) → zero forms, 1040-NR", () => {
+    const r = computeResults({
+      visaType: "Student/exchange visa (F-1, J-1, OPT)",
+      yearsOnWorkVisa: "1-2 years",
+      filingStatus: "Single",
+    } as QuestionnaireAnswers, []);
+    expect(r.taxResidency).toBe("Non-Resident Alien");
+    expect(r.taxForm).toBe("1040-NR");
+    expect(r.triggeredForms.length).toBe(0);
+    expect(r.complexityLevel).toBe("simple");
   });
 
   it("REGRESSION: F-1, 1-2 years, Single, all financial data → NRA, no PFIC, no 8833", () => {

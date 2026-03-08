@@ -75,7 +75,7 @@ shared/              # Shared types and schema
 The personalization flow uses a CPA-validated questionnaire decision tree located at `client/src/lib/questionnaireEngine.ts`.
 - **4 sections, up to 11 questions** with conditional branching (most users see 7-9)
 - Sections: About You (A), Foreign Accounts (B), Investments & Retirement (C), Entities, Trusts & Gifts (D)
-- Smart skip logic: Green Card/Citizen skips visa years; hasForeignAccounts=NO skips foreignAccountsExceed10k
+- Smart skip logic: NRAs skip all of Sections B/C/D (go straight to results after Section A); Green Card/Citizen skips visa years; hasForeignAccounts=NO skips foreignAccountsExceed10k
 - Back/forward navigation: Users can review and change previous answers; changed answers clear downstream answers affected by skip logic
 - `getNextQuestion(answers, countries)` returns next question or null when complete
 - `computeResults(answers, countries)` returns triggered forms, complexity, CPA cost range
@@ -106,14 +106,14 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 ## Decision Engine Test Suite
 - **Location**: `client/src/lib/__tests__/questionnaireEngine.test.ts`
 - **Runner**: Vitest (`npx vitest run client/src/lib/__tests__/questionnaireEngine.test.ts`)
-- **Coverage**: 91 tests across 16 test groups covering:
+- **Coverage**: 98 tests across 16 test groups covering:
   - Tax residency determination (all visa × years × filing status combinations)
   - MFJ residency election for NRA scenarios
   - Form triggering logic for all 7 forms (FBAR, 8938, 8621, 8833, 5471, 3520, 3520-A)
   - Residency gating (FBAR/8938 excluded for NRAs)
   - Treaty country validation for Form 8833
   - Form 3520 deduplication (trust + gift)
-  - Skip logic (Green Card skips years, no foreign accounts skips exceed10k)
+  - Skip logic (NRA skips Sections B/C/D, Green Card skips years, no foreign accounts skips exceed10k)
   - Dynamic question text (FATCA thresholds by filing status)
   - Complexity level calculation
   - Deadline ordering
