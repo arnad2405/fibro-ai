@@ -13,6 +13,7 @@ import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
 import { ReminderModal } from "@/components/ReminderModal";
 import { FbarFillModal } from "@/components/FbarFillModal";
+import { Footer } from "@/components/Footer";
 import {
   computeResults,
   computePenaltyExposure,
@@ -479,11 +480,9 @@ export default function Results() {
 
           {isPersonalized && results ? renderPersonalizedResults() : renderGenericComplianceContent()}
 
-          <div className="mt-12 p-4 border border-border rounded-lg bg-muted/30">
-            <p className="text-sm text-muted-foreground italic text-center">This information does not constitute tax or legal advice. Please consult a qualified tax professional for additional queries.</p>
-          </div>
         </div>
       </main>
+      <Footer />
       <TaxCopilot
         countries={countries}
         useCase={useCase}

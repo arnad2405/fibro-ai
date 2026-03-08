@@ -19,6 +19,7 @@ import {
 import { ArrowLeft, ArrowRight, Clock, Shield, CheckCircle2 } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
+import { Footer } from "@/components/Footer";
 
 const steps = ["Countries", "Personalize", "Results"];
 
@@ -381,6 +382,7 @@ export default function Personalize() {
 
         </div>
       </main>
+      <Footer />
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { BetaBanner } from "@/components/BetaBanner";
 import { FbarFormGuideView } from "@/components/FbarFormGuideView";
 import { useSession } from "@/lib/sessionContext";
 import { ArrowLeft, BookOpen } from "lucide-react";
+import { Footer } from "@/components/Footer";
 
 export default function FbarGuide() {
   const [, navigate] = useLocation();
@@ -59,6 +60,7 @@ export default function FbarGuide() {
       <main className="flex-1 px-3 sm:px-6 py-5 sm:py-8">
         <FbarFormGuideView />
       </main>
+      <Footer />
     </div>
   );
 }

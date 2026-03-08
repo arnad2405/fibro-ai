@@ -13,6 +13,7 @@ import Select from "react-select";
 import { ArrowLeft, ArrowRight, Globe, CheckCircle2 } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
+import { Footer } from "@/components/Footer";
 
 const steps = ["Countries", "Personalize", "Results"];
 
@@ -296,6 +297,7 @@ export default function Countries() {
           </Button>
         </div>
       </main>
+      <Footer />
     </div>
   );
 }
