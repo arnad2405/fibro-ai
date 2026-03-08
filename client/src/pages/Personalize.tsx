@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ProgressBar } from "@/components/ProgressBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSession } from "@/lib/sessionContext";
@@ -113,11 +112,6 @@ export default function Personalize() {
     }, 200);
   }, [showSectionIntro, questionHistory, answers]);
 
-  const handleSkip = () => {
-    setIsPersonalized(false);
-    trackEvent("personalization_skipped");
-    navigate("/results");
-  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -173,39 +167,27 @@ export default function Personalize() {
               A few quick questions about your situation so we can identify the exact forms, deadlines, and penalty risks that apply to you.
             </p>
 
-            <div className="flex items-center justify-center gap-2 text-muted-foreground mb-10">
+            <div className="flex items-center justify-center gap-2 text-muted-foreground mb-4">
               <Clock className="h-4 w-4" />
               <span className="text-sm font-medium">Takes under 2 minutes</span>
+              {countries.length > 0 && (
+                <>
+                  <span className="text-muted-foreground/40">·</span>
+                  {countries.map((country) => (
+                    <CountryFlagByName key={country} countryName={country} className="w-5 h-4" />
+                  ))}
+                </>
+              )}
             </div>
 
-            {countries.length > 0 && (
-              <div className="flex flex-wrap gap-2 justify-center mb-10">
-                {countries.map((country) => (
-                  <Badge key={country} className="text-sm py-1.5 px-3 bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300 border-0 flex items-center gap-2">
-                    <CountryFlagByName countryName={country} className="w-5 h-4" />
-                    {country}
-                  </Badge>
-                ))}
-              </div>
-            )}
-
-            <div className="space-y-3">
-              <button
-                onClick={() => setStarted(true)}
-                className="w-full bg-teal-500 hover:bg-teal-400 text-white rounded-xl px-8 py-4 transition-colors font-semibold text-lg flex items-center justify-center gap-2"
-                data-testid="button-start-personalize"
-              >
-                Start
-                <ArrowRight className="h-5 w-5" />
-              </button>
-              <button
-                onClick={handleSkip}
-                className="w-full text-muted-foreground hover:text-foreground text-sm py-2 transition-colors"
-                data-testid="button-skip"
-              >
-                Skip and see general results
-              </button>
-            </div>
+            <button
+              onClick={() => setStarted(true)}
+              className="w-full bg-teal-500 hover:bg-teal-400 text-white rounded-xl px-8 py-4 transition-colors font-semibold text-lg flex items-center justify-center gap-2"
+              data-testid="button-start-personalize"
+            >
+              Start
+              <ArrowRight className="h-5 w-5" />
+            </button>
           </div>
         </main>
       </div>
