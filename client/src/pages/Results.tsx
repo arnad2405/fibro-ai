@@ -153,7 +153,7 @@ export default function Results() {
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">Filing Complexity</p>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 mt-1">
                     <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
                       {complexityConfig[results.complexityLevel].label}
                     </Badge>
