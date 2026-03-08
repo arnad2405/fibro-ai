@@ -86,9 +86,9 @@ export default function Countries() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-slate-900 dark:bg-slate-950 flex flex-col">
       <BetaBanner sourcePage="countries" />
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+      <header className="sticky top-0 z-50 bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Button 
@@ -104,7 +104,7 @@ export default function Countries() {
           <ThemeToggle />
         </div>
       </header>
-      <div className="border-b border-border bg-muted/30">
+      <div className="border-b border-white/[0.06] bg-slate-900/50">
         <div className="max-w-3xl mx-auto">
           <ProgressBar currentStep={0} steps={steps} />
         </div>
@@ -137,7 +137,7 @@ export default function Countries() {
                       className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
                         isSelected 
                           ? "bg-teal-500 border-teal-500" 
-                          : "border-muted-foreground/30 bg-background"
+                          : "border-white/20 bg-slate-800/60"
                       }`}
                       onClick={(e) => e.stopPropagation()}
                     >
@@ -171,7 +171,7 @@ export default function Countries() {
                 className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
                   showOther 
                     ? "bg-teal-500 border-teal-500" 
-                    : "border-muted-foreground/30 bg-background"
+                    : "border-white/20 bg-slate-800/60"
                 }`}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -272,7 +272,7 @@ export default function Countries() {
                 className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
                   noneSelected 
                     ? "bg-teal-500 border-teal-500" 
-                    : "border-muted-foreground/30 bg-background"
+                    : "border-white/20 bg-slate-800/60"
                 }`}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -285,7 +285,7 @@ export default function Countries() {
           </Card>
         </div>
 
-        <div className="sticky bottom-0 bg-background pt-3 pb-4 sm:pt-4 sm:pb-6 border-t border-border -mx-4 px-4 sm:-mx-6 sm:px-6">
+        <div className="sticky bottom-0 bg-slate-900 dark:bg-slate-950 pt-3 pb-4 sm:pt-4 sm:pb-6 border-t border-white/[0.06] -mx-4 px-4 sm:-mx-6 sm:px-6">
           <Button
             onClick={handleContinue}
             disabled={!hasSelection}

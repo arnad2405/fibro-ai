@@ -179,9 +179,9 @@ export default function Personalize() {
 
   if (!started) {
     return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="min-h-screen bg-slate-900 dark:bg-slate-950 flex flex-col">
         <BetaBanner sourcePage="personalize" />
-        <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+        <header className="sticky top-0 z-50 bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-white/[0.06]">
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <Button
@@ -198,7 +198,7 @@ export default function Personalize() {
           </div>
         </header>
 
-        <div className="border-b border-border bg-muted/30">
+        <div className="border-b border-white/[0.06] bg-slate-900/50">
           <div className="max-w-3xl mx-auto">
             <ProgressBar currentStep={1} steps={steps} />
           </div>
@@ -241,9 +241,9 @@ export default function Personalize() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-slate-900 dark:bg-slate-950 flex flex-col">
       <BetaBanner sourcePage="personalize" />
-      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border">
+      <header className="sticky top-0 z-50 bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-white/[0.06]">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Button
@@ -267,7 +267,7 @@ export default function Personalize() {
         </div>
       </header>
 
-      <div className="border-b border-border bg-muted/30">
+      <div className="border-b border-white/[0.06] bg-slate-900/50">
         <div className="max-w-3xl mx-auto">
           <ProgressBar currentStep={1} steps={steps} />
         </div>

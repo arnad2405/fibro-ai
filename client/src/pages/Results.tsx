@@ -401,14 +401,14 @@ export default function Results() {
   };
 
   return (
-    <div className="min-h-screen bg-background overflow-x-hidden">
+    <div className="min-h-screen bg-slate-900 dark:bg-slate-950 overflow-x-hidden">
       <BetaBanner
         sourcePage="results"
         className="md:pr-80"
         externalOpen={showSignupModal}
         onOpenChange={setShowSignupModal}
       />
-      <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border md:pr-80">
+      <header className="sticky top-0 z-30 bg-slate-900/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-white/[0.06] md:pr-80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Button
@@ -424,7 +424,7 @@ export default function Results() {
           <ThemeToggle />
         </div>
       </header>
-      <div className="border-b border-border bg-muted/30 md:pr-80">
+      <div className="border-b border-white/[0.06] bg-slate-900/50 md:pr-80">
         <div className="max-w-3xl mx-auto">
           <ProgressBar currentStep={2} steps={steps} />
         </div>
