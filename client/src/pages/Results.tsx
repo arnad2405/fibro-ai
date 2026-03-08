@@ -237,7 +237,14 @@ export default function Results() {
                         <Card
                           key={`${form.formNumber}-${idx}`}
                           className="border-0 shadow-md hover-elevate cursor-pointer"
-                          onClick={handleCardClick}
+                          onClick={() => {
+                            if (isFbar) {
+                              trackEvent("fbar_card_clicked", { page: "results" });
+                              setShowFbarFillModal(true);
+                            } else {
+                              handleCardClick();
+                            }
+                          }}
                           data-testid={`card-form-${form.formNumber.replace(/\s+/g, "-")}`}
                         >
                           <CardContent className="p-5">
