@@ -18,7 +18,6 @@ import {
   computePenaltyExposure,
   type TriggeredForm,
   type DeadlineCategory,
-  type ComplexityLevel,
 } from "@/lib/questionnaireEngine";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -72,11 +71,6 @@ const deadlineCategoryColors: Record<DeadlineCategory, { bg: string; text: strin
   },
 };
 
-const complexityConfig: Record<ComplexityLevel, { label: string; color: string; badgeClass: string }> = {
-  simple: { label: "Simple", color: "text-emerald-600 dark:text-emerald-400", badgeClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" },
-  moderate: { label: "Moderate", color: "text-amber-600 dark:text-amber-400", badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" },
-  complex: { label: "Complex", color: "text-red-600 dark:text-red-400", badgeClass: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300" },
-};
 
 export default function Results() {
   const [, navigate] = useLocation();
@@ -151,15 +145,10 @@ export default function Results() {
                   <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Filing Complexity</p>
-                  <div className="flex items-center gap-2">
-                    <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
-                      {complexityConfig[results.complexityLevel].label}
-                    </Badge>
-                    <span className="text-sm text-muted-foreground">
-                      — {results.triggeredForms.length} additional form{results.triggeredForms.length !== 1 ? "s" : ""} identified
-                    </span>
-                  </div>
+                  <p className="text-xs text-muted-foreground">Additional Forms to File</p>
+                  <p className="text-xl font-bold text-foreground" data-testid="badge-complexity">
+                    {results.triggeredForms.length}
+                  </p>
                 </div>
               </div>
             </CardContent>
