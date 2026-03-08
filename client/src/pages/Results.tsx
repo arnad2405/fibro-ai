@@ -12,6 +12,7 @@ import { CountryFlagByName } from "@/components/CountryFlag";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
 import { ReminderModal } from "@/components/ReminderModal";
+import { FbarFillModal } from "@/components/FbarFillModal";
 import {
   computeResults,
   computePenaltyExposure,
@@ -19,6 +20,7 @@ import {
   type DeadlineCategory,
   type ComplexityLevel,
 } from "@/lib/questionnaireEngine";
+import { useToast } from "@/hooks/use-toast";
 import {
   Calendar,
   FileText,
@@ -34,6 +36,7 @@ import {
   ShieldAlert,
   Zap,
   Bell,
+  PenLine,
 } from "lucide-react";
 
 const steps = ["Countries", "Personalize", "Results"];
@@ -82,6 +85,8 @@ export default function Results() {
   const { session, trackEvent } = useSession();
   const [showSignupModal, setShowSignupModal] = useState(false);
   const [showReminderModal, setShowReminderModal] = useState(false);
+  const [showFbarFillModal, setShowFbarFillModal] = useState(false);
+  const { toast } = useToast();
 
   const handleCardClick = () => {
     trackEvent("card_click_signup_trigger", { page: "results" });
@@ -226,39 +231,57 @@ export default function Results() {
                     </span>
                   </div>
                   <div className="space-y-3">
-                    {forms.map((form, idx) => (
-                      <Card
-                        key={`${form.formNumber}-${idx}`}
-                        className="border-0 shadow-md hover-elevate cursor-pointer"
-                        onClick={handleCardClick}
-                        data-testid={`card-form-${form.formNumber.replace(/\s+/g, "-")}`}
-                      >
-                        <CardContent className="p-5">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                                <span className="font-bold text-foreground">{form.formNumber}</span>
-                              </div>
-                              <h3 className="font-semibold text-foreground mb-1">{form.formName}</h3>
-                              <p className="text-sm text-muted-foreground mb-3">{form.description}</p>
-                              <div className="flex flex-wrap gap-4 text-sm">
-                                <div className="flex items-center gap-1.5">
-                                  <Calendar className="h-4 w-4 text-muted-foreground" />
-                                  <span className="text-muted-foreground">Deadline:</span>
-                                  <span className="font-semibold text-foreground">{form.deadline}</span>
+                    {forms.map((form, idx) => {
+                      const isFbar = form.formNumber === "FinCEN 114";
+                      return (
+                        <Card
+                          key={`${form.formNumber}-${idx}`}
+                          className="border-0 shadow-md hover-elevate cursor-pointer"
+                          onClick={handleCardClick}
+                          data-testid={`card-form-${form.formNumber.replace(/\s+/g, "-")}`}
+                        >
+                          <CardContent className="p-5">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                                  <span className="font-bold text-foreground">{form.formNumber}</span>
                                 </div>
-                                <div className="flex items-center gap-1.5 text-xs">
-                                  <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
-                                  <span className="text-muted-foreground">Penalty:</span>
-                                  <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
+                                <h3 className="font-semibold text-foreground mb-1">{form.formName}</h3>
+                                <p className="text-sm text-muted-foreground mb-3">{form.description}</p>
+                                <div className="flex flex-wrap items-center gap-4 text-sm">
+                                  <div className="flex items-center gap-1.5">
+                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                    <span className="text-muted-foreground">Deadline:</span>
+                                    <span className="font-semibold text-foreground">{form.deadline}</span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 text-xs">
+                                    <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
+                                    <span className="text-muted-foreground">Penalty:</span>
+                                    <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
+                                  </div>
+                                  {isFbar && (
+                                    <Button
+                                      size="sm"
+                                      className="ml-auto bg-teal-600 text-white"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        trackEvent("fbar_fill_now_clicked", { page: "results" });
+                                        setShowFbarFillModal(true);
+                                      }}
+                                      data-testid="button-fbar-fill-now"
+                                    >
+                                      <PenLine className="h-4 w-4 mr-1.5" />
+                                      Fill Now
+                                    </Button>
+                                  )}
                                 </div>
                               </div>
+                              <CheckCircle className="h-5 w-5 text-teal-500 flex-shrink-0 mt-1" />
                             </div>
-                            <CheckCircle className="h-5 w-5 text-teal-500 flex-shrink-0 mt-1" />
-                          </div>
-                        </CardContent>
-                      </Card>
-                    ))}
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
                   </div>
                 </div>
               );
@@ -538,6 +561,21 @@ export default function Results() {
           taxForm={results.taxForm}
         />
       )}
+
+      <FbarFillModal
+        open={showFbarFillModal}
+        onOpenChange={setShowFbarFillModal}
+        onDownloadGuide={() => {
+          trackEvent("fbar_download_guide_clicked", { page: "results" });
+          setShowFbarFillModal(false);
+          toast({ title: "Filing guide", description: "Your personalized FBAR filing guide is being generated." });
+        }}
+        onStartPrefill={() => {
+          trackEvent("fbar_start_prefill_clicked", { page: "results" });
+          setShowFbarFillModal(false);
+          toast({ title: "Pre-fill form", description: "Starting the FBAR pre-fill questionnaire." });
+        }}
+      />
     </div>
   );
 }
