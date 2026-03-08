@@ -4,6 +4,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useSession } from "@/lib/sessionContext";
 import { Send, Bot, User, Sparkles, X, MessageCircle } from "lucide-react";
 import type { ChatMessage } from "@shared/schema";
+import type { QuestionnaireResults, TriggeredForm } from "@/lib/questionnaireEngine";
 
 declare global {
   interface Window {
@@ -11,40 +12,100 @@ declare global {
   }
 }
 
+interface TaxProfile {
+  visaType?: string;
+  yearsOnWorkVisa?: string;
+  filingStatus?: string;
+  taxResidency: string;
+  taxForm: string;
+  triggeredForms: TriggeredForm[];
+  complexityLevel: string;
+}
+
 interface TaxCopilotProps {
   countries: string[];
   useCase: string;
+  results?: QuestionnaireResults | null;
+  personalization?: Record<string, any> | null;
 }
 
-const quickSuggestions: Record<string, string[]> = {
-  India: [
-    "What is the India-US DTAA?",
-    "How do I report my PPF?",
-    "NRI tax status explained",
-  ],
-  Singapore: [
-    "How is CPF taxed in the US?",
-    "Singapore treaty benefits",
-    "Reporting Singapore stocks",
-  ],
-  UAE: [
-    "FEIE for UAE residents",
-    "Housing allowance rules",
-    "End of service gratuity",
-  ],
-  China: [
-    "China PFIC rules",
-    "Foreign tax credit China",
-    "Reporting Chinese accounts",
-  ],
-  default: [
-    "What is FBAR?",
-    "Form 8938 requirements",
-    "Foreign tax credit basics",
-  ],
-};
+function buildSuggestions(results: QuestionnaireResults | null | undefined, countries: string[]): string[] {
+  if (!results) {
+    const primaryCountry = countries[0];
+    const countryDefaults: Record<string, string[]> = {
+      India: ["What is the India-US DTAA?", "How do I report my PPF?", "NRI tax status explained"],
+      Singapore: ["How is CPF taxed in the US?", "Singapore treaty benefits", "Reporting Singapore stocks"],
+      UAE: ["FEIE for UAE residents", "Housing allowance rules", "End of service gratuity"],
+      China: ["China PFIC rules", "Foreign tax credit China", "Reporting Chinese accounts"],
+    };
+    return countryDefaults[primaryCountry] || ["What is FBAR?", "Form 8938 requirements", "Foreign tax credit basics"];
+  }
 
-export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
+  const formNumbers = new Set(results.triggeredForms.map(f => f.formNumber));
+  const suggestions: string[] = [];
+
+  if (results.taxResidency.includes("Non-Resident")) {
+    suggestions.push("What does Non-Resident Alien status mean for my taxes?");
+    suggestions.push("What should I know about filing Form 1040-NR?");
+    return suggestions.length >= 3 ? suggestions.slice(0, 3) : [...suggestions, "When should I consult an international tax CPA?"];
+  }
+
+  if (formNumbers.has("FinCEN 114") && formNumbers.has("Form 8938")) {
+    suggestions.push("What's the difference between FBAR and Form 8938?");
+  } else if (formNumbers.has("FinCEN 114")) {
+    suggestions.push("What information do I need to file my FBAR?");
+  } else if (formNumbers.has("Form 8938")) {
+    suggestions.push("What counts as a 'specified foreign financial asset'?");
+  }
+
+  if (formNumbers.has("Form 8621")) {
+    suggestions.push("How do I report my foreign mutual funds on Form 8621?");
+  }
+
+  if (formNumbers.has("Form 8833")) {
+    suggestions.push("How does the tax treaty help with my retirement account?");
+  }
+
+  if (formNumbers.has("Form 5471")) {
+    suggestions.push("What information do I need for Form 5471?");
+  }
+
+  if (formNumbers.has("Form 3520") || formNumbers.has("Form 3520-A")) {
+    suggestions.push("What are my obligations for reporting foreign trusts?");
+  }
+
+  if (suggestions.length < 3 && results.triggeredForms.length > 1) {
+    suggestions.push("What order should I file these forms in?");
+  }
+
+  if (suggestions.length < 3) {
+    suggestions.push("What kind of CPA should I look for?");
+  }
+
+  return suggestions.slice(0, 3);
+}
+
+function buildGreeting(results: QuestionnaireResults | null | undefined, countries: string[], useCase: string): string {
+  const countryNames = countries.length > 0 ? countries.join(", ") : "";
+
+  if (!results) {
+    return `Hello! I'm your Tax Copilot, here to help you navigate cross-border taxes${countryNames ? ` for ${countryNames}` : ""}. How can I assist you today?`;
+  }
+
+  if (results.taxResidency.includes("Non-Resident")) {
+    return `Based on your profile, you're classified as a ${results.taxResidency} filing Form ${results.taxForm}. As a non-resident, your U.S. tax obligations are generally limited to U.S.-source income. I can help you understand what that means — just ask.`;
+  }
+
+  const formCount = results.triggeredForms.length;
+  if (formCount === 0) {
+    return `You're classified as a ${results.taxResidency} filing Form ${results.taxForm}. No additional international reporting forms were identified based on your answers. I can help if you have questions about your filing.`;
+  }
+
+  const formList = results.triggeredForms.map(f => f.formNumber).join(", ");
+  return `I can see you need to file ${formCount} additional form${formCount !== 1 ? "s" : ""}: ${formList}. I know the details of each one — what information you'll need, common mistakes to avoid, and your deadlines. What would you like to know?`;
+}
+
+export function TaxCopilot({ countries, useCase, results, personalization }: TaxCopilotProps) {
   const { session, trackEvent } = useSession();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -53,20 +114,28 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const countryNames = countries.length > 0 ? countries.join(", ") : "multiple countries";
-  const primaryCountry = countries[0] || "default";
-  const suggestions = quickSuggestions[primaryCountry] || quickSuggestions.default;
+  const suggestions = buildSuggestions(results, countries);
+
+  const taxProfile: TaxProfile | undefined = results && personalization ? {
+    visaType: personalization.visaType,
+    yearsOnWorkVisa: personalization.yearsOnWorkVisa,
+    filingStatus: personalization.filingStatus,
+    taxResidency: results.taxResidency,
+    taxForm: results.taxForm,
+    triggeredForms: results.triggeredForms,
+    complexityLevel: results.complexityLevel,
+  } : undefined;
 
   useEffect(() => {
     if (messages.length === 0) {
       const greeting: ChatMessage = {
         role: "assistant",
-        content: `Hello! I'm your Tax Copilot, here to help you navigate cross-border taxes${countries.length > 0 ? ` for ${countryNames}` : ""}. I see you're focused on ${useCase === "compliance" ? "tax compliance" : useCase === "optimize" ? "tax optimization" : "tax planning"}. How can I assist you today?`,
+        content: buildGreeting(results, countries, useCase),
       };
       setMessages([greeting]);
-      trackEvent("chat_opened", { countries, useCase });
+      trackEvent("chat_opened", { countries, useCase, hasResults: !!results });
     }
-  }, [messages.length, countries, countryNames, useCase, trackEvent]);
+  }, [messages.length, countries, useCase, results, trackEvent]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -83,10 +152,11 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
     setInput("");
     setIsLoading(true);
 
-    trackEvent("chat_message_sent", { 
+    trackEvent("chat_message_sent", {
       messageLength: messageText.length,
       countries,
       useCase,
+      hasResults: !!results,
     });
 
     if (window.gtag) {
@@ -119,6 +189,7 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
           countries,
           useCase,
           sessionId: session?.id,
+          taxProfile,
         }),
       });
 
@@ -156,7 +227,9 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
         </div>
         <div className="flex-1">
           <span className="font-semibold text-white">Tax Copilot</span>
-          <p className="text-xs text-white/70">AI-powered tax assistant</p>
+          <p className="text-xs text-white/70">
+            {results ? `${results.triggeredForms.length} form${results.triggeredForms.length !== 1 ? "s" : ""} identified` : "AI-powered tax assistant"}
+          </p>
         </div>
         {isMobile && (
           <Button
@@ -180,8 +253,8 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
                   <div className="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center shrink-0">
                     <Bot className="h-4 w-4 text-teal-600 dark:text-teal-400" />
                   </div>
-                  <div 
-                    className="flex-1 text-sm text-foreground leading-relaxed bg-card rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm border border-border"
+                  <div
+                    className="flex-1 text-sm text-foreground leading-relaxed bg-card rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm border border-border whitespace-pre-line"
                     data-testid={`chat-message-${message.role}-${idx}`}
                   >
                     {message.content}
@@ -189,7 +262,7 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
                 </div>
               ) : (
                 <div className="flex items-start gap-3 justify-end">
-                  <div 
+                  <div
                     className="flex-1 max-w-[85%] text-sm text-white leading-relaxed bg-teal-600 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm"
                     data-testid={`chat-message-${message.role}-${idx}`}
                   >
@@ -270,12 +343,10 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside className="hidden md:flex flex-col fixed right-0 top-0 bottom-0 w-80 bg-card border-l border-border z-40 shadow-2xl" data-tax-copilot>
         {renderCopilotContent(false)}
       </aside>
 
-      {/* Mobile Floating Button */}
       <Button
         onClick={() => {
           setIsMobileOpen(true);
@@ -290,7 +361,6 @@ export function TaxCopilot({ countries, useCase }: TaxCopilotProps) {
         <MessageCircle className="h-6 w-6" />
       </Button>
 
-      {/* Mobile Fullscreen Overlay */}
       {isMobileOpen && (
         <div className="md:hidden fixed inset-0 bg-background z-50 flex flex-col" data-tax-copilot>
           {renderCopilotContent(true)}

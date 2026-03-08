@@ -526,6 +526,8 @@ export default function Results() {
       <TaxCopilot
         countries={countries}
         useCase={useCase}
+        results={results}
+        personalization={personalization}
       />
 
       {results && (

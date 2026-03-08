@@ -53,7 +53,8 @@ shared/              # Shared types and schema
 ## External Dependencies
 
 ### AI Integration
-- **Anthropic Claude SDK**: Powers the TaxCopilot AI chat assistant for answering tax-related questions
+- **OpenAI (via Replit AI Integrations)**: Powers the context-aware Tax Copilot chat agent
+- The copilot receives the user's full tax profile (visa, residency, triggered forms, deadlines, penalties) and provides form-specific guidance
 
 ### Database
 - **PostgreSQL**: Primary database (connection via `DATABASE_URL` environment variable)
@@ -69,7 +70,7 @@ shared/              # Shared types and schema
 - `DATABASE_URL`: PostgreSQL connection string (auto-configured)
 - `SESSION_SECRET`: Express session secret (auto-configured)
 - `ADMIN_PASSWORD`: Admin analytics page password (defaults to "admin123" if not set)
-- `ANTHROPIC_API_KEY`: API key for Claude AI (optional - chat uses stubbed responses without it)
+- `AI_INTEGRATIONS_OPENAI_API_KEY` / `AI_INTEGRATIONS_OPENAI_BASE_URL`: OpenAI via Replit AI Integrations (auto-configured)
 
 ## Questionnaire Decision Engine (March 2026)
 The personalization flow uses a CPA-validated questionnaire decision tree located at `client/src/lib/questionnaireEngine.ts`.
