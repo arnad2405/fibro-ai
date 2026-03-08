@@ -256,7 +256,7 @@ export default function Results() {
                                   {isFbar && (
                                     <Button
                                       size="sm"
-                                      className="ml-auto bg-teal-600 text-white text-xs sm:text-sm"
+                                      className="ml-auto bg-teal-500 text-white text-xs sm:text-sm"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         trackEvent("fbar_fill_now_clicked", { page: "results" });

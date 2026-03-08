@@ -20,8 +20,8 @@ export function ProgressBar({ currentStep, steps }: ProgressBarProps) {
                   <div
                     className={`
                       w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300
-                      ${isCompleted ? "bg-teal-600 text-white shadow-md" : ""}
-                      ${isCurrent ? "bg-teal-600 text-white shadow-lg ring-4 ring-teal-100 dark:ring-teal-900/50" : ""}
+                      ${isCompleted ? "bg-teal-500 text-white shadow-md" : ""}
+                      ${isCurrent ? "bg-teal-500 text-white shadow-lg ring-4 ring-teal-100 dark:ring-teal-900/50" : ""}
                       ${!isCompleted && !isCurrent ? "bg-muted text-muted-foreground border-2 border-border" : ""}
                     `}
                     data-testid={`progress-step-${index}`}

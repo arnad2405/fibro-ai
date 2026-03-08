@@ -263,7 +263,7 @@ export function TaxCopilot({ countries, useCase, results, personalization }: Tax
               ) : (
                 <div className="flex items-start gap-3 justify-end">
                   <div
-                    className="flex-1 max-w-[85%] text-sm text-white leading-relaxed bg-teal-600 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm"
+                    className="flex-1 max-w-[85%] text-sm text-white leading-relaxed bg-teal-500 rounded-2xl rounded-tr-sm px-4 py-3 shadow-sm"
                     data-testid={`chat-message-${message.role}-${idx}`}
                   >
                     {message.content}
@@ -328,7 +328,7 @@ export function TaxCopilot({ countries, useCase, results, personalization }: Tax
             onClick={() => handleSend()}
             disabled={!input.trim() || isLoading}
             size="icon"
-            className="shrink-0 bg-teal-600 border-teal-600 text-white"
+            className="shrink-0 bg-teal-500 text-white"
             data-testid="button-send-message"
           >
             <Send className="h-4 w-4" />
@@ -353,7 +353,7 @@ export function TaxCopilot({ countries, useCase, results, personalization }: Tax
           trackEvent("mobile_copilot_opened", { countries, useCase });
         }}
         size="lg"
-        className="md:hidden fixed bottom-4 right-4 rounded-full shadow-xl z-[100] bg-teal-600 text-white"
+        className="md:hidden fixed bottom-4 right-4 rounded-full shadow-xl z-[100] bg-teal-500 text-white"
         style={{ position: 'fixed' }}
         data-testid="button-mobile-copilot"
         aria-label="Open Tax Copilot"

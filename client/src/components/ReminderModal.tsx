@@ -171,7 +171,7 @@ export function ReminderModal({ open, onOpenChange, triggeredForms, taxForm }: R
               )}
               <Button
                 type="submit"
-                className="w-full bg-teal-600 text-white"
+                className="w-full bg-teal-500 text-white"
                 disabled={isSubmitting || !email.trim()}
                 data-testid="button-submit-reminders"
               >

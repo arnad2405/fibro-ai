@@ -288,7 +288,7 @@ export default function Countries() {
           <Button
             onClick={handleContinue}
             disabled={!hasSelection}
-            className="w-full bg-teal-600 border-teal-600 text-white shadow-lg text-sm sm:text-base"
+            className="w-full bg-teal-500 text-white shadow-lg text-sm sm:text-base"
             data-testid="button-continue"
           >
             Continue
