@@ -128,9 +128,9 @@ export default function Home() {
               className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-5 sm:mb-6 leading-[1.08]"
               data-testid="text-hero-headline"
             >
-              Navigate cross-border taxes
+              Navigate cross-border
               <br />
-              <span className="text-teal-400">with confidence</span>
+              taxes <span className="text-teal-400">with confidence</span>
             </h1>
 
             <p
