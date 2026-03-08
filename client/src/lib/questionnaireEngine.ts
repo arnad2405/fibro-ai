@@ -40,8 +40,8 @@ export const allQuestions: QuestionDef[] = [
   {
     id: "yearsOnWorkVisa",
     section: "A",
-    questionText: "How long have you been in the U.S. on this visa?",
-    contextLine: "The number of years in the U.S. affects whether you're treated as a resident or non-resident for tax purposes.",
+    questionText: "How long have you lived in the U.S. in total?",
+    contextLine: "Include all time in the U.S. across any visa types — total US presence determines your tax residency status.",
     answerType: "dropdown",
     options: yearsOnWorkVisaOptions,
   },
