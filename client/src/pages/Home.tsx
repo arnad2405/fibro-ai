@@ -35,7 +35,7 @@ export default function Home() {
               data-testid="badge-penalty-warning"
             >
               <AlertTriangle className="h-4 w-4 text-amber-400" />
-              <span className="text-amber-300 text-sm font-medium">Avoid penalties of $10,000+ per form</span>
+              <span className="text-amber-300 text-sm font-medium">Avoid penalties of $10,000+</span>
             </div>
 
             <h1
