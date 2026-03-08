@@ -1,4 +1,41 @@
-import { Info } from "lucide-react";
+import { useState } from "react";
+import { Info, ChevronDown } from "lucide-react";
+
+function CollapsibleSection({
+  title,
+  subtitle,
+  testId,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  testId: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen(prev => !prev)}
+        className="w-full text-left bg-muted/70 dark:bg-muted/40 border border-border rounded-md px-4 py-2.5 mb-3 flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid={testId}
+      >
+        <div>
+          <h3 className="text-sm font-semibold text-foreground uppercase tracking-wide">
+            {title}
+          </h3>
+          {subtitle && (
+            <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>
+          )}
+        </div>
+        <ChevronDown className={`h-4 w-4 text-muted-foreground flex-shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && children}
+    </div>
+  );
+}
 
 function GuideField({
   item,
@@ -484,11 +521,11 @@ export function FbarFormGuideView() {
             </div>
           </div>
 
-          <div>
-            <SectionHeader
-              title="Part III — Information on Financial Account(s) Owned Jointly"
-              subtitle="Items 15–33 · Accounts you co-own with someone else"
-            />
+          <CollapsibleSection
+            title="Part III — Information on Financial Account(s) Owned Jointly"
+            subtitle="Items 15–33 · Accounts you co-own with someone else · Click to expand"
+            testId="toggle-part-iii"
+          >
             <div className="px-1">
               <div className="flex items-center gap-2 py-2 mb-1">
                 <Info className="h-3.5 w-3.5 text-blue-500" />
@@ -499,13 +536,13 @@ export function FbarFormGuideView() {
               <AccountFieldsGuide prefix="p3" />
               <JointOwnerFieldsGuide />
             </div>
-          </div>
+          </CollapsibleSection>
 
-          <div>
-            <SectionHeader
-              title="Part IV — Information on Financial Account(s) Where Filer Has Signature Authority but No Financial Interest"
-              subtitle="Items 15–23, 34–43 · Accounts you can sign on but don't own"
-            />
+          <CollapsibleSection
+            title="Part IV — Information on Financial Account(s) Where Filer Has Signature Authority but No Financial Interest"
+            subtitle="Items 15–23, 34–43 · Accounts you can sign on but don't own · Click to expand"
+            testId="toggle-part-iv"
+          >
             <div className="px-1">
               <div className="flex items-center gap-2 py-2 mb-1">
                 <Info className="h-3.5 w-3.5 text-blue-500" />
@@ -530,19 +567,19 @@ export function FbarFormGuideView() {
                 />
               </div>
             </div>
-          </div>
+          </CollapsibleSection>
 
-          <div>
-            <SectionHeader
-              title="Part V — Information on Financial Account(s) of United States Person in Consolidated Report"
-              subtitle="Items 15–23, 34–42 · For U.S. parent corporations only"
-            />
+          <CollapsibleSection
+            title="Part V — Information on Financial Account(s) of United States Person in Consolidated Report"
+            subtitle="Items 15–23, 34–42 · For U.S. parent corporations only · Click to expand"
+            testId="toggle-part-v"
+          >
             <div className="px-4 py-3 rounded-md bg-muted/30 border border-border mb-3">
               <p className="text-sm text-muted-foreground" data-testid="guide-part-v-na">
                 This section is used only by a U.S. parent corporation filing a consolidated FBAR on behalf of subsidiaries it owns more than 50% of. If you're filing as an individual, this section does not apply to you.
               </p>
             </div>
-          </div>
+          </CollapsibleSection>
 
           <div>
             <SectionHeader
