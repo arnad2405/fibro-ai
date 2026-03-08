@@ -30,8 +30,6 @@ import {
   Clock,
   ArrowLeft,
   User,
-  Briefcase,
-  MapPin,
   Shield,
   ShieldAlert,
   Zap,
@@ -463,63 +461,6 @@ export default function Results() {
               </div>
             )}
           </div>
-
-          {isPersonalized && personalization && results && (
-            <Card className="mb-6 sm:mb-8 border-teal-500/30 bg-teal-950/10 cursor-pointer" onClick={handleCardClick} data-testid="card-profile-summary">
-              <CardHeader className="pb-2 sm:pb-3 px-4 sm:px-6 pt-4 sm:pt-6">
-                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
-                  <User className="h-5 w-5 text-teal-500" />
-                  Your Tax Profile
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-4 sm:px-6 pb-4 sm:pb-6">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                  {personalization.visaType && (
-                    <div className="flex items-start gap-2 sm:gap-3">
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-                        <Briefcase className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">Visa Status</p>
-                        <p className="text-sm font-medium text-foreground">{personalization.visaType}</p>
-                      </div>
-                    </div>
-                  )}
-                  {personalization.filingStatus && (
-                    <div className="flex items-start gap-2 sm:gap-3">
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                        <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">Filing Status</p>
-                        <p className="text-sm font-medium text-foreground">{personalization.filingStatus}</p>
-                      </div>
-                    </div>
-                  )}
-                  {personalization.yearsOnWorkVisa && (
-                    <div className="flex items-start gap-2 sm:gap-3">
-                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                        <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">Time on Visa</p>
-                        <p className="text-sm font-medium text-foreground">{personalization.yearsOnWorkVisa}</p>
-                      </div>
-                    </div>
-                  )}
-                  <div className="flex items-start gap-2 sm:gap-3">
-                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-500/10 flex items-center justify-center flex-shrink-0">
-                      <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-teal-400" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Tax Form</p>
-                      <p className="text-sm font-medium text-foreground">Form {results.taxForm}</p>
-                    </div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
 
           {!isPersonalized && (
             <Card className="mb-8 border-dashed border-muted-foreground/30" data-testid="card-personalize-prompt">
