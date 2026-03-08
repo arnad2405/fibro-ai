@@ -136,9 +136,7 @@ export default function Home() {
             <p
               className="text-base sm:text-lg text-slate-400 max-w-xl mx-auto leading-relaxed mb-8 sm:mb-10"
               data-testid="text-hero-subheadline"
-            >
-              Find out which US tax forms apply to you, key deadlines, and penalty risks — in under 2 minutes.
-            </p>
+            >Find out which US tax forms apply to you, key deadlines, and penalty risks in < 2 minutes.</p>
 
             <div className="flex flex-col items-center gap-3">
               <Link
