@@ -284,16 +284,15 @@ export default function Countries() {
           </Card>
         </div>
 
-        <div className="sticky bottom-0 bg-background pt-4 pb-6 border-t border-border -mx-6 px-6">
+        <div className="sticky bottom-0 bg-background pt-3 pb-4 sm:pt-4 sm:pb-6 border-t border-border -mx-4 px-4 sm:-mx-6 sm:px-6">
           <Button
             onClick={handleContinue}
             disabled={!hasSelection}
-            size="lg"
-            className="w-full bg-teal-600 border-teal-600 text-white shadow-lg"
+            className="w-full bg-teal-600 border-teal-600 text-white shadow-lg text-sm sm:text-base"
             data-testid="button-continue"
           >
             Continue
-            <ArrowRight className="ml-2 h-5 w-5" />
+            <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
         </div>
       </main>

@@ -205,11 +205,12 @@ export default function Results() {
               </h2>
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => setShowReminderModal(true)}
-                className="flex items-center gap-2 border-teal-500/30 text-teal-600 dark:text-teal-400"
+                className="flex items-center gap-1.5 sm:gap-2 border-teal-500/30 text-teal-600 dark:text-teal-400 text-xs sm:text-sm"
                 data-testid="button-set-reminders"
               >
-                <Bell className="h-4 w-4" />
+                <Bell className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 Set reminders
               </Button>
             </div>
@@ -255,7 +256,7 @@ export default function Results() {
                                   {isFbar && (
                                     <Button
                                       size="sm"
-                                      className="ml-auto bg-teal-600 text-white"
+                                      className="ml-auto bg-teal-600 text-white text-xs sm:text-sm"
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         trackEvent("fbar_fill_now_clicked", { page: "results" });
@@ -263,7 +264,7 @@ export default function Results() {
                                       }}
                                       data-testid="button-fbar-fill-now"
                                     >
-                                      <PenLine className="h-4 w-4 mr-1.5" />
+                                      <PenLine className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
                                       Fill Now
                                     </Button>
                                   )}

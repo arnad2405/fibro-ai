@@ -990,23 +990,23 @@ export default function FbarQuestionnaire() {
         <div className="space-y-3">
           {accounts.map(account => (
             <Card key={account.id} className="border border-border" data-testid={`card-account-${account.id}`}>
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Building2 className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex items-start justify-between gap-2 sm:gap-3">
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Building2 className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600 dark:text-blue-400" />
                     </div>
                     <div>
-                      <p className="font-semibold text-foreground">{account.institutionName}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm sm:text-base font-semibold text-foreground">{account.institutionName}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">
                         {account.isJointlyOwned ? "Part III · Joint" : "Part II · Separate"} · {account.accountType} · {account.institutionCountry}
                       </p>
-                      <p className="text-sm font-medium text-teal-600 dark:text-teal-400 mt-0.5">
+                      <p className="text-xs sm:text-sm font-medium text-teal-600 dark:text-teal-400 mt-0.5">
                         {account.valueUnknown ? "Value unknown" : `$${Number(account.maxValue).toLocaleString("en-US")} max`}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -1014,7 +1014,7 @@ export default function FbarQuestionnaire() {
                       className="h-8 w-8"
                       data-testid={`button-edit-account-${account.id}`}
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -1023,7 +1023,7 @@ export default function FbarQuestionnaire() {
                       className="h-8 w-8 text-red-500"
                       data-testid={`button-remove-account-${account.id}`}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </Button>
                   </div>
                 </div>
@@ -1040,7 +1040,7 @@ export default function FbarQuestionnaire() {
           setEditingAccountId(null);
           transition("add-account");
         }}
-        className="w-full rounded-xl border-2 border-dashed py-4"
+        className="w-full rounded-xl border-2 border-dashed py-3 sm:py-4 text-sm sm:text-base"
         data-testid="button-add-account"
       >
         <Plus className="h-4 w-4 mr-1.5" />
@@ -1079,10 +1079,10 @@ export default function FbarQuestionnaire() {
               transition("add-sig-account");
             }
           }}
-          className="w-full rounded-xl py-4 text-base justify-start px-5 border-2"
+          className="w-full rounded-xl py-3 sm:py-4 text-sm sm:text-base justify-start px-4 sm:px-5 border-2"
           data-testid="button-sig-auth-yes"
         >
-          <CheckCircle2 className="h-5 w-5 mr-3 text-teal-500" />
+          <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 mr-2 sm:mr-3 text-teal-500" />
           Yes, I have signature authority over other accounts
         </Button>
         <Button
@@ -1091,7 +1091,7 @@ export default function FbarQuestionnaire() {
             setHasSignatureAuthority(false);
             transition("review");
           }}
-          className="w-full rounded-xl py-4 text-base justify-start px-5 border-2"
+          className="w-full rounded-xl py-3 sm:py-4 text-sm sm:text-base justify-start px-4 sm:px-5 border-2"
           data-testid="button-sig-auth-no"
         >
           No, only accounts I own or co-own
@@ -1440,26 +1440,26 @@ export default function FbarQuestionnaire() {
         <div className="space-y-3">
           {signatureAccounts.map(account => (
             <Card key={account.id} className="border border-border" data-testid={`card-sig-account-${account.id}`}>
-              <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Users className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+              <CardContent className="p-3 sm:p-4">
+                <div className="flex items-start justify-between gap-2 sm:gap-3">
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Users className="h-4 w-4 sm:h-5 sm:w-5 text-purple-600 dark:text-purple-400" />
                     </div>
                     <div>
-                      <p className="font-semibold text-foreground">{account.institutionName}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm sm:text-base font-semibold text-foreground">{account.institutionName}</p>
+                      <p className="text-xs sm:text-sm text-muted-foreground">
                         Part IV · {account.accountType} · {account.institutionCountry}
                       </p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-xs sm:text-sm text-muted-foreground">
                         Owner: {account.ownerLastName}{account.ownerFirstName ? `, ${account.ownerFirstName}` : ""} · Title: {account.filerTitle}
                       </p>
-                      <p className="text-sm font-medium text-teal-600 dark:text-teal-400 mt-0.5">
+                      <p className="text-xs sm:text-sm font-medium text-teal-600 dark:text-teal-400 mt-0.5">
                         {account.valueUnknown ? "Value unknown" : `$${Number(account.maxValue).toLocaleString("en-US")} max`}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-0.5">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -1467,7 +1467,7 @@ export default function FbarQuestionnaire() {
                       className="h-8 w-8"
                       data-testid={`button-edit-sig-account-${account.id}`}
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </Button>
                     <Button
                       variant="ghost"
@@ -1476,7 +1476,7 @@ export default function FbarQuestionnaire() {
                       className="h-8 w-8 text-red-500"
                       data-testid={`button-remove-sig-account-${account.id}`}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                     </Button>
                   </div>
                 </div>
@@ -1493,7 +1493,7 @@ export default function FbarQuestionnaire() {
           setEditingSigAccountId(null);
           transition("add-sig-account");
         }}
-        className="w-full rounded-xl border-2 border-dashed py-4"
+        className="w-full rounded-xl border-2 border-dashed py-3 sm:py-4 text-sm sm:text-base"
         data-testid="button-add-sig-account"
       >
         <Plus className="h-4 w-4 mr-1.5" />
