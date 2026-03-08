@@ -1,43 +1,83 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Slider } from "@/components/ui/slider";
 import { ProgressBar } from "@/components/ProgressBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { TaxCopilot } from "@/components/TaxCopilot";
 import { useSession } from "@/lib/sessionContext";
-import { countryContent, type Strategy, type Scenario } from "@/lib/countryData";
+import { countryContent } from "@/lib/countryData";
 import { CountryFlagByName } from "@/components/CountryFlag";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
-import { 
-  Calendar, 
-  FileText, 
-  AlertCircle, 
-  TrendingUp, 
-  Calculator,
+import {
+  computeResults,
+  type TriggeredForm,
+  type DeadlineCategory,
+  type ComplexityLevel,
+} from "@/lib/questionnaireEngine";
+import {
+  Calendar,
+  FileText,
+  AlertCircle,
+  AlertTriangle,
   CheckCircle,
   Clock,
-  DollarSign,
-  ChevronRight,
   ArrowLeft,
   User,
   Briefcase,
-  Wallet,
-  Building,
   MapPin,
+  Shield,
+  Zap,
+  HelpCircle,
+  Sparkles,
 } from "lucide-react";
 
 const steps = ["Countries", "Personalize", "Results"];
 
+const deadlineCategoryLabels: Record<DeadlineCategory, string> = {
+  "action-now": "Action Needed Now",
+  "due-with-return": "Due with Your Tax Return",
+  "extended-deadline": "Extended Deadline",
+};
+
+const deadlineCategoryIcons: Record<DeadlineCategory, typeof AlertTriangle> = {
+  "action-now": AlertTriangle,
+  "due-with-return": Calendar,
+  "extended-deadline": Clock,
+};
+
+const deadlineCategoryColors: Record<DeadlineCategory, { bg: string; text: string; border: string; icon: string }> = {
+  "action-now": {
+    bg: "bg-red-50 dark:bg-red-950/30",
+    text: "text-red-700 dark:text-red-300",
+    border: "border-red-200 dark:border-red-800/50",
+    icon: "text-red-600 dark:text-red-400",
+  },
+  "due-with-return": {
+    bg: "bg-blue-50 dark:bg-blue-950/30",
+    text: "text-blue-700 dark:text-blue-300",
+    border: "border-blue-200 dark:border-blue-800/50",
+    icon: "text-blue-600 dark:text-blue-400",
+  },
+  "extended-deadline": {
+    bg: "bg-emerald-50 dark:bg-emerald-950/30",
+    text: "text-emerald-700 dark:text-emerald-300",
+    border: "border-emerald-200 dark:border-emerald-800/50",
+    icon: "text-emerald-600 dark:text-emerald-400",
+  },
+};
+
+const complexityConfig: Record<ComplexityLevel, { label: string; color: string; badgeClass: string }> = {
+  simple: { label: "Simple", color: "text-emerald-600 dark:text-emerald-400", badgeClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300" },
+  moderate: { label: "Moderate", color: "text-amber-600 dark:text-amber-400", badgeClass: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" },
+  complex: { label: "Complex", color: "text-red-600 dark:text-red-400", badgeClass: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300" },
+};
+
 export default function Results() {
   const [, navigate] = useLocation();
   const { session, trackEvent } = useSession();
-  const [scenarioValues, setScenarioValues] = useState<Record<string, number>>({});
   const [showSignupModal, setShowSignupModal] = useState(false);
 
   const handleCardClick = () => {
@@ -55,32 +95,219 @@ export default function Results() {
 
   const useCase = session?.useCase || "compliance";
   const countries = session?.selectedCountries || [];
-  const hasOtherCountries = (session?.otherCountries || []).length > 0;
   const isPersonalized = session?.isPersonalized || false;
   const personalization = session?.personalization;
 
-  const getComplianceContent = () => {
+  const results = isPersonalized && personalization
+    ? computeResults(personalization, countries)
+    : null;
+
+  const groupedForms: Record<DeadlineCategory, TriggeredForm[]> = {
+    "action-now": [],
+    "due-with-return": [],
+    "extended-deadline": [],
+  };
+
+  if (results) {
+    results.triggeredForms.forEach(f => {
+      groupedForms[f.deadlineCategory].push(f);
+    });
+  }
+
+  const renderPersonalizedResults = () => {
+    if (!results) return null;
+
+    return (
+      <div className="space-y-10">
+        <Card className="border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20" data-testid="card-tax-residency">
+          <CardContent className="p-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-xl bg-teal-500/10 flex items-center justify-center flex-shrink-0">
+                <Shield className="h-6 w-6 text-teal-500" />
+              </div>
+              <div>
+                <p className="text-sm text-muted-foreground mb-1">Tax Residency Determination</p>
+                <h3 className="text-xl font-bold text-foreground" data-testid="text-residency">
+                  You are a {results.taxResidency} — filing Form {results.taxForm}
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Based on your visa status and time in the U.S.
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="grid md:grid-cols-2 gap-4">
+          <Card className="border-0 shadow-md" data-testid="card-complexity">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
+                  <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Filing Complexity</p>
+                  <Badge className={`${complexityConfig[results.complexityLevel].badgeClass} text-sm`} data-testid="badge-complexity">
+                    {complexityConfig[results.complexityLevel].label}
+                  </Badge>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {results.triggeredForms.length} form{results.triggeredForms.length !== 1 ? "s" : ""} identified based on your answers
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-md" data-testid="card-cpa-cost">
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                  <Briefcase className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Estimated CPA Cost</p>
+                  <p className="font-bold text-foreground text-lg" data-testid="text-cpa-cost">{results.estimatedCPACost}</p>
+                </div>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Typical range for your filing complexity
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {results.triggeredForms.length > 0 && (
+          <div className="space-y-8">
+            <h2 className="text-2xl font-bold flex items-center gap-3 text-foreground">
+              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              </div>
+              Your Required Forms
+            </h2>
+
+            {(["action-now", "due-with-return", "extended-deadline"] as DeadlineCategory[]).map(category => {
+              const forms = groupedForms[category];
+              if (forms.length === 0) return null;
+
+              const colors = deadlineCategoryColors[category];
+              const Icon = deadlineCategoryIcons[category];
+
+              return (
+                <div key={category} data-testid={`section-${category}`}>
+                  <div className={`flex items-center gap-2 mb-4 px-3 py-2 rounded-lg ${colors.bg} ${colors.border} border`}>
+                    <Icon className={`h-4 w-4 ${colors.icon}`} />
+                    <span className={`text-sm font-semibold ${colors.text}`}>
+                      {deadlineCategoryLabels[category]}
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {forms.map((form, idx) => (
+                      <Card
+                        key={`${form.formNumber}-${idx}`}
+                        className="border-0 shadow-md hover-elevate cursor-pointer"
+                        onClick={handleCardClick}
+                        data-testid={`card-form-${form.formNumber.replace(/\s+/g, "-")}`}
+                      >
+                        <CardContent className="p-5">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                                <span className="font-bold text-foreground">{form.formNumber}</span>
+                                {form.isAutoInferred && (
+                                  <Badge variant="secondary" className="text-xs flex items-center gap-1">
+                                    <Sparkles className="h-3 w-3" />
+                                    Auto-detected
+                                  </Badge>
+                                )}
+                              </div>
+                              <h3 className="font-semibold text-foreground mb-1">{form.formName}</h3>
+                              <p className="text-sm text-muted-foreground mb-3">{form.description}</p>
+                              <div className="flex flex-wrap gap-4 text-xs">
+                                <div className="flex items-center gap-1.5">
+                                  <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                                  <span className="text-muted-foreground">Deadline:</span>
+                                  <span className="font-medium text-foreground">{form.deadline}</span>
+                                </div>
+                                <div className="flex items-center gap-1.5">
+                                  <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
+                                  <span className="text-muted-foreground">Penalty:</span>
+                                  <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
+                                </div>
+                              </div>
+                            </div>
+                            <CheckCircle className="h-5 w-5 text-teal-500 flex-shrink-0 mt-1" />
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {results.triggeredForms.length === 0 && (
+          <Card className="border-0 shadow-md" data-testid="card-no-forms">
+            <CardContent className="p-8 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="h-7 w-7 text-emerald-500" />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground mb-2">No Additional Forms Identified</h3>
+              <p className="text-muted-foreground">
+                Based on your answers, you may only need to file your base return (Form {results.taxForm}).
+                Consult a CPA to confirm.
+              </p>
+            </CardContent>
+          </Card>
+        )}
+
+        {results.unsureItems.length > 0 && (
+          <div data-testid="section-unsure-items">
+            <h2 className="text-xl font-bold flex items-center gap-3 text-foreground mb-4">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                <HelpCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
+              </div>
+              Ask Your CPA About These
+            </h2>
+            <Card className="border-amber-200 dark:border-amber-800/50 bg-amber-50/50 dark:bg-amber-950/10">
+              <CardContent className="p-5">
+                <p className="text-sm text-muted-foreground mb-4">
+                  You answered "I'm not sure" to these questions. A CPA can review your situation and determine if additional forms apply.
+                </p>
+                <div className="space-y-3">
+                  {results.unsureItems.map((item) => (
+                    <div key={item.questionId} className="flex items-start gap-3 p-3 rounded-lg bg-background border border-border">
+                      <HelpCircle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{item.questionText}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">May require: {item.relatedForm}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderGenericComplianceContent = () => {
     const deadlines: Array<{ date: string; title: string; description: string; country?: string }> = [];
     const forms: Array<{ name: string; description: string; required: boolean }> = [];
-    const requirements: Array<{ title: string; description: string; country?: string }> = [];
     const seenForms = new Set<string>();
 
     for (const country of countries) {
       const data = countryContent[country] || countryContent.other;
-      
-      data.compliance.deadlines.forEach(d => {
-        deadlines.push({ ...d, country });
-      });
-      
+      data.compliance.deadlines.forEach(d => deadlines.push({ ...d, country }));
       data.compliance.forms.forEach(f => {
         if (!seenForms.has(f.name)) {
           seenForms.add(f.name);
           forms.push(f);
         }
-      });
-      
-      data.compliance.requirements.forEach(r => {
-        requirements.push({ ...r, country });
       });
     }
 
@@ -88,72 +315,15 @@ export default function Results() {
       const data = countryContent.other;
       deadlines.push(...data.compliance.deadlines);
       forms.push(...data.compliance.forms);
-      requirements.push(...data.compliance.requirements);
     }
 
     deadlines.sort((a, b) => {
       const monthOrder: Record<string, number> = {
         January: 1, February: 2, March: 3, April: 4, May: 5, June: 6,
-        July: 7, August: 8, September: 9, October: 10, November: 11, December: 12
+        July: 7, August: 8, September: 9, October: 10, November: 11, December: 12,
       };
-      const getMonth = (date: string) => {
-        const month = date.split(" ")[0];
-        return monthOrder[month] || 0;
-      };
-      return getMonth(a.date) - getMonth(b.date);
+      return (monthOrder[a.date.split(" ")[0]] || 0) - (monthOrder[b.date.split(" ")[0]] || 0);
     });
-
-    return { deadlines, forms, requirements };
-  };
-
-  const getOptimizeContent = (): Strategy[] => {
-    const strategies: Strategy[] = [];
-    const seenIds = new Set<string>();
-
-    for (const country of countries) {
-      const data = countryContent[country] || countryContent.other;
-      data.optimize.forEach(s => {
-        if (!seenIds.has(s.id)) {
-          seenIds.add(s.id);
-          strategies.push(s);
-        }
-      });
-    }
-
-    if (countries.length === 0) {
-      strategies.push(...countryContent.other.optimize);
-    }
-
-    return strategies;
-  };
-
-  const getPlanContent = (): Scenario[] => {
-    const scenarios: Scenario[] = [];
-    const seenIds = new Set<string>();
-
-    for (const country of countries) {
-      const data = countryContent[country] || countryContent.other;
-      data.plan.forEach(s => {
-        if (!seenIds.has(s.id)) {
-          seenIds.add(s.id);
-          scenarios.push(s);
-        }
-      });
-    }
-
-    if (countries.length === 0) {
-      scenarios.push(...countryContent.other.plan);
-    }
-
-    return scenarios;
-  };
-
-  const handleRequestGuidance = (country: string) => {
-    trackEvent("request_guidance", { country });
-  };
-
-  const renderComplianceContent = () => {
-    const { deadlines, forms, requirements } = getComplianceContent();
 
     return (
       <div className="space-y-10">
@@ -194,7 +364,7 @@ export default function Results() {
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center">
               <FileText className="h-5 w-5 text-teal-600 dark:text-teal-400" />
             </div>
-            Required Forms
+            Common Forms
           </h2>
           <div className="grid md:grid-cols-2 gap-4">
             {forms.map((form, idx) => (
@@ -219,249 +389,15 @@ export default function Results() {
             ))}
           </div>
         </div>
-
-        <div>
-          <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-foreground">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
-              <AlertCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-            </div>
-            Country-Specific Requirements
-          </h2>
-          <div className="space-y-4">
-            {requirements.map((req, idx) => (
-              <Card key={idx} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-requirement-${idx}`}>
-                <CardContent className="p-5">
-                  <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 rounded-lg bg-muted flex items-center justify-center flex-shrink-0">
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                        <h3 className="font-semibold text-foreground">{req.title}</h3>
-                        {req.country && (
-                          <Badge variant="secondary" className="text-xs flex items-center gap-1">
-                            <CountryFlagByName countryName={req.country} className="w-4 h-3" /> {req.country}
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-sm text-muted-foreground">{req.description}</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        {hasOtherCountries && (
-          <Card className="border-dashed">
-            <CardContent className="p-6 text-center">
-              <p className="text-muted-foreground mb-4">
-                For your additional countries, we've shown general FBAR and reporting guidance. 
-                Want detailed country-specific requirements?
-              </p>
-              <Button 
-                variant="outline" 
-                onClick={() => handleRequestGuidance("other")}
-                data-testid="button-request-guidance"
-              >
-                Request Detailed Guidance
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    );
-  };
-
-  const renderOptimizeContent = () => {
-    const strategies = getOptimizeContent();
-
-    return (
-      <div className="space-y-10">
-        <div>
-          <h2 className="text-2xl font-bold mb-3 flex items-center gap-3 text-foreground">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-              <TrendingUp className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            Tax Optimization Strategies
-          </h2>
-          <p className="text-muted-foreground mb-8 ml-13">
-            Based on your countries and situation, here are strategies that could reduce your tax burden
-          </p>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            {strategies.map((strategy) => (
-              <Card key={strategy.id} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-strategy-${strategy.id}`}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center gap-2 mb-3">
-                    <CountryFlagByName countryName={strategy.country} className="w-6 h-5" />
-                    <Badge variant="secondary" className="text-xs">{strategy.country}</Badge>
-                  </div>
-                  <CardTitle className="text-lg text-foreground">{strategy.title}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground mb-4">{strategy.description}</p>
-                  <div className="flex items-center gap-3 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/50 dark:border-emerald-800/50">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-500/20 flex items-center justify-center">
-                      <DollarSign className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-emerald-700 dark:text-emerald-300">Potential Savings</p>
-                      <p className="font-bold text-emerald-700 dark:text-emerald-300">
-                        {strategy.estimatedSavings}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </div>
-
-        {hasOtherCountries && (
-          <Card className="border-dashed">
-            <CardContent className="p-6 text-center">
-              <p className="text-muted-foreground mb-2">
-                Country-specific optimization strategies for your additional countries are coming soon.
-              </p>
-              <p className="text-sm text-muted-foreground mb-4">
-                The general strategies above still apply to your situation.
-              </p>
-              <Button 
-                variant="outline" 
-                onClick={() => handleRequestGuidance("optimize")}
-                data-testid="button-request-strategies"
-              >
-                Request Country-Specific Strategies
-              </Button>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    );
-  };
-
-  const renderPlanContent = () => {
-    const scenarios = getPlanContent();
-
-    return (
-      <div className="space-y-8">
-        <div>
-          <h2 className="text-2xl font-semibold mb-2 flex items-center gap-2">
-            <Calculator className="h-6 w-6 text-primary" />
-            Scenario Planning
-          </h2>
-          <p className="text-muted-foreground mb-6">
-            Explore tax implications for major financial decisions
-          </p>
-        </div>
-
-        <Tabs defaultValue={scenarios[0]?.id} className="w-full">
-          <TabsList className="w-full justify-start overflow-x-auto">
-            {scenarios.map((scenario) => (
-              <TabsTrigger key={scenario.id} value={scenario.id} className="min-w-max">
-                {scenario.title}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-
-          {scenarios.map((scenario) => (
-            <TabsContent key={scenario.id} value={scenario.id} className="mt-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>{scenario.title}</CardTitle>
-                  <CardDescription>{scenario.description}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid md:grid-cols-2 gap-8">
-                    <div className="space-y-6">
-                      <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                        Adjust Factors
-                      </h4>
-                      {scenario.factors.map((factor, idx) => (
-                        <div key={factor} className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span>{factor}</span>
-                            <span className="font-medium">
-                              {scenarioValues[`${scenario.id}-${idx}`] || 50}%
-                            </span>
-                          </div>
-                          <Slider
-                            value={[scenarioValues[`${scenario.id}-${idx}`] || 50]}
-                            onValueChange={(value) => 
-                              setScenarioValues(prev => ({
-                                ...prev,
-                                [`${scenario.id}-${idx}`]: value[0]
-                              }))
-                            }
-                            max={100}
-                            step={10}
-                            className="cursor-pointer"
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="space-y-4">
-                      <h4 className="font-semibold text-sm text-muted-foreground uppercase tracking-wide">
-                        Estimated Tax Impact
-                      </h4>
-                      <div className="grid grid-cols-2 gap-4">
-                        <Card className="bg-muted/50">
-                          <CardContent className="p-4 text-center">
-                            <p className="text-sm text-muted-foreground mb-1">U.S. Tax</p>
-                            <p className="text-2xl font-bold text-foreground">
-                              ${((scenarioValues[`${scenario.id}-0`] || 50) * 150 + 5000).toLocaleString()}
-                            </p>
-                          </CardContent>
-                        </Card>
-                        <Card className="bg-muted/50">
-                          <CardContent className="p-4 text-center">
-                            <p className="text-sm text-muted-foreground mb-1">Foreign Tax</p>
-                            <p className="text-2xl font-bold text-foreground">
-                              ${((scenarioValues[`${scenario.id}-1`] || 50) * 100 + 2000).toLocaleString()}
-                            </p>
-                          </CardContent>
-                        </Card>
-                      </div>
-                      <p className="text-xs text-muted-foreground italic">
-                        These are illustrative estimates. Actual tax liability depends on many factors.
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          ))}
-        </Tabs>
-
-        {hasOtherCountries && (
-          <Card className="border-dashed">
-            <CardContent className="p-6 text-center">
-              <p className="text-muted-foreground mb-4">
-                For your additional countries, these are generic scenarios. 
-                Request detailed country-specific simulations.
-              </p>
-              <Button 
-                variant="outline" 
-                onClick={() => handleRequestGuidance("plan")}
-                data-testid="button-request-scenarios"
-              >
-                Request Country-Specific Scenarios
-              </Button>
-            </CardContent>
-          </Card>
-        )}
       </div>
     );
   };
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      <BetaBanner 
-        sourcePage="results" 
-        className="md:pr-80" 
+      <BetaBanner
+        sourcePage="results"
+        className="md:pr-80"
         externalOpen={showSignupModal}
         onOpenChange={setShowSignupModal}
       />
@@ -469,9 +405,9 @@ export default function Results() {
       <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border md:pr-80">
         <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <Button 
-              variant="ghost" 
-              size="icon" 
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => navigate("/personalize")}
               data-testid="button-back"
             >
@@ -493,11 +429,11 @@ export default function Results() {
         <div className="max-w-4xl mx-auto">
           <div className="mb-10">
             <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3" data-testid="text-results-title">
-              Your {useCase === "compliance" ? "Compliance" : useCase === "optimize" ? "Optimization" : "Planning"} Results
+              {isPersonalized ? "Your Personalized Tax Checklist" : "Your Compliance Results"}
             </h1>
             <p className="text-lg text-muted-foreground">
-              {isPersonalized 
-                ? "Personalized guidance based on your profile" 
+              {isPersonalized
+                ? "Based on your answers, here are the forms, deadlines, and risks specific to your situation."
                 : "General guidance for your selected countries"}
             </p>
             {countries.length > 0 && (
@@ -512,8 +448,7 @@ export default function Results() {
             )}
           </div>
 
-          {/* Personalized Profile Summary */}
-          {isPersonalized && personalization && (
+          {isPersonalized && personalization && results && (
             <Card className="mb-8 border-teal-500/30 bg-teal-950/10 cursor-pointer" onClick={handleCardClick} data-testid="card-profile-summary">
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2">
@@ -523,32 +458,21 @@ export default function Results() {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {personalization.visaStatus && (
+                  {personalization.visaType && (
                     <div className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
                         <Briefcase className="h-4 w-4 text-blue-400" />
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Visa Status</p>
-                        <p className="text-sm font-medium text-foreground">{personalization.visaStatus}</p>
-                      </div>
-                    </div>
-                  )}
-                  {personalization.incomeBracket && (
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0">
-                        <Wallet className="h-4 w-4 text-emerald-400" />
-                      </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground">Income</p>
-                        <p className="text-sm font-medium text-foreground">{personalization.incomeBracket}</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.visaType}</p>
                       </div>
                     </div>
                   )}
                   {personalization.filingStatus && (
                     <div className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                        <Building className="h-4 w-4 text-purple-400" />
+                        <FileText className="h-4 w-4 text-purple-400" />
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Filing Status</p>
@@ -556,35 +480,31 @@ export default function Results() {
                       </div>
                     </div>
                   )}
-                  {personalization.yearsInUS && (
+                  {personalization.yearsOnWorkVisa && (
                     <div className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
                         <MapPin className="h-4 w-4 text-amber-400" />
                       </div>
                       <div>
-                        <p className="text-xs text-muted-foreground">Time in U.S.</p>
-                        <p className="text-sm font-medium text-foreground">{personalization.yearsInUS}</p>
+                        <p className="text-xs text-muted-foreground">Time on Visa</p>
+                        <p className="text-sm font-medium text-foreground">{personalization.yearsOnWorkVisa}</p>
                       </div>
                     </div>
                   )}
-                </div>
-                {personalization.assetTypes && personalization.assetTypes.length > 0 && (
-                  <div className="mt-4 pt-4 border-t border-border">
-                    <p className="text-xs text-muted-foreground mb-2">Foreign Asset Types</p>
-                    <div className="flex flex-wrap gap-2">
-                      {personalization.assetTypes.map((asset) => (
-                        <Badge key={asset} variant="secondary" className="text-xs">
-                          {asset}
-                        </Badge>
-                      ))}
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center flex-shrink-0">
+                      <Shield className="h-4 w-4 text-teal-400" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Tax Form</p>
+                      <p className="text-sm font-medium text-foreground">Form {results.taxForm}</p>
                     </div>
                   </div>
-                )}
+                </div>
               </CardContent>
             </Card>
           )}
 
-          {/* Prompt to personalize if skipped */}
           {!isPersonalized && (
             <Card className="mb-8 border-dashed border-muted-foreground/30" data-testid="card-personalize-prompt">
               <CardContent className="p-6">
@@ -595,11 +515,11 @@ export default function Results() {
                   <div className="flex-1 text-center sm:text-left">
                     <h3 className="font-semibold text-foreground mb-1">Get Personalized Results</h3>
                     <p className="text-sm text-muted-foreground">
-                      Add your visa status, income, and asset details to get tailored tax guidance specific to your situation.
+                      Answer a few quick questions to get the exact forms, deadlines, and penalty risks that apply to your situation.
                     </p>
                   </div>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     onClick={() => navigate("/personalize")}
                     className="flex-shrink-0"
                     data-testid="button-personalize-now"
@@ -611,20 +531,18 @@ export default function Results() {
             </Card>
           )}
 
-          {useCase === "compliance" && renderComplianceContent()}
-          {useCase === "optimize" && renderOptimizeContent()}
-          {useCase === "plan" && renderPlanContent()}
+          {isPersonalized && results ? renderPersonalizedResults() : renderGenericComplianceContent()}
 
           <div className="mt-12 p-4 border border-border rounded-lg bg-muted/30">
             <p className="text-sm text-muted-foreground italic text-center">
-              This information is for educational purposes only and does not constitute tax or legal advice. 
+              This information is for educational purposes only and does not constitute tax or legal advice.
               Tax laws are complex and change frequently. Please consult a qualified tax professional for your specific situation.
             </p>
           </div>
         </div>
       </main>
 
-      <TaxCopilot 
+      <TaxCopilot
         countries={countries}
         useCase={useCase}
       />

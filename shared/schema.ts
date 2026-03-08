@@ -9,30 +9,25 @@ export type UseCase = typeof useCaseTypes[number];
 export const primaryCountries = ["India", "Singapore", "UAE", "China"] as const;
 export type PrimaryCountry = typeof primaryCountries[number];
 
-export const visaStatusOptions = [
+export const visaTypeOptions = [
   "H-1B",
   "L-1",
   "O-1",
-  "F-1 OPT",
+  "F-1/J-1 (Student)",
   "Green Card",
   "Naturalized Citizen",
   "Other"
 ] as const;
+export type VisaType = typeof visaTypeOptions[number];
 
-export const assetTypeOptions = [
-  "Property",
-  "Investments",
-  "Bank accounts",
-  "Retirement"
+export const yearsOnWorkVisaOptions = [
+  "Less than 1 year",
+  "1-2 years",
+  "3-5 years",
+  "5-10 years",
+  "10+ years"
 ] as const;
-
-export const incomeBracketOptions = [
-  "Under $50,000",
-  "$50,000 - $100,000",
-  "$100,000 - $200,000",
-  "$200,000 - $500,000",
-  "Over $500,000"
-] as const;
+export type YearsOnWorkVisa = typeof yearsOnWorkVisaOptions[number];
 
 export const filingStatusOptions = [
   "Single",
@@ -40,14 +35,23 @@ export const filingStatusOptions = [
   "Married Filing Separately",
   "Head of Household"
 ] as const;
+export type FilingStatus = typeof filingStatusOptions[number];
 
-export const yearsInUSOptions = [
-  "Less than 1 year",
-  "1-3 years",
-  "3-5 years",
-  "5-10 years",
-  "Over 10 years"
-] as const;
+export type TriAnswer = boolean | "unsure";
+
+export interface QuestionnaireAnswers {
+  visaType?: string;
+  yearsOnWorkVisa?: string;
+  filingStatus?: string;
+  hasForeignAccounts?: boolean;
+  foreignAccountsExceed10k?: boolean;
+  foreignAssetsAboveFATCA?: TriAnswer;
+  hasNonUSMutualFunds?: TriAnswer;
+  hasHomeCountryRetirement?: TriAnswer;
+  ownsForeignEntity?: TriAnswer;
+  isBeneficiaryForeignTrust?: TriAnswer;
+  receivedLargeGiftFromNonUS?: TriAnswer;
+}
 
 export const sessions = pgTable("sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -88,13 +92,7 @@ export interface UserSession {
   useCase?: UseCase;
   selectedCountries: string[];
   otherCountries: string[];
-  personalization?: {
-    visaStatus?: string;
-    assetTypes: string[];
-    incomeBracket?: string;
-    filingStatus?: string;
-    yearsInUS?: string;
-  };
+  personalization?: QuestionnaireAnswers;
   isPersonalized: boolean;
   createdAt: string;
 }

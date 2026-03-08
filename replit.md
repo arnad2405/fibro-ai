@@ -2,9 +2,9 @@
 
 ## Overview
 
-A compliance-first cross-border tax platform for immigrants in the U.S. The core value proposition is helping users identify exactly which US tax forms they need to file, understand key deadlines, and avoid heavy penalties. The platform provides a personalized forms checklist, deadline tracking, and penalty risk assessment based on the user's country of origin, visa status, and financial situation.
+A compliance-first cross-border tax platform ("Fibro AI") for immigrants in the U.S. The core value proposition is helping users identify exactly which US tax forms they need to file, understand key deadlines, and avoid heavy penalties. The platform uses a CPA-validated questionnaire decision tree (11 questions, 4 sections, conditional branching) to map users to specific forms (FBAR, 8938, 8621, 8833, 5471, 3520, 1116, 1040 vs 1040-NR).
 
-The application follows a multi-step wizard flow: Home → Use Case Selection → Country Selection → Personalization → Results Dashboard, with an AI-powered tax copilot chat assistant.
+The application follows a multi-step wizard flow: Home → Country Selection → Personalization (Questionnaire) → Results Dashboard, with an AI-powered tax copilot chat assistant.
 
 ## User Preferences
 
@@ -71,13 +71,24 @@ shared/              # Shared types and schema
 - `ADMIN_PASSWORD`: Admin analytics page password (defaults to "admin123" if not set)
 - `ANTHROPIC_API_KEY`: API key for Claude AI (optional - chat uses stubbed responses without it)
 
-## Recent Changes (January 2026)
-- Added mobile Tax Copilot: floating chat button opens fullscreen copilot overlay on mobile devices
-- Added beta signup email collection: stores emails in `beta_signups` table with source tracking
-- Fixed event propagation bug on country selection cards causing double-toggle
-- Moved admin authentication from client-side to backend with Bearer token authorization
-- Fixed button sizing to use shadcn size variants instead of manual padding classes
-- All end-to-end tests passing for full user journey
+## Questionnaire Decision Engine (March 2026)
+The personalization flow uses a CPA-validated questionnaire decision tree located at `client/src/lib/questionnaireEngine.ts`.
+- **4 sections, up to 11 questions** with conditional branching (most users see 7-9)
+- Sections: About You (A), Foreign Accounts (B), Investments & Retirement (C), Entities, Trusts & Gifts (D)
+- Smart skip logic: Naturalized Citizens/Green Card holders skip visa years; Q5 NO skips Q5a
+- "I'm not sure" answers are flagged for CPA review on the results page
+- `getNextQuestion(answers, countries)` returns next question or null when complete
+- `computeResults(answers, countries)` returns triggered forms, complexity, CPA cost range, unsure items
+- Results page groups forms by urgency: "Action needed now", "Due with your return", "Extended deadline"
+- Types: `QuestionnaireAnswers`, `TriAnswer` (bool|"unsure") defined in `shared/schema.ts`
+
+## Recent Changes (March 2026)
+- Replaced 5-question personalization with CPA-validated 11-question decision tree questionnaire
+- Added section-based progress (not question counts) to reduce cognitive load
+- Added "I'm not sure" option for yes/no questions, flagged in results for CPA review
+- Results page now shows forms grouped by deadline urgency with penalty info
+- Added complexity assessment (Simple/Moderate/Complex) with estimated CPA cost range
+- Tax residency determination (1040 vs 1040-NR) shown prominently in results
 
 ## Admin Analytics
 The admin analytics page is accessible at `/admin/analytics` and requires password authentication.

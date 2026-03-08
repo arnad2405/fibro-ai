@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react";
-import type { UserSession, UseCase } from "@shared/schema";
+import type { UserSession, UseCase, QuestionnaireAnswers } from "@shared/schema";
 
 interface SessionContextType {
   session: UserSession | null;
@@ -23,13 +23,7 @@ function createInitialSession(): UserSession {
     useCase: undefined,
     selectedCountries: [],
     otherCountries: [],
-    personalization: {
-      visaStatus: undefined,
-      assetTypes: [],
-      incomeBracket: undefined,
-      filingStatus: undefined,
-      yearsInUS: undefined,
-    },
+    personalization: undefined,
     isPersonalized: false,
     createdAt: new Date().toISOString(),
   };
