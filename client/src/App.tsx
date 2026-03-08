@@ -11,6 +11,7 @@ import Personalize from "@/pages/Personalize";
 import Results from "@/pages/Results";
 import Admin from "@/pages/Admin";
 import FbarQuestionnaire from "@/pages/FbarQuestionnaire";
+import FbarPreview from "@/pages/FbarPreview";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/personalize" component={Personalize} />
       <Route path="/results" component={Results} />
       <Route path="/fbar" component={FbarQuestionnaire} />
+      <Route path="/fbar/preview" component={FbarPreview} />
       <Route path="/admin/analytics" component={Admin} />
       <Route component={NotFound} />
     </Switch>
