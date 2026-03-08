@@ -379,11 +379,6 @@ export default function Personalize() {
             </div>
           )}
 
-          {!showSectionIntro && displayQuestion && (
-            <p className="text-center text-muted-foreground text-xs mt-8">
-              Press <kbd className="px-1.5 py-0.5 bg-muted rounded text-xs font-mono border border-border">Enter</kbd> to continue
-            </p>
-          )}
         </div>
       </main>
     </div>
