@@ -103,6 +103,23 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - Back/forward navigation in questionnaire with answer preservation and smart downstream clearing
 - Deadline reminder signup: Bell icon + "Set reminders" button next to "Your Required Forms" heading opens a modal listing user's deadlines with email signup (reuses beta-signup API endpoint)
 
+## Decision Engine Test Suite
+- **Location**: `client/src/lib/__tests__/questionnaireEngine.test.ts`
+- **Runner**: Vitest (`npx vitest run client/src/lib/__tests__/questionnaireEngine.test.ts`)
+- **Coverage**: 75 tests across 15 test groups covering:
+  - Tax residency determination (all visa × years × filing status combinations)
+  - MFJ residency election for NRA scenarios
+  - Form triggering logic for all 7 forms (FBAR, 8938, 8621, 8833, 5471, 3520, 3520-A)
+  - Residency gating (FBAR/8938 excluded for NRAs)
+  - Treaty country validation for Form 8833
+  - Form 3520 deduplication (trust + gift)
+  - Skip logic (Green Card skips years, no foreign accounts skips exceed10k)
+  - Dynamic question text (FATCA thresholds by filing status)
+  - Complexity level calculation
+  - Deadline ordering
+  - Real-world regression scenarios (including the MFJ/F-1 bug)
+- **Run after any changes to `questionnaireEngine.ts`** to catch regressions
+
 ## Admin Analytics
 The admin analytics page is accessible at `/admin/analytics` and requires password authentication.
 - Password is set via `ADMIN_PASSWORD` environment variable
