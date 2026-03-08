@@ -245,20 +245,6 @@ export default function Results() {
                               <div className="flex-1">
                                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                                   <span className="font-bold text-foreground">{form.formNumber}</span>
-                                </div>
-                                <h3 className="font-semibold text-foreground mb-1">{form.formName}</h3>
-                                <p className="text-sm text-muted-foreground mb-3">{form.description}</p>
-                                <div className="flex flex-wrap items-center gap-4 text-sm">
-                                  <div className="flex items-center gap-1.5">
-                                    <Calendar className="h-4 w-4 text-muted-foreground" />
-                                    <span className="text-muted-foreground">Deadline:</span>
-                                    <span className="font-semibold text-foreground">{form.deadline}</span>
-                                  </div>
-                                  <div className="flex items-center gap-1.5 text-xs">
-                                    <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
-                                    <span className="text-muted-foreground">Penalty:</span>
-                                    <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
-                                  </div>
                                   {isFbar && (
                                     <Button
                                       size="sm"
@@ -274,6 +260,20 @@ export default function Results() {
                                       Fill Now
                                     </Button>
                                   )}
+                                </div>
+                                <h3 className="font-semibold text-foreground mb-1">{form.formName}</h3>
+                                <p className="text-sm text-muted-foreground mb-3">{form.description}</p>
+                                <div className="flex flex-wrap items-center gap-4 text-sm">
+                                  <div className="flex items-center gap-1.5">
+                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                    <span className="text-muted-foreground">Deadline:</span>
+                                    <span className="font-semibold text-foreground">{form.deadline}</span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5 text-xs">
+                                    <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
+                                    <span className="text-muted-foreground">Penalty:</span>
+                                    <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
+                                  </div>
                                 </div>
                               </div>
                               <CheckCircle className="h-5 w-5 text-teal-500 flex-shrink-0 mt-1" />
