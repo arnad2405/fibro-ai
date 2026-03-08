@@ -64,7 +64,7 @@ export const allQuestions: QuestionDef[] = [
     id: "foreignAccountsExceed10k",
     section: "B",
     questionText: "Did the combined balance of all your foreign accounts exceed $10,000 at any point during the year?",
-    contextLine: "The $10,000 threshold is the trigger for mandatory FBAR filing with FinCEN.",
+    contextLine: "Include bank accounts, fixed deposits, mutual fund accounts, provident funds (like PPF/EPF), and brokerage accounts held outside the U.S. The $10,000 threshold triggers mandatory FBAR filing.",
     answerType: "yes-no",
   },
   {
