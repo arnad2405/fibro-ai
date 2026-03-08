@@ -174,6 +174,10 @@ class FbarPdfBuilder {
     ]);
 
     this.drawFieldRow([
+      { item: "4", label: "Foreign identification (complete only if Item 3 is N/A)", value: filerInfo.tinNumber ? "N/A \u2014 U.S. TIN provided" : "" },
+    ]);
+
+    this.drawFieldRow([
       { item: "5", label: "Individual's date of birth (MM/DD/YYYY)", value: formatDate(filerInfo.dateOfBirth) },
     ]);
 
@@ -206,9 +210,24 @@ class FbarPdfBuilder {
     partTitle: string,
     accounts: FbarAccount[]
   ) {
-    if (accounts.length === 0) return;
 
     this.drawSectionHeader(`${partLabel}  ${partTitle}`);
+
+    if (accounts.length === 0) {
+      this.checkPageBreak(10);
+      this.doc.setDrawColor(0);
+      this.doc.setLineWidth(0.3);
+      this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 8, "S");
+      this.doc.setFontSize(7);
+      this.doc.setTextColor(100);
+      const noAccountsText = partLabel === "Part II"
+        ? "No separately owned foreign financial accounts to report"
+        : "No jointly owned foreign financial accounts to report";
+      this.doc.text(noAccountsText, MARGIN_LEFT + 2, this.y + 5);
+      this.doc.setTextColor(0);
+      this.y += 10;
+      return;
+    }
 
     accounts.forEach((account, idx) => {
       this.checkPageBreak(85);
@@ -254,19 +273,42 @@ class FbarPdfBuilder {
       ]);
 
       if (partLabel === "Part III") {
-        this.checkPageBreak(8);
+        this.checkPageBreak(60);
         this.doc.setFillColor(255, 252, 240);
         this.doc.setDrawColor(200, 180, 100);
-        this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 7, "FD");
-        this.doc.setFontSize(6.5);
+        this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 6, "FD");
+        this.doc.setFontSize(6);
         this.doc.setTextColor(120, 90, 0);
         this.doc.text(
-          "Items 24-33: Joint owner details (no. of owners, name, TIN, address) \u2014 complete on BSA E-Filing System",
+          "Items 24\u201333: Joint owner information \u2014 complete on BSA E-Filing System",
           MARGIN_LEFT + 2,
-          this.y + 4.5
+          this.y + 4
         );
         this.doc.setTextColor(0);
-        this.y += 7;
+        this.y += 6;
+
+        this.drawFieldRow([
+          { item: "24", label: "Number of joint owners for this account", value: "" },
+        ]);
+        this.drawFieldRow([
+          { item: "25", label: "Principal joint owner\u2019s TIN", value: "", widthRatio: 2 },
+          { item: "25a", label: "TIN type", value: "", widthRatio: 1 },
+        ]);
+        this.drawFieldRow([
+          { item: "26", label: "Last name or organization name", value: "", widthRatio: 3 },
+          { item: "27", label: "First name", value: "", widthRatio: 2 },
+          { item: "28", label: "M.I.", value: "", widthRatio: 0.5 },
+          { item: "28a", label: "Suffix", value: "", widthRatio: 0.7 },
+        ]);
+        this.drawFieldRow([
+          { item: "29", label: "Address (number, street, apt. or suite no.)", value: "" },
+        ]);
+        this.drawFieldRow([
+          { item: "30", label: "City", value: "", widthRatio: 3 },
+          { item: "31", label: "State", value: "", widthRatio: 1 },
+          { item: "32", label: "ZIP/Postal Code", value: "", widthRatio: 1.5 },
+          { item: "33", label: "Country", value: "", widthRatio: 2 },
+        ]);
       }
 
       if (idx < accounts.length - 1) {
@@ -275,27 +317,96 @@ class FbarPdfBuilder {
     });
   }
 
-  private drawSkippedSections() {
-    this.checkPageBreak(20);
-    this.drawSectionHeader("Part IV  Information on Financial Account(s) Where Filer Has Signature Authority");
+  private drawNASection(title: string, note: string) {
+    this.checkPageBreak(18);
+    this.drawSectionHeader(title);
     this.doc.setDrawColor(0);
     this.doc.setLineWidth(0.3);
     this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 8, "S");
     this.doc.setFontSize(7);
     this.doc.setTextColor(100);
-    this.doc.text("Not applicable \u2014 individual filing with no signature-only accounts", MARGIN_LEFT + 2, this.y + 5);
+    this.doc.text(note, MARGIN_LEFT + 2, this.y + 5);
     this.doc.setTextColor(0);
     this.y += 10;
+  }
 
-    this.drawSectionHeader("Part V  Consolidated Report");
-    this.doc.setDrawColor(0);
-    this.doc.setLineWidth(0.3);
-    this.doc.rect(MARGIN_LEFT, this.y, CONTENT_WIDTH, 8, "S");
-    this.doc.setFontSize(7);
-    this.doc.setTextColor(100);
-    this.doc.text("Not applicable \u2014 individual filing", MARGIN_LEFT + 2, this.y + 5);
+  private drawPartIVFields() {
+    this.doc.setTextColor(160);
+    this.drawFieldRow([
+      { item: "34", label: "Last name or organization name of account owner", value: "" },
+    ]);
+    this.drawFieldRow([
+      { item: "35", label: "Tax Identification Number of account owner", value: "", widthRatio: 2 },
+      { item: "35a", label: "TIN type", value: "", widthRatio: 1 },
+    ]);
+    this.drawFieldRow([
+      { item: "36", label: "First name", value: "", widthRatio: 2 },
+      { item: "37", label: "M.I.", value: "", widthRatio: 0.5 },
+      { item: "37a", label: "Suffix", value: "", widthRatio: 0.7 },
+    ]);
+    this.drawFieldRow([
+      { item: "38", label: "Mailing address (number, street, apt. or suite no.)", value: "" },
+    ]);
+    this.drawFieldRow([
+      { item: "39", label: "City", value: "", widthRatio: 3 },
+      { item: "40", label: "State", value: "", widthRatio: 1 },
+      { item: "41", label: "ZIP/Postal Code", value: "", widthRatio: 1.5 },
+      { item: "42", label: "Country", value: "", widthRatio: 2 },
+    ]);
+    this.drawFieldRow([
+      { item: "43", label: "Filer\u2019s title for position giving signature authority", value: "" },
+    ]);
     this.doc.setTextColor(0);
-    this.y += 10;
+  }
+
+  private drawPartVFields() {
+    this.doc.setTextColor(160);
+    this.drawFieldRow([
+      { item: "34", label: "Organization name of account owner", value: "" },
+    ]);
+    this.drawFieldRow([
+      { item: "35", label: "Tax Identification Number of account owner", value: "", widthRatio: 2 },
+      { item: "35a", label: "TIN type", value: "", widthRatio: 1 },
+    ]);
+    this.drawFieldRow([
+      { item: "38", label: "Mailing address (number, street, apt. or suite no.)", value: "" },
+    ]);
+    this.drawFieldRow([
+      { item: "39", label: "City", value: "", widthRatio: 3 },
+      { item: "40", label: "State", value: "", widthRatio: 1 },
+      { item: "41", label: "ZIP/Postal Code", value: "", widthRatio: 1.5 },
+      { item: "42", label: "Country", value: "", widthRatio: 2 },
+    ]);
+    this.doc.setTextColor(0);
+  }
+
+  private drawSkippedSections() {
+    this.drawNASection(
+      "Part IV  Information on Financial Account(s) Where Filer Has Signature Authority but No Financial Interest (Items 15\u201323, 34\u201343)",
+      "Not applicable \u2014 individual filing with financial interest only"
+    );
+    this.drawPartIVFields();
+
+    this.drawNASection(
+      "Part V  Information on Financial Account(s) of United States Person in Consolidated Report (Items 15\u201323, 34\u201342)",
+      "Not applicable \u2014 individual filing"
+    );
+    this.drawPartVFields();
+  }
+
+  private drawSignature() {
+    this.checkPageBreak(40);
+    this.drawSectionHeader("Signature (Items 44\u201346)");
+    this.drawFieldRow([
+      { item: "44", label: "Filer signature", value: "Complete on BSA E-Filing System" },
+    ]);
+    this.drawFieldRow([
+      { item: "44a", label: "Check here if completed by third party preparer", value: "No" },
+    ]);
+    this.drawFieldRow([
+      { item: "45", label: "Filer title, if not reporting a personal account", value: "", widthRatio: 2 },
+      { item: "46", label: "Date of signature (MM/DD/YYYY)", value: "Complete on BSA E-Filing", widthRatio: 1 },
+    ]);
   }
 
   private drawDisclaimer() {
@@ -332,6 +443,7 @@ class FbarPdfBuilder {
     this.drawAccountSection("Part II", "Information on Financial Account(s) Owned Separately", separateAccounts);
     this.drawAccountSection("Part III", "Information on Financial Account(s) Owned Jointly", jointAccounts);
     this.drawSkippedSections();
+    this.drawSignature();
     this.drawDisclaimer();
 
     for (let i = 1; i <= this.pageNum; i++) {

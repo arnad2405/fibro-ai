@@ -76,19 +76,21 @@ function FormField({
   value,
   tooltip,
   fieldId,
+  dimmed,
 }: {
   item: string;
   label: string;
   value: string | undefined;
   tooltip: string;
   fieldId: string;
+  dimmed?: boolean;
 }) {
   const displayValue = value && value.trim() ? value : "—";
   const isEmpty = displayValue === "—";
 
   return (
     <div
-      className="flex items-start justify-between gap-3 py-2 border-b border-border/50 last:border-b-0"
+      className={`flex items-start justify-between gap-3 py-2 border-b border-border/50 last:border-b-0 ${dimmed ? "opacity-50" : ""}`}
       data-testid={`field-${fieldId}`}
     >
       <div className="flex items-start gap-2 flex-1 min-w-0">
@@ -123,16 +125,20 @@ function CheckboxField({
   checked,
   tooltip,
   fieldId,
+  extra,
+  dimmed,
 }: {
   item: string;
   label: string;
   checked: boolean;
   tooltip: string;
   fieldId: string;
+  extra?: string;
+  dimmed?: boolean;
 }) {
   return (
     <div
-      className="flex items-start justify-between gap-3 py-2 border-b border-border/50 last:border-b-0"
+      className={`flex items-start justify-between gap-3 py-2 border-b border-border/50 last:border-b-0 ${dimmed ? "opacity-50" : ""}`}
       data-testid={`field-${fieldId}`}
     >
       <div className="flex items-start gap-2 flex-1 min-w-0">
@@ -150,9 +156,10 @@ function CheckboxField({
           data-testid={`value-${fieldId}`}
         >
           {checked ? "Yes" : "No"}
+          {extra ? ` (${extra})` : ""}
         </span>
         <CopyButton
-          value={checked ? "Yes" : "No"}
+          value={checked ? `Yes${extra ? ` (${extra})` : ""}` : "No"}
           testId={`copy-${fieldId}`}
         />
       </div>
@@ -179,6 +186,226 @@ function SectionHeader({
   );
 }
 
+function NotApplicableNote({ text, testId }: { text: string; testId: string }) {
+  return (
+    <div className="px-4 py-3 rounded-md bg-muted/30 border border-border mb-3">
+      <p className="text-sm text-muted-foreground" data-testid={testId}>
+        {text}
+      </p>
+    </div>
+  );
+}
+
+function AccountFields({
+  account,
+  index,
+  prefix,
+}: {
+  account: FbarAccount;
+  index: number;
+  prefix: string;
+}) {
+  const formatMaxValue = (acc: FbarAccount) => {
+    if (acc.valueUnknown) return "Unknown";
+    if (!acc.maxValue) return "—";
+    return `$${Number(acc.maxValue).toLocaleString("en-US")}`;
+  };
+
+  return (
+    <>
+      <FormField
+        item="15"
+        label="Maximum value of account during calendar year"
+        value={formatMaxValue(account)}
+        tooltip="Enter the maximum value of the account in U.S. Dollars during the calendar year reported"
+        fieldId={`${prefix}-${index}-max-value`}
+      />
+      <CheckboxField
+        item="15a"
+        label="If maximum account value is unknown, check box"
+        checked={account.valueUnknown}
+        tooltip="Check if the maximum value of the account cannot be determined"
+        fieldId={`${prefix}-${index}-value-unknown`}
+      />
+      <FormField
+        item="16"
+        label="Type of account"
+        value={account.accountType}
+        tooltip="Bank account, Securities account, or Other"
+        fieldId={`${prefix}-${index}-account-type`}
+      />
+      <FormField
+        item="16a"
+        label="If 'Other,' specify"
+        value={account.accountType === "Other" ? (account.accountTypeOther || undefined) : undefined}
+        tooltip="If account type is 'Other', describe the type of account"
+        fieldId={`${prefix}-${index}-account-type-other`}
+      />
+      <FormField
+        item="17"
+        label="Name of financial institution in which account is held"
+        value={account.institutionName}
+        tooltip="Enter the name of the foreign financial institution where the account is maintained"
+        fieldId={`${prefix}-${index}-institution-name`}
+      />
+      <FormField
+        item="18"
+        label="Account number or other designation"
+        value={account.accountNumber || undefined}
+        tooltip="Enter the account number or other designation identifying the account"
+        fieldId={`${prefix}-${index}-account-number`}
+      />
+      <FormField
+        item="19"
+        label="Address of financial institution (number and street)"
+        value={account.institutionStreet || undefined}
+        tooltip="Enter the street address of the foreign financial institution"
+        fieldId={`${prefix}-${index}-institution-street`}
+      />
+      <FormField
+        item="20"
+        label="City"
+        value={account.institutionCity || undefined}
+        tooltip="City where the financial institution is located"
+        fieldId={`${prefix}-${index}-institution-city`}
+      />
+      <FormField
+        item="21"
+        label="State/Province"
+        value={account.institutionStateProvince || undefined}
+        tooltip="State or province where the financial institution is located"
+        fieldId={`${prefix}-${index}-institution-state`}
+      />
+      <FormField
+        item="22"
+        label="ZIP/Postal Code"
+        value={account.institutionZip || undefined}
+        tooltip="ZIP or postal code of the financial institution"
+        fieldId={`${prefix}-${index}-institution-zip`}
+      />
+      <FormField
+        item="23"
+        label="Country"
+        value={account.institutionCountry}
+        tooltip="Country where the financial institution is located (two-letter code)"
+        fieldId={`${prefix}-${index}-institution-country`}
+      />
+    </>
+  );
+}
+
+function JointOwnerFields({
+  index,
+  prefix,
+}: {
+  index: number;
+  prefix: string;
+}) {
+  return (
+    <div className="mt-1 pt-1 border-t border-dashed border-border/60">
+      <p className="text-xs text-amber-600 dark:text-amber-400 font-medium mb-1 pl-10">
+        Joint Owner Information — complete on BSA E-Filing System
+      </p>
+      <FormField
+        item="24"
+        label="Number of joint owners for this account"
+        value={undefined}
+        tooltip="Enter the number of joint owners for this account"
+        fieldId={`${prefix}-${index}-num-joint-owners`}
+        dimmed
+      />
+      <FormField
+        item="25"
+        label="Principal joint owner's TIN"
+        value={undefined}
+        tooltip="Enter the taxpayer identification number of the principal joint owner"
+        fieldId={`${prefix}-${index}-joint-tin`}
+        dimmed
+      />
+      <FormField
+        item="25a"
+        label="TIN type"
+        value={undefined}
+        tooltip="SSN/ITIN, EIN, or Foreign"
+        fieldId={`${prefix}-${index}-joint-tin-type`}
+        dimmed
+      />
+      <FormField
+        item="26"
+        label="Last name or organization name"
+        value={undefined}
+        tooltip="Last name of the principal joint owner"
+        fieldId={`${prefix}-${index}-joint-last-name`}
+        dimmed
+      />
+      <FormField
+        item="27"
+        label="First name"
+        value={undefined}
+        tooltip="First name of the principal joint owner"
+        fieldId={`${prefix}-${index}-joint-first-name`}
+        dimmed
+      />
+      <FormField
+        item="28"
+        label="Middle initial"
+        value={undefined}
+        tooltip="Middle initial of the principal joint owner"
+        fieldId={`${prefix}-${index}-joint-middle-initial`}
+        dimmed
+      />
+      <FormField
+        item="28a"
+        label="Suffix"
+        value={undefined}
+        tooltip="Suffix of the principal joint owner (Jr., Sr., III, etc.)"
+        fieldId={`${prefix}-${index}-joint-suffix`}
+        dimmed
+      />
+      <FormField
+        item="29"
+        label="Address (number, street, and apt. or suite no.)"
+        value={undefined}
+        tooltip="Street address of the principal joint owner"
+        fieldId={`${prefix}-${index}-joint-street`}
+        dimmed
+      />
+      <FormField
+        item="30"
+        label="City"
+        value={undefined}
+        tooltip="City of the principal joint owner's address"
+        fieldId={`${prefix}-${index}-joint-city`}
+        dimmed
+      />
+      <FormField
+        item="31"
+        label="State"
+        value={undefined}
+        tooltip="State of the principal joint owner's address"
+        fieldId={`${prefix}-${index}-joint-state`}
+        dimmed
+      />
+      <FormField
+        item="32"
+        label="ZIP/Postal Code"
+        value={undefined}
+        tooltip="ZIP or postal code of the principal joint owner's address"
+        fieldId={`${prefix}-${index}-joint-zip`}
+        dimmed
+      />
+      <FormField
+        item="33"
+        label="Country"
+        value={undefined}
+        tooltip="Country of the principal joint owner's address"
+        fieldId={`${prefix}-${index}-joint-country`}
+        dimmed
+      />
+    </div>
+  );
+}
+
 function AccountSection({
   account,
   index,
@@ -189,11 +416,6 @@ function AccountSection({
   part: "II" | "III";
 }) {
   const prefix = part === "II" ? "sep" : "jnt";
-  const formatMaxValue = (acc: FbarAccount) => {
-    if (acc.valueUnknown) return "Unknown";
-    if (!acc.maxValue) return "—";
-    return `$${Number(acc.maxValue).toLocaleString("en-US")}`;
-  };
 
   return (
     <div
@@ -213,93 +435,120 @@ function AccountSection({
         </div>
       </div>
       <div className="px-4 py-2">
-        <FormField
-          item="15"
-          label="Maximum Value of Account (USD)"
-          value={formatMaxValue(account)}
-          tooltip="The maximum value of the account during the calendar year, converted to USD"
-          fieldId={`${prefix}-${index}-max-value`}
-        />
-        <CheckboxField
-          item="15a"
-          label="Amount Unknown"
-          checked={account.valueUnknown}
-          tooltip="Check if the maximum value of the account is not known or cannot be determined"
-          fieldId={`${prefix}-${index}-value-unknown`}
-        />
-        <FormField
-          item="16"
-          label="Type of Account"
-          value={account.accountType}
-          tooltip="Bank account, securities account, or other financial account"
-          fieldId={`${prefix}-${index}-account-type`}
-        />
-        {account.accountType === "Other" && (
-          <FormField
-            item="16a"
-            label="Other Account Type Description"
-            value={account.accountTypeOther || undefined}
-            tooltip="If 'Other' is selected, describe the type of account"
-            fieldId={`${prefix}-${index}-account-type-other`}
-          />
-        )}
-        <FormField
-          item="17"
-          label="Name of Financial Institution"
-          value={account.institutionName}
-          tooltip="The name of the foreign financial institution where the account is maintained"
-          fieldId={`${prefix}-${index}-institution`}
-        />
-        <FormField
-          item="18"
-          label="Account Number"
-          value={account.accountNumber || undefined}
-          tooltip="The account number or other designation for the account"
-          fieldId={`${prefix}-${index}-account-number`}
-        />
-        <FormField
-          item="19"
-          label="Address of Financial Institution"
-          value={account.institutionStreet || undefined}
-          tooltip="Street address of the foreign financial institution"
-          fieldId={`${prefix}-${index}-institution-street`}
-        />
-        <FormField
-          item="20"
-          label="City"
-          value={account.institutionCity || undefined}
-          tooltip="City where the financial institution is located"
-          fieldId={`${prefix}-${index}-institution-city`}
-        />
-        <FormField
-          item="21"
-          label="State/Province"
-          value={account.institutionStateProvince || undefined}
-          tooltip="State or province where the financial institution is located"
-          fieldId={`${prefix}-${index}-institution-state`}
-        />
-        <FormField
-          item="22"
-          label="ZIP/Postal Code"
-          value={account.institutionZip || undefined}
-          tooltip="ZIP or postal code of the financial institution"
-          fieldId={`${prefix}-${index}-institution-zip`}
-        />
-        <FormField
-          item="23"
-          label="Country"
-          value={account.institutionCountry}
-          tooltip="The country where the financial institution is located"
-          fieldId={`${prefix}-${index}-country`}
-        />
+        <AccountFields account={account} index={index} prefix={prefix} />
         {part === "III" && (
-          <div className="mt-2 px-2 py-2 rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/40">
-            <p className="text-xs text-amber-700 dark:text-amber-400">
-              Items 24–33 (number of joint owners, joint owner TIN, name, and address) must be completed manually on the BSA E-Filing System
-            </p>
-          </div>
+          <JointOwnerFields index={index} prefix={prefix} />
         )}
       </div>
+    </div>
+  );
+}
+
+function SignatureAuthFields({ dimmed }: { dimmed: boolean }) {
+  return (
+    <div className={dimmed ? "opacity-50" : ""}>
+      <p className="text-xs text-muted-foreground ml-10 mb-1 font-medium">
+        Items 34–37a: Account owner name
+      </p>
+      <FormField
+        item="34"
+        label="Last name or organization name of account owner"
+        value={undefined}
+        tooltip="Enter the name of the account owner. If the owner is an entity, enter the name here and leave Items 36, 37, 37a blank."
+        fieldId="part-iv-owner-last-name"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="35"
+        label="Tax Identification Number of account owner"
+        value={undefined}
+        tooltip="Enter the Taxpayer Identification Number of the account owner"
+        fieldId="part-iv-owner-tin"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="35a"
+        label="TIN type"
+        value={undefined}
+        tooltip="SSN/ITIN, EIN, or Foreign"
+        fieldId="part-iv-owner-tin-type"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="36"
+        label="First name"
+        value={undefined}
+        tooltip="First name of account owner (leave blank if entity)"
+        fieldId="part-iv-owner-first-name"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="37"
+        label="Middle initial"
+        value={undefined}
+        tooltip="Middle initial of account owner"
+        fieldId="part-iv-owner-middle-initial"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="37a"
+        label="Suffix"
+        value={undefined}
+        tooltip="Suffix of account owner (Jr., Sr., III, etc.)"
+        fieldId="part-iv-owner-suffix"
+        dimmed={dimmed}
+      />
+      <p className="text-xs text-muted-foreground ml-10 mt-2 mb-1 font-medium">
+        Items 38–42: Account owner mailing address
+      </p>
+      <FormField
+        item="38"
+        label="Mailing address (number, street, and apt. or suite no.)"
+        value={undefined}
+        tooltip="Street address of the account owner"
+        fieldId="part-iv-owner-street"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="39"
+        label="City"
+        value={undefined}
+        tooltip="City of account owner's address"
+        fieldId="part-iv-owner-city"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="40"
+        label="State"
+        value={undefined}
+        tooltip="State of account owner's address"
+        fieldId="part-iv-owner-state"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="41"
+        label="ZIP/Postal Code"
+        value={undefined}
+        tooltip="ZIP or postal code of account owner"
+        fieldId="part-iv-owner-zip"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="42"
+        label="Country"
+        value={undefined}
+        tooltip="Country of account owner"
+        fieldId="part-iv-owner-country"
+        dimmed={dimmed}
+      />
+      <FormField
+        item="43"
+        label="Filer's title for position which gives signature authority"
+        value={undefined}
+        tooltip="Enter filer's title for the position which gives them signature authority over the owner's account"
+        fieldId="part-iv-filer-title"
+        dimmed={dimmed}
+      />
     </div>
   );
 }
@@ -308,6 +557,7 @@ export function FbarFormView({ data }: FbarFormViewProps) {
   const { filerInfo, accounts, reportingYear } = data;
   const separateAccounts = accounts.filter((a) => !a.isJointlyOwned);
   const jointAccounts = accounts.filter((a) => a.isJointlyOwned);
+  const has25PlusInterest = accounts.length >= 25;
 
   return (
     <div
@@ -318,6 +568,9 @@ export function FbarFormView({ data }: FbarFormViewProps) {
         <div className="bg-muted/70 dark:bg-muted/40 border-b border-border px-5 py-4 rounded-t-md">
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
+              <p className="text-xs text-muted-foreground uppercase tracking-wide mb-0.5">
+                FinCEN / U.S. Department of the Treasury
+              </p>
               <h1
                 className="text-lg font-bold text-foreground"
                 data-testid="text-form-title"
@@ -383,6 +636,8 @@ export function FbarFormView({ data }: FbarFormViewProps) {
         )}
 
         <div className="p-5 space-y-6">
+
+          {/* ═══════════ PART I — FILER INFORMATION ═══════════ */}
           <div>
             <SectionHeader
               title="Part I — Filer Information"
@@ -400,172 +655,311 @@ export function FbarFormView({ data }: FbarFormViewProps) {
                 item="3"
                 label="U.S. Taxpayer Identification Number (TIN)"
                 value={filerInfo.tinNumber}
-                tooltip="Filer's SSN, ITIN, or EIN"
+                tooltip="Filer's SSN, ITIN, or EIN. If filer has no U.S. TIN, complete Item 4 instead."
                 fieldId="filer-tin"
               />
               <FormField
                 item="3a"
                 label="TIN type"
                 value={filerInfo.tinType}
-                tooltip="SSN/ITIN, EIN, or Foreign"
+                tooltip="Select SSN/ITIN, EIN, or Foreign to indicate the type of TIN"
                 fieldId="filer-tin-type"
               />
               <FormField
+                item="4"
+                label="Foreign identification"
+                value={filerInfo.tinNumber ? "Not applicable (U.S. TIN provided)" : undefined}
+                tooltip="Complete only if Item 3 is not applicable. Requires passport, foreign TIN, or other official foreign ID — includes document type, number, and country of issue."
+                fieldId="filer-foreign-id"
+                dimmed={!!filerInfo.tinNumber}
+              />
+              <FormField
                 item="5"
-                label="Individual's date of birth"
+                label="Individual's date of birth (MM/DD/YYYY)"
                 value={formatDate(filerInfo.dateOfBirth)}
-                tooltip="Date of birth in MM/DD/YYYY format"
+                tooltip="Date of birth in MM/DD/YYYY format. Zero (0) should precede any single-digit number."
                 fieldId="filer-dob"
               />
               <FormField
                 item="6"
                 label="Last name or organization name"
                 value={filerInfo.lastName}
-                tooltip="Filer's last name. For organizations, enter the organization name."
+                tooltip="Enter the filer's last name. For organizations, enter the organization name and leave Items 7, 8, and 8a blank."
                 fieldId="filer-last-name"
               />
               <FormField
                 item="7"
                 label="First name"
                 value={filerInfo.firstName}
-                tooltip="Filer's first name"
+                tooltip="Enter the filer's first name"
                 fieldId="filer-first-name"
               />
               <FormField
                 item="8"
                 label="Middle initial"
                 value={filerInfo.middleInitial || undefined}
-                tooltip="Filer's middle initial"
+                tooltip="Enter the filer's middle initial. Leave blank if none."
                 fieldId="filer-middle-initial"
               />
               <FormField
                 item="8a"
                 label="Suffix"
                 value={filerInfo.suffix || undefined}
-                tooltip="Suffix such as Jr., Sr., III, etc."
+                tooltip="Name suffix such as Jr., Sr., III, etc. Leave blank if none."
                 fieldId="filer-suffix"
               />
               <FormField
                 item="9"
                 label="Mailing address (number, street, and apt. or suite no.)"
                 value={filerInfo.street}
-                tooltip="Filer's current street address. U.S. residents must enter a street address, not a P.O. box."
+                tooltip="U.S. residents must enter a street address, not a P.O. box. Non-U.S. residents enter U.S. mailing address or foreign address."
                 fieldId="filer-street"
               />
               <FormField
                 item="10"
                 label="City"
                 value={filerInfo.city}
-                tooltip="City of filer's address"
+                tooltip="City of filer's mailing address"
                 fieldId="filer-city"
               />
               <FormField
                 item="11"
                 label="State"
                 value={filerInfo.state}
-                tooltip="State of filer's address"
+                tooltip="State of filer's mailing address"
                 fieldId="filer-state"
               />
               <FormField
                 item="12"
                 label="ZIP/Postal Code"
                 value={filerInfo.zip}
-                tooltip="ZIP or postal code of filer's address"
+                tooltip="ZIP or postal code of filer's mailing address"
                 fieldId="filer-zip"
               />
               <FormField
                 item="13"
                 label="Country"
                 value={filerInfo.country}
-                tooltip="Country of filer's address"
+                tooltip="Country of filer's mailing address"
                 fieldId="filer-country"
               />
               <CheckboxField
                 item="14a"
-                label="Financial interest in 25 or more financial accounts?"
-                checked={accounts.length >= 25}
-                tooltip="Check if the filer had a financial interest in 25 or more foreign financial accounts during the calendar year"
+                label="Does the filer have a financial interest in 25 or more financial accounts?"
+                checked={has25PlusInterest}
+                tooltip="If Yes, enter total number of accounts. Do not complete Part II or III — but maintain records of the information."
                 fieldId="filer-25plus-interest"
+                extra={has25PlusInterest ? String(accounts.length) : undefined}
               />
               <CheckboxField
                 item="14b"
-                label="Signature authority over 25 or more financial accounts?"
+                label="Does the filer have signature authority over but no financial interest in 25 or more financial accounts?"
                 checked={false}
-                tooltip="Check if the filer had signature authority over (but no financial interest in) 25 or more foreign financial accounts"
+                tooltip="If Yes, enter total number of accounts and complete Part IV, Items 34-43 for each person."
                 fieldId="filer-25plus-signature"
               />
             </div>
           </div>
 
-          {separateAccounts.length > 0 && (
-            <div>
-              <SectionHeader
-                title="Part II — Information on Financial Account(s) Owned Separately"
-                subtitle={`Items 15–23 · ${separateAccounts.length} account${separateAccounts.length !== 1 ? "s" : ""}`}
-              />
-              {separateAccounts.map((account, i) => (
+          {/* ═══════════ PART II — ACCOUNTS OWNED SEPARATELY ═══════════ */}
+          <div>
+            <SectionHeader
+              title="Part II — Information on Financial Account(s) Owned Separately"
+              subtitle={separateAccounts.length > 0
+                ? `Items 15–23 · ${separateAccounts.length} account${separateAccounts.length !== 1 ? "s" : ""}`
+                : "Items 15–23"
+              }
+            />
+            {separateAccounts.length > 0 ? (
+              separateAccounts.map((account, i) => (
                 <AccountSection
                   key={account.id}
                   account={account}
                   index={i}
                   part="II"
                 />
-              ))}
-            </div>
-          )}
-
-          {jointAccounts.length > 0 && (
-            <div>
-              <SectionHeader
-                title="Part III — Information on Financial Account(s) Owned Jointly"
-                subtitle={`Items 15–33 · ${jointAccounts.length} account${jointAccounts.length !== 1 ? "s" : ""}`}
+              ))
+            ) : (
+              <NotApplicableNote
+                text="No separately owned foreign financial accounts to report"
+                testId="text-part-ii-na"
               />
-              {jointAccounts.map((account, i) => (
+            )}
+          </div>
+
+          {/* ═══════════ PART III — ACCOUNTS OWNED JOINTLY ═══════════ */}
+          <div>
+            <SectionHeader
+              title="Part III — Information on Financial Account(s) Owned Jointly"
+              subtitle={jointAccounts.length > 0
+                ? `Items 15–33 · ${jointAccounts.length} account${jointAccounts.length !== 1 ? "s" : ""}`
+                : "Items 15–33"
+              }
+            />
+            {jointAccounts.length > 0 ? (
+              jointAccounts.map((account, i) => (
                 <AccountSection
                   key={account.id}
                   account={account}
                   index={i}
                   part="III"
                 />
-              ))}
-            </div>
-          )}
+              ))
+            ) : (
+              <NotApplicableNote
+                text="No jointly owned foreign financial accounts to report"
+                testId="text-part-iii-na"
+              />
+            )}
+          </div>
 
+          {/* ═══════════ PART IV — SIGNATURE AUTHORITY ═══════════ */}
           <div>
             <SectionHeader
-              title="Part IV — Information on Financial Account(s) Where Filer has Signature Authority but No Financial Interest"
-              subtitle="Items 15–23, 34–40"
+              title="Part IV — Information on Financial Account(s) Where Filer Has Signature Authority but No Financial Interest"
+              subtitle="Items 15–23, 34–43"
             />
-            <div className="px-4 py-3 rounded-md bg-muted/30 border border-border">
-              <p
-                className="text-sm text-muted-foreground"
-                data-testid="text-part-iv-na"
-              >
-                Not applicable — individual filing with financial interest only
+            <NotApplicableNote
+              text="Not applicable — individual filing with financial interest only. If you have signature authority over accounts belonging to another person or entity, complete Items 15–23 for each account and Items 34–43 for each account owner."
+              testId="text-part-iv-na"
+            />
+            <div className="px-1">
+              <p className="text-xs text-muted-foreground ml-10 mb-2 italic">
+                Items 15–23: Same account fields as Part II (shown above)
               </p>
+              <SignatureAuthFields dimmed />
             </div>
           </div>
 
+          {/* ═══════════ PART V — CONSOLIDATED REPORT ═══════════ */}
           <div>
             <SectionHeader
-              title="Part V — Information on Financial Account(s) of Consolidated Report"
-              subtitle="Items 15–23"
+              title="Part V — Information on Financial Account(s) of United States Person in Consolidated Report"
+              subtitle="Items 15–23, 34–42"
             />
-            <div className="px-4 py-3 rounded-md bg-muted/30 border border-border">
-              <p
-                className="text-sm text-muted-foreground"
-                data-testid="text-part-v-na"
-              >
-                Not applicable — individual filing
+            <NotApplicableNote
+              text="Not applicable — individual filing. Consolidated reports are filed by a U.S. parent corporation with a greater than 50% interest in entities required to file."
+              testId="text-part-v-na"
+            />
+            <div className="px-1 opacity-50">
+              <p className="text-xs text-muted-foreground ml-10 mb-2 italic">
+                Items 15–23: Same account fields as Part II
               </p>
+              <FormField
+                item="34"
+                label="Organization name of account owner"
+                value={undefined}
+                tooltip="Enter the entity name of the account owner as shown on the books of the financial institution"
+                fieldId="part-v-org-name"
+                dimmed
+              />
+              <FormField
+                item="35"
+                label="Tax Identification Number of account owner"
+                value={undefined}
+                tooltip="Taxpayer identification number (TIN) of the entity"
+                fieldId="part-v-tin"
+                dimmed
+              />
+              <FormField
+                item="35a"
+                label="TIN type"
+                value={undefined}
+                tooltip="EIN or other TIN type"
+                fieldId="part-v-tin-type"
+                dimmed
+              />
+              <FormField
+                item="38"
+                label="Mailing address (number, street, and apt. or suite no.)"
+                value={undefined}
+                tooltip="Mailing address of the account owner entity"
+                fieldId="part-v-street"
+                dimmed
+              />
+              <FormField
+                item="39"
+                label="City"
+                value={undefined}
+                tooltip="City of entity's mailing address"
+                fieldId="part-v-city"
+                dimmed
+              />
+              <FormField
+                item="40"
+                label="State"
+                value={undefined}
+                tooltip="State of entity's mailing address"
+                fieldId="part-v-state"
+                dimmed
+              />
+              <FormField
+                item="41"
+                label="ZIP/Postal Code"
+                value={undefined}
+                tooltip="ZIP or postal code of entity's mailing address"
+                fieldId="part-v-zip"
+                dimmed
+              />
+              <FormField
+                item="42"
+                label="Country"
+                value={undefined}
+                tooltip="Country of entity's mailing address"
+                fieldId="part-v-country"
+                dimmed
+              />
             </div>
           </div>
+
+          {/* ═══════════ SIGNATURE ═══════════ */}
+          <div>
+            <SectionHeader
+              title="Signature"
+              subtitle="Items 44–46"
+            />
+            <div className="px-1">
+              <FormField
+                item="44"
+                label="Filer signature"
+                value="Complete on BSA E-Filing System"
+                tooltip="The FBAR is considered signed when electronically signed on the BSA E-Filing System header/cover page"
+                fieldId="signature"
+                dimmed
+              />
+              <CheckboxField
+                item="44a"
+                label="Check here if this report is completed by a third party preparer"
+                checked={false}
+                tooltip="Check this box if the FBAR has been completed by a third party preparer. Complete Items 47-59 if applicable."
+                fieldId="third-party-preparer"
+                dimmed
+              />
+              <FormField
+                item="45"
+                label="Filer title, if not reporting a personal account"
+                value={undefined}
+                tooltip="Enter the filer's title when filing on behalf of an entity with signature authority. Leave blank if filing as an individual for personal accounts. If filing for a child, enter 'Parent/Guardian filing for child.'"
+                fieldId="filer-title"
+                dimmed
+              />
+              <FormField
+                item="46"
+                label="Date of signature (MM/DD/YYYY)"
+                value="Complete on BSA E-Filing System"
+                tooltip="Auto-populated with the current date when the FBAR is signed on the BSA E-Filing System"
+                fieldId="signature-date"
+                dimmed
+              />
+            </div>
+          </div>
+
         </div>
       </div>
 
       <p className="text-xs text-muted-foreground text-center pb-4">
         Not legal advice · FBAR governed by 31 U.S.C. §5314 · Consult a tax
-        professional before filing
+        professional before filing · Submit via BSA E-Filing System at bsaefiling.fincen.treas.gov
       </p>
     </div>
   );
