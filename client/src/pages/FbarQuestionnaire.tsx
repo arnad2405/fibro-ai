@@ -1513,17 +1513,17 @@ export default function FbarQuestionnaire() {
   );
 
   const renderReviewStep = () => (
-    <div className="space-y-6" data-testid="fbar-step-review">
+    <div className="space-y-4 sm:space-y-6" data-testid="fbar-step-review">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Review</p>
         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">Ready to fill</h2>
-        <p className="text-muted-foreground">
+        <p className="text-sm sm:text-base text-muted-foreground">
           Review your information below, then download your FBAR reference sheet.
         </p>
       </div>
 
       <Card className="border-teal-500/30" data-testid="card-review-filer">
-        <CardContent className="p-5">
+        <CardContent className="p-4 sm:p-5">
           <div className="flex items-center justify-between mb-3">
             <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Part I — Filer Information</p>
             <Button
@@ -1550,7 +1550,7 @@ export default function FbarQuestionnaire() {
 
       {accounts.map((account, i) => (
         <Card key={account.id} className="border-blue-500/30" data-testid={`card-review-account-${i}`}>
-          <CardContent className="p-5">
+          <CardContent className="p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                 {account.isJointlyOwned ? `Part III — Joint Account ${i + 1}` : `Part II — Separate Account ${i + 1}`}
@@ -1590,7 +1590,7 @@ export default function FbarQuestionnaire() {
           </div>
           {signatureAccounts.map((account, i) => (
             <Card key={account.id} className="border-purple-500/30" data-testid={`card-review-sig-account-${i}`}>
-              <CardContent className="p-5">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center justify-between mb-3">
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                     Part IV — Sig Auth Account {i + 1}
