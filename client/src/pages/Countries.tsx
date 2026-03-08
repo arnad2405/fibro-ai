@@ -108,15 +108,15 @@ export default function Countries() {
           <ProgressBar currentStep={0} steps={steps} />
         </div>
       </div>
-      <main className="flex-1 max-w-3xl mx-auto px-6 py-12 w-full">
-        <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-foreground" data-testid="text-countries-title">Outside the U.S., where do you hold financial assets?</h1>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto">
+      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-12 w-full">
+        <div className="text-center mb-6 sm:mb-12">
+          <h1 className="text-2xl md:text-4xl font-bold mb-3 sm:mb-4 text-foreground" data-testid="text-countries-title">Outside the U.S., where do you hold financial assets?</h1>
+          <p className="text-base sm:text-lg text-muted-foreground max-w-xl mx-auto">
             Select all other countries where you have bank accounts, investments, property, or other assets
           </p>
         </div>
 
-        <div className="space-y-4 mb-10">
+        <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-10">
           <div className="grid md:grid-cols-2 gap-4">
             {primaryCountries.map((country) => {
               const isSelected = selectedPrimary.includes(country.name);
@@ -131,22 +131,22 @@ export default function Countries() {
                   onClick={() => handlePrimaryToggle(country.name)}
                   data-testid={`card-country-${country.code.toLowerCase()}`}
                 >
-                  <CardContent className="p-5 flex items-center gap-4">
+                  <CardContent className="p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4">
                     <div 
-                      className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                      className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
                         isSelected 
                           ? "bg-teal-500 border-teal-500" 
                           : "border-muted-foreground/30 bg-background"
                       }`}
                       onClick={(e) => e.stopPropagation()}
                     >
-                      {isSelected && <CheckCircle2 className="h-5 w-5 text-white" />}
+                      {isSelected && <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-white" />}
                     </div>
-                    <div className="w-12 h-9">
-                      <CountryFlag countryCode={country.code} className="w-12 h-9 rounded" />
+                    <div className="w-10 h-7 sm:w-12 sm:h-9">
+                      <CountryFlag countryCode={country.code} className="w-10 h-7 sm:w-12 sm:h-9 rounded" />
                     </div>
                     <div className="flex-1">
-                      <Label className="text-lg font-semibold cursor-pointer text-foreground">
+                      <Label className="text-base sm:text-lg font-semibold cursor-pointer text-foreground">
                         {country.name}
                       </Label>
                     </div>
@@ -165,21 +165,21 @@ export default function Countries() {
             onClick={handleOtherToggle}
             data-testid="card-country-other"
           >
-            <CardContent className="p-5 flex items-center gap-4">
+            <CardContent className="p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4">
               <div 
-                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
                   showOther 
                     ? "bg-teal-500 border-teal-500" 
                     : "border-muted-foreground/30 bg-background"
                 }`}
                 onClick={(e) => e.stopPropagation()}
               >
-                {showOther && <CheckCircle2 className="h-5 w-5 text-white" />}
+                {showOther && <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-white" />}
               </div>
-              <div className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center">
-                <Globe className="h-5 w-5 text-muted-foreground" />
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-muted flex items-center justify-center">
+                <Globe className="h-4 w-4 sm:h-5 sm:w-5 text-muted-foreground" />
               </div>
-              <Label className="text-lg font-semibold cursor-pointer text-foreground">
+              <Label className="text-base sm:text-lg font-semibold cursor-pointer text-foreground">
                 Other Countries
               </Label>
             </CardContent>
@@ -266,18 +266,18 @@ export default function Countries() {
             onClick={handleNoneToggle}
             data-testid="card-country-none"
           >
-            <CardContent className="p-5 flex items-center gap-4">
+            <CardContent className="p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4">
               <div 
-                className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
+                className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
                   noneSelected 
                     ? "bg-teal-500 border-teal-500" 
                     : "border-muted-foreground/30 bg-background"
                 }`}
                 onClick={(e) => e.stopPropagation()}
               >
-                {noneSelected && <CheckCircle2 className="h-5 w-5 text-white" />}
+                {noneSelected && <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-white" />}
               </div>
-              <Label className="text-lg font-medium cursor-pointer text-muted-foreground">
+              <Label className="text-base sm:text-lg font-medium cursor-pointer text-muted-foreground">
                 None of these — I only have U.S. assets
               </Label>
             </CardContent>

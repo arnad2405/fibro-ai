@@ -211,7 +211,7 @@ export default function FbarPreview() {
         </div>
       </div>
 
-      <main className="flex-1 px-6 py-8">
+      <main className="flex-1 px-3 sm:px-6 py-5 sm:py-8">
         <FbarFormView data={formData} />
       </main>
 

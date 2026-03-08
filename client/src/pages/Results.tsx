@@ -126,16 +126,16 @@ export default function Results() {
     if (!results) return null;
 
     return (
-      <div className="space-y-10">
+      <div className="space-y-6 sm:space-y-10">
         <Card className="border-teal-500/30 bg-teal-50/50 dark:bg-teal-950/20" data-testid="card-tax-residency">
-          <CardContent className="p-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/10 flex items-center justify-center flex-shrink-0">
-                <Shield className="h-6 w-6 text-teal-500" />
+          <CardContent className="p-4 sm:p-6">
+            <div className="flex items-start gap-3 sm:gap-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-teal-500/10 flex items-center justify-center flex-shrink-0">
+                <Shield className="h-5 w-5 sm:h-6 sm:w-6 text-teal-500" />
               </div>
               <div>
-                <p className="text-sm text-muted-foreground mb-1">Tax Residency Determination</p>
-                <h3 className="text-xl font-bold text-foreground" data-testid="text-residency">
+                <p className="text-xs sm:text-sm text-muted-foreground mb-1">Tax Residency Determination</p>
+                <h3 className="text-lg sm:text-xl font-bold text-foreground" data-testid="text-residency">
                   You are a {results.taxResidency} — filing Form {results.taxForm}
                 </h3>
                 <p className="text-sm text-muted-foreground mt-1">
@@ -145,9 +145,9 @@ export default function Results() {
             </div>
           </CardContent>
         </Card>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           <Card className="border-0 shadow-md" data-testid="card-complexity">
-            <CardContent className="p-5">
+            <CardContent className="p-4 sm:p-5">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center flex-shrink-0">
                   <Zap className="h-5 w-5 text-purple-600 dark:text-purple-400" />
@@ -172,7 +172,7 @@ export default function Results() {
             const formatted = penalty.totalMinimum.toLocaleString("en-US");
             return (
               <Card className="border-0 shadow-md border-red-500/20" data-testid="card-penalty-exposure">
-                <CardContent className="p-5">
+                <CardContent className="p-4 sm:p-5">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
                       <ShieldAlert className="h-5 w-5 text-red-500" />
@@ -195,9 +195,9 @@ export default function Results() {
           })()}
         </div>
         {results.triggeredForms.length > 0 && (
-          <div className="space-y-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold flex items-center gap-3 text-foreground">
+          <div className="space-y-6 sm:space-y-8">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <h2 className="text-xl sm:text-2xl font-bold flex items-center gap-2 sm:gap-3 text-foreground">
                 <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
                   <FileText className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                 </div>
@@ -247,11 +247,11 @@ export default function Results() {
                           }}
                           data-testid={`card-form-${form.formNumber.replace(/\s+/g, "-")}`}
                         >
-                          <CardContent className="p-5">
-                            <div className="flex items-start justify-between gap-3">
-                              <div className="flex-1">
+                          <CardContent className="p-4 sm:p-5">
+                            <div className="flex items-start justify-between gap-2 sm:gap-3">
+                              <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                                  <span className="font-bold text-foreground">{form.formNumber}</span>
+                                  <span className="text-sm sm:text-base font-bold text-foreground">{form.formNumber}</span>
                                   {isFbar && (
                                     <Button
                                       size="sm"
@@ -268,16 +268,16 @@ export default function Results() {
                                     </Button>
                                   )}
                                 </div>
-                                <h3 className="font-semibold text-foreground mb-1">{form.formName}</h3>
-                                <p className="text-sm text-muted-foreground mb-3">{form.description}</p>
-                                <div className="flex flex-wrap items-center gap-4 text-sm">
+                                <h3 className="text-sm sm:text-base font-semibold text-foreground mb-1">{form.formName}</h3>
+                                <p className="text-xs sm:text-sm text-muted-foreground mb-2 sm:mb-3">{form.description}</p>
+                                <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
                                   <div className="flex items-center gap-1.5">
-                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                    <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" />
                                     <span className="text-muted-foreground">Deadline:</span>
                                     <span className="font-semibold text-foreground">{form.deadline}</span>
                                   </div>
-                                  <div className="flex items-center gap-1.5 text-xs">
-                                    <AlertCircle className="h-3.5 w-3.5 text-amber-500" />
+                                  <div className="flex items-center gap-1 sm:gap-1.5 text-xs">
+                                    <AlertCircle className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-500" />
                                     <span className="text-muted-foreground">Penalty:</span>
                                     <span className="font-medium text-amber-700 dark:text-amber-400">{form.penaltyInfo.split('.')[0]}.</span>
                                   </div>
@@ -344,9 +344,9 @@ export default function Results() {
     });
 
     return (
-      <div className="space-y-10">
+      <div className="space-y-6 sm:space-y-10">
         <div>
-          <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-foreground">
+          <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 text-foreground">
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
               <Calendar className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
@@ -355,7 +355,7 @@ export default function Results() {
           <div className="space-y-4">
             {deadlines.map((deadline, idx) => (
               <Card key={idx} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-deadline-${idx}`}>
-                <CardContent className="p-5 flex items-start gap-5">
+                <CardContent className="p-4 sm:p-5 flex items-start gap-3 sm:gap-5">
                   <div className="flex-shrink-0 w-16 text-center py-2 px-3 rounded-xl bg-blue-50 dark:bg-blue-950/30">
                     <div className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">{deadline.date.split(" ")[0].slice(0, 3)}</div>
                     <div className="text-2xl font-bold text-foreground">{deadline.date.split(" ")[1]}</div>
@@ -378,7 +378,7 @@ export default function Results() {
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold mb-6 flex items-center gap-3 text-foreground">
+          <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 text-foreground">
             <div className="w-10 h-10 rounded-xl bg-teal-500/10 flex items-center justify-center">
               <FileText className="h-5 w-5 text-teal-600 dark:text-teal-400" />
             </div>
@@ -387,7 +387,7 @@ export default function Results() {
           <div className="grid md:grid-cols-2 gap-4">
             {forms.map((form, idx) => (
               <Card key={idx} className="border-0 shadow-md hover-elevate cursor-pointer" onClick={handleCardClick} data-testid={`card-form-${idx}`}>
-                <CardContent className="p-5">
+                <CardContent className="p-4 sm:p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2 flex-wrap">
@@ -440,13 +440,13 @@ export default function Results() {
           <ProgressBar currentStep={2} steps={steps} />
         </div>
       </div>
-      <main className="px-6 py-12 md:pr-80">
+      <main className="px-4 sm:px-6 py-6 sm:py-12 md:pr-80">
         <div className="max-w-4xl mx-auto">
-          <div className="mb-10">
-            <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3" data-testid="text-results-title">
+          <div className="mb-6 sm:mb-10">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground mb-2 sm:mb-3" data-testid="text-results-title">
               {isPersonalized ? "Your Personalized Tax Checklist" : "Your Compliance Results"}
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-sm sm:text-lg text-muted-foreground">
               {isPersonalized
                 ? "Based on your answers, here are the forms, deadlines, and risks specific to your situation."
                 : "General guidance for your selected countries"}
@@ -464,19 +464,19 @@ export default function Results() {
           </div>
 
           {isPersonalized && personalization && results && (
-            <Card className="mb-8 border-teal-500/30 bg-teal-950/10 cursor-pointer" onClick={handleCardClick} data-testid="card-profile-summary">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center gap-2">
+            <Card className="mb-6 sm:mb-8 border-teal-500/30 bg-teal-950/10 cursor-pointer" onClick={handleCardClick} data-testid="card-profile-summary">
+              <CardHeader className="pb-2 sm:pb-3 px-4 sm:px-6 pt-4 sm:pt-6">
+                <CardTitle className="text-base sm:text-lg flex items-center gap-2">
                   <User className="h-5 w-5 text-teal-500" />
                   Your Tax Profile
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <CardContent className="px-4 sm:px-6 pb-4 sm:pb-6">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
                   {personalization.visaType && (
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-                        <Briefcase className="h-4 w-4 text-blue-400" />
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+                        <Briefcase className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-400" />
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Visa Status</p>
@@ -485,9 +485,9 @@ export default function Results() {
                     </div>
                   )}
                   {personalization.filingStatus && (
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
-                        <FileText className="h-4 w-4 text-purple-400" />
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+                        <FileText className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-400" />
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Filing Status</p>
@@ -496,9 +496,9 @@ export default function Results() {
                     </div>
                   )}
                   {personalization.yearsOnWorkVisa && (
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-                        <MapPin className="h-4 w-4 text-amber-400" />
+                    <div className="flex items-start gap-2 sm:gap-3">
+                      <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
+                        <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400" />
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Time on Visa</p>
@@ -506,9 +506,9 @@ export default function Results() {
                       </div>
                     </div>
                   )}
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-teal-500/10 flex items-center justify-center flex-shrink-0">
-                      <Shield className="h-4 w-4 text-teal-400" />
+                  <div className="flex items-start gap-2 sm:gap-3">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-teal-500/10 flex items-center justify-center flex-shrink-0">
+                      <Shield className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-teal-400" />
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Tax Form</p>

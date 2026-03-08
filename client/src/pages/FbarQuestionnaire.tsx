@@ -384,14 +384,14 @@ export default function FbarQuestionnaire() {
   const sectionProgress = sectionForStep[step];
 
   const renderIntro = () => (
-    <div className="text-center space-y-6" data-testid="fbar-intro">
-      <div className="w-16 h-16 rounded-2xl bg-teal-500/10 flex items-center justify-center mx-auto">
-        <Shield className="h-8 w-8 text-teal-500" />
+    <div className="text-center space-y-5 sm:space-y-6" data-testid="fbar-intro">
+      <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-teal-500/10 flex items-center justify-center mx-auto">
+        <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-teal-500" />
       </div>
-      <h1 className="text-3xl md:text-4xl font-bold text-foreground" data-testid="text-fbar-title">
+      <h1 className="text-2xl md:text-4xl font-bold text-foreground" data-testid="text-fbar-title">
         Let's fill your FBAR
       </h1>
-      <p className="text-lg text-muted-foreground leading-relaxed">
+      <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
         We'll collect a few more details about you and your foreign accounts to generate a pre-filled reference sheet for FinCEN Form 114.
       </p>
       <div className="flex items-center justify-center gap-2 text-muted-foreground">
@@ -400,7 +400,7 @@ export default function FbarQuestionnaire() {
       </div>
       <Button
         onClick={() => transition("name")}
-        className="w-full bg-teal-500 text-white rounded-xl px-8 py-4 text-lg"
+        className="w-full bg-teal-500 text-white rounded-xl px-6 py-3 sm:px-8 sm:py-4 text-base sm:text-lg"
         data-testid="button-start-fbar"
       >
         Start
@@ -413,7 +413,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-name">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Your Information</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">What's your full legal name?</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">What's your full legal name?</h2>
         <p className="text-muted-foreground">As it appears on your tax documents</p>
       </div>
       <div className="space-y-4">
@@ -480,7 +480,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-dob">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Your Information</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">What's your date of birth?</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">What's your date of birth?</h2>
         <p className="text-muted-foreground">This maps to Line 4 on the FBAR form</p>
       </div>
       <div>
@@ -509,7 +509,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-tin">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Your Information</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">What's your taxpayer identification number?</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">What's your taxpayer identification number?</h2>
         <p className="text-muted-foreground">Your SSN, ITIN, or EIN — this maps to Line 3</p>
       </div>
       <div className="space-y-4">
@@ -555,7 +555,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-address">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Your Information</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">What's your mailing address?</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">What's your mailing address?</h2>
         <p className="text-muted-foreground">Your current U.S. address — Lines 9 through 13</p>
       </div>
       <div className="space-y-4">
@@ -639,7 +639,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-add-account">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Your Foreign Accounts</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">
           {editingAccountId ? "Edit account details" : "Add a foreign account"}
         </h2>
         <p className="text-muted-foreground">
@@ -978,7 +978,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-account-list">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Your Foreign Accounts</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Your foreign accounts</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">Your foreign accounts</h2>
         <p className="text-muted-foreground">
           {accounts.length === 0
             ? "Add each foreign account you held during 2024"
@@ -1063,7 +1063,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-sig-auth-question">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Signature Authority (Part IV)</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Do you have signature authority over any foreign accounts you don't own?</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">Do you have signature authority over any foreign accounts you don't own?</h2>
         <p className="text-muted-foreground">
           This means you can control the disposition of money, funds, or other assets held in a foreign financial account by direct communication — even if you have no financial interest in the account.
         </p>
@@ -1107,7 +1107,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-add-sig-account">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Signature Authority Accounts</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">
           {editingSigAccountId ? "Edit signature authority account" : "Add a signature authority account"}
         </h2>
         <p className="text-muted-foreground">
@@ -1428,7 +1428,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-sig-account-list">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Signature Authority Accounts</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Signature authority accounts</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">Signature authority accounts</h2>
         <p className="text-muted-foreground">
           {signatureAccounts.length === 0
             ? "Add accounts you have signature authority over"
@@ -1516,7 +1516,7 @@ export default function FbarQuestionnaire() {
     <div className="space-y-6" data-testid="fbar-step-review">
       <div>
         <p className="text-sm font-medium text-teal-500 mb-2">Review</p>
-        <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">Ready to fill</h2>
+        <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">Ready to fill</h2>
         <p className="text-muted-foreground">
           Review your information below, then download your FBAR reference sheet.
         </p>
@@ -1701,7 +1701,7 @@ export default function FbarQuestionnaire() {
         </div>
       )}
 
-      <main className="flex-1 flex items-center justify-center px-6 py-8">
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-5 sm:py-8">
         <div className={`w-full max-w-xl mx-auto transition-opacity duration-200 ${isTransitioning ? "opacity-0" : "opacity-100"}`}>
           {renderStep()}
         </div>

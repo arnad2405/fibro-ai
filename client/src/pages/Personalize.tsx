@@ -205,18 +205,18 @@ export default function Personalize() {
 
         <main className="flex-1 flex items-center justify-center px-6">
           <div className="max-w-xl mx-auto text-center">
-            <div className="w-16 h-16 rounded-2xl bg-teal-500/10 flex items-center justify-center mx-auto mb-8">
-              <Shield className="h-8 w-8 text-teal-500" />
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-teal-500/10 flex items-center justify-center mx-auto mb-5 sm:mb-8">
+              <Shield className="h-6 w-6 sm:h-8 sm:w-8 text-teal-500" />
             </div>
 
             <h1
-              className="text-3xl md:text-4xl font-bold mb-4 text-foreground"
+              className="text-2xl md:text-4xl font-bold mb-3 sm:mb-4 text-foreground"
               data-testid="text-personalize-welcome"
             >
               Let's personalize your tax checklist
             </h1>
 
-            <p className="text-lg text-muted-foreground mb-3 leading-relaxed">
+            <p className="text-base sm:text-lg text-muted-foreground mb-3 leading-relaxed">
               A few quick questions about your situation so we can identify the exact forms, deadlines, and penalty risks that apply to you.
             </p>
 
@@ -227,7 +227,7 @@ export default function Personalize() {
 
             <button
               onClick={() => setStarted(true)}
-              className="w-full bg-teal-500 hover:bg-teal-400 text-white rounded-xl px-8 py-4 transition-colors font-semibold text-lg flex items-center justify-center gap-2"
+              className="w-full bg-teal-500 hover:bg-teal-400 text-white rounded-xl px-6 py-3 sm:px-8 sm:py-4 transition-colors font-semibold text-base sm:text-lg flex items-center justify-center gap-2"
               data-testid="button-start-personalize"
             >
               Start
@@ -294,10 +294,10 @@ export default function Personalize() {
                 <Shield className="h-7 w-7 text-teal-500" />
               </div>
               <div>
-                <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-3">
                   {sectionLabels[introSection]}
                 </h2>
-                <p className="text-muted-foreground text-lg leading-relaxed">
+                <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
                   {sectionDescriptions[introSection]}
                 </p>
               </div>
@@ -323,7 +323,7 @@ export default function Personalize() {
                     <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full">Editing</span>
                   )}
                 </div>
-                <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
+                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-2">
                   {displayQuestion.questionText}
                 </h2>
                 <p className="text-muted-foreground">{displayQuestion.contextLine}</p>
@@ -335,7 +335,7 @@ export default function Personalize() {
                     <button
                       key={option}
                       onClick={() => handleAnswer(displayQuestion.id, option)}
-                      className={`w-full text-left rounded-xl px-5 py-4 border-2 transition-all flex items-center justify-between group ${
+                      className={`w-full text-left rounded-xl px-4 py-3 sm:px-5 sm:py-4 border-2 transition-all flex items-center justify-between group ${
                         answers[displayQuestion.id] === option
                           ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30"
                           : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card"
@@ -353,7 +353,7 @@ export default function Personalize() {
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => handleAnswer(displayQuestion.id, true)}
-                    className={`rounded-xl px-5 py-4 border-2 transition-all font-medium text-lg ${
+                    className={`rounded-xl px-4 py-3 sm:px-5 sm:py-4 border-2 transition-all font-medium text-base sm:text-lg ${
                       answers[displayQuestion.id] === true
                         ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300"
                         : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card text-foreground"
@@ -364,7 +364,7 @@ export default function Personalize() {
                   </button>
                   <button
                     onClick={() => handleAnswer(displayQuestion.id, false)}
-                    className={`rounded-xl px-5 py-4 border-2 transition-all font-medium text-lg ${
+                    className={`rounded-xl px-4 py-3 sm:px-5 sm:py-4 border-2 transition-all font-medium text-base sm:text-lg ${
                       answers[displayQuestion.id] === false
                         ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300"
                         : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card text-foreground"
