@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sparkles, X, CheckCircle } from "lucide-react";
+import { X, CheckCircle } from "lucide-react";
 import { useSession } from "@/lib/sessionContext";
 
 interface BetaBannerProps {
@@ -80,20 +80,18 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
 
   return (
     <>
-      <div className={`bg-gradient-to-r from-teal-600 to-teal-500 text-white py-1.5 px-3 sm:py-3 sm:px-6 ${className}`} onClick={handlePageClick}>
+      <div className={`bg-slate-800 dark:bg-slate-900 border-b border-white/[0.06] text-slate-300 py-2 px-4 sm:py-2.5 sm:px-6 ${className}`} onClick={handlePageClick}>
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 sm:gap-3">
-          <Sparkles className="h-3.5 w-3.5 sm:h-5 sm:w-5 flex-shrink-0" />
-          <span className="text-xs sm:text-base font-medium">Get early access to Fibro AI</span>
-          <Button 
-            size="sm" 
-            variant="secondary"
-            className="bg-white text-teal-700 h-5 px-2 text-[10px] sm:h-7 sm:px-2.5 sm:text-xs rounded"
+          <span className="text-[11px] sm:text-xs">Early access now open</span>
+          <span className="text-white/20">·</span>
+          <button
+            className="text-[11px] sm:text-xs text-teal-400 hover:text-teal-300 font-medium transition-colors"
             onClick={() => setShowModal(true)}
             data-banner-cta
             data-testid="button-banner-signup"
           >
-            Sign Up
-          </Button>
+            Join the waitlist →
+          </button>
         </div>
       </div>
       {showModal && (
@@ -102,32 +100,32 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
           data-beta-modal
           onClick={handlePageClick}
         >
-          <div className="bg-card border border-border rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl" data-beta-modal-content>
-            <div className="flex justify-between items-start mb-6">
+          <div className="bg-card border border-border rounded-xl p-6 sm:p-8 max-w-sm w-full mx-4 shadow-2xl" data-beta-modal-content>
+            <div className="flex justify-between items-start mb-5">
               <div>
-                <h2 className="text-2xl font-bold text-foreground mb-2">Join the Waitlist</h2>
-                <p className="text-muted-foreground">Be among the first to experience Fibro AI and get personalized cross-border tax guidance.</p>
+                <h2 className="text-lg sm:text-xl font-semibold text-foreground mb-1">Join the waitlist</h2>
+                <p className="text-sm text-muted-foreground">Get notified when Fibro AI launches.</p>
               </div>
               <button 
                 onClick={() => setShowModal(false)}
-                className="text-muted-foreground hover:text-foreground p-1"
+                className="text-muted-foreground hover:text-foreground p-1 -mr-1 -mt-1"
                 data-testid="button-modal-close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
             
             {submitted ? (
-              <div className="text-center py-6">
-                <CheckCircle className="h-12 w-12 text-teal-500 mx-auto mb-4" />
-                <p className="text-lg font-medium text-foreground">You're on the list!</p>
-                <p className="text-muted-foreground">We'll be in touch soon.</p>
+              <div className="text-center py-5">
+                <CheckCircle className="h-10 w-10 text-teal-500 mx-auto mb-3" />
+                <p className="text-base font-medium text-foreground">You're on the list</p>
+                <p className="text-sm text-muted-foreground mt-1">We'll be in touch soon.</p>
               </div>
             ) : (
-              <form onSubmit={handleEmailSubmit} className="space-y-4">
+              <form onSubmit={handleEmailSubmit} className="space-y-3">
                 <Input
                   type="email"
-                  placeholder="Enter your email address"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -142,15 +140,14 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
                 )}
                 <Button 
                   type="submit" 
-                  size="lg"
                   className="w-full bg-teal-500 text-white"
                   disabled={isSubmitting}
                   data-testid="button-beta-submit"
                 >
-                  {isSubmitting ? "Joining..." : "Join the Waitlist"}
+                  {isSubmitting ? "Joining..." : "Join waitlist"}
                 </Button>
-                <p className="text-xs text-muted-foreground text-center">
-                  We'll only use your email to notify you when we launch. No spam.
+                <p className="text-[11px] text-muted-foreground text-center">
+                  We'll only email you when we launch. No spam.
                 </p>
               </form>
             )}
