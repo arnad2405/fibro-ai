@@ -80,12 +80,12 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - `getNextQuestion(answers, countries)` returns next question or null when complete
 - `computeResults(answers, countries)` returns triggered forms, complexity, CPA cost range, unsure items
 - Results page groups forms by urgency: "Action needed now", "Due with your return", "Extended deadline"
-- Types: `QuestionnaireAnswers`, `TriAnswer` (bool|"unsure") defined in `shared/schema.ts`
+- Types: `QuestionnaireAnswers` defined in `shared/schema.ts`
 
 ## Recent Changes (March 2026)
 - Replaced 5-question personalization with CPA-validated 11-question decision tree questionnaire
 - Added section-based progress (not question counts) to reduce cognitive load
-- Added "I'm not sure" option for yes/no questions, flagged in results for CPA review
+- All yes/no questions use simple Yes/No answers (no "unsure" option)
 - Results page now shows forms grouped by deadline urgency with penalty info
 - Added complexity assessment (Simple/Moderate/Complex) with estimated CPA cost range
 - Tax residency determination (1040 vs 1040-NR) shown prominently in results

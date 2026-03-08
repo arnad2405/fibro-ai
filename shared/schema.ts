@@ -33,20 +33,18 @@ export const filingStatusOptions = [
 ] as const;
 export type FilingStatus = typeof filingStatusOptions[number];
 
-export type TriAnswer = boolean | "unsure";
-
 export interface QuestionnaireAnswers {
   visaType?: string;
   yearsOnWorkVisa?: string;
   filingStatus?: string;
   hasForeignAccounts?: boolean;
   foreignAccountsExceed10k?: boolean;
-  foreignAssetsAboveFATCA?: TriAnswer;
-  hasNonUSMutualFunds?: TriAnswer;
-  hasHomeCountryRetirement?: TriAnswer;
-  ownsForeignEntity?: TriAnswer;
-  isBeneficiaryForeignTrust?: TriAnswer;
-  receivedLargeGiftFromNonUS?: TriAnswer;
+  foreignAssetsAboveFATCA?: boolean;
+  hasNonUSMutualFunds?: boolean;
+  hasHomeCountryRetirement?: boolean;
+  ownsForeignEntity?: boolean;
+  isBeneficiaryForeignTrust?: boolean;
+  receivedLargeGiftFromNonUS?: boolean;
 }
 
 export const sessions = pgTable("sessions", {

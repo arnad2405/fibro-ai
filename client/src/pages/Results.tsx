@@ -30,7 +30,6 @@ import {
   MapPin,
   Shield,
   Zap,
-  HelpCircle,
   Sparkles,
 } from "lucide-react";
 
@@ -263,34 +262,6 @@ export default function Results() {
           </Card>
         )}
 
-        {results.unsureItems.length > 0 && (
-          <div data-testid="section-unsure-items">
-            <h2 className="text-xl font-bold flex items-center gap-3 text-foreground mb-4">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
-                <HelpCircle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              Ask Your CPA About These
-            </h2>
-            <Card className="border-amber-200 dark:border-amber-800/50 bg-amber-50/50 dark:bg-amber-950/10">
-              <CardContent className="p-5">
-                <p className="text-sm text-muted-foreground mb-4">
-                  You answered "I'm not sure" to these questions. A CPA can review your situation and determine if additional forms apply.
-                </p>
-                <div className="space-y-3">
-                  {results.unsureItems.map((item) => (
-                    <div key={item.questionId} className="flex items-start gap-3 p-3 rounded-lg bg-background border border-border">
-                      <HelpCircle className="h-4 w-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-sm font-medium text-foreground">{item.questionText}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">May require: {item.relatedForm}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
       </div>
     );
   };

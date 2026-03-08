@@ -5,7 +5,7 @@ import { ProgressBar } from "@/components/ProgressBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useSession } from "@/lib/sessionContext";
 import { CountryFlagByName } from "@/components/CountryFlag";
-import type { QuestionnaireAnswers, TriAnswer } from "@shared/schema";
+import type { QuestionnaireAnswers } from "@shared/schema";
 import {
   allQuestions,
   getNextQuestion,
@@ -16,7 +16,7 @@ import {
   type QuestionDef,
   type SectionId,
 } from "@/lib/questionnaireEngine";
-import { ArrowLeft, ArrowRight, Clock, Shield, CheckCircle2, HelpCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, Shield, CheckCircle2 } from "lucide-react";
 import { FibroLogoLink } from "@/components/FibroLogo";
 import { BetaBanner } from "@/components/BetaBanner";
 
@@ -47,7 +47,7 @@ export default function Personalize() {
   const currentQuestion = rawQuestion ? getDynamicQuestion(rawQuestion, answers) : null;
   const progress = getProgressPercent(answers, countries);
 
-  const handleAnswer = useCallback((questionId: keyof QuestionnaireAnswers, value: string | boolean | "unsure") => {
+  const handleAnswer = useCallback((questionId: keyof QuestionnaireAnswers, value: string | boolean) => {
     const newAnswers = { ...answers, [questionId]: value };
 
     setQuestionHistory(prev => {
@@ -318,46 +318,6 @@ export default function Personalize() {
                 </div>
               )}
 
-              {currentQuestion.answerType === "yes-no-unsure" && (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      onClick={() => handleAnswer(currentQuestion.id, true)}
-                      className={`rounded-xl px-5 py-4 border-2 transition-all font-medium text-lg ${
-                        answers[currentQuestion.id] === true
-                          ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300"
-                          : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card text-foreground"
-                      }`}
-                      data-testid={`option-${currentQuestion.id}-yes`}
-                    >
-                      Yes
-                    </button>
-                    <button
-                      onClick={() => handleAnswer(currentQuestion.id, false)}
-                      className={`rounded-xl px-5 py-4 border-2 transition-all font-medium text-lg ${
-                        answers[currentQuestion.id] === false
-                          ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30 text-teal-700 dark:text-teal-300"
-                          : "border-border hover:border-teal-300 dark:hover:border-teal-700 bg-card text-foreground"
-                      }`}
-                      data-testid={`option-${currentQuestion.id}-no`}
-                    >
-                      No
-                    </button>
-                  </div>
-                  <button
-                    onClick={() => handleAnswer(currentQuestion.id, "unsure")}
-                    className={`w-full rounded-xl px-5 py-3 border-2 transition-all font-medium flex items-center justify-center gap-2 ${
-                      answers[currentQuestion.id] === "unsure"
-                        ? "border-amber-500 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300"
-                        : "border-border hover:border-amber-300 dark:hover:border-amber-700 bg-card text-muted-foreground"
-                    }`}
-                    data-testid={`option-${currentQuestion.id}-unsure`}
-                  >
-                    <HelpCircle className="h-4 w-4" />
-                    I'm not sure
-                  </button>
-                </div>
-              )}
             </div>
           )}
 

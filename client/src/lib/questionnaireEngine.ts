@@ -1,4 +1,4 @@
-import type { QuestionnaireAnswers, TriAnswer } from "@shared/schema";
+import type { QuestionnaireAnswers } from "@shared/schema";
 import { visaTypeOptions, yearsOnWorkVisaOptions, filingStatusOptions } from "@shared/schema";
 
 export type SectionId = "A" | "B" | "C" | "D";
@@ -17,7 +17,7 @@ export const sectionDescriptions: Record<SectionId, string> = {
   D: "Ownership, trusts, and large gifts each have their own filing requirements.",
 };
 
-export type AnswerType = "dropdown" | "yes-no" | "yes-no-unsure";
+export type AnswerType = "dropdown" | "yes-no";
 
 export interface QuestionDef {
   id: keyof QuestionnaireAnswers;
@@ -72,42 +72,42 @@ export const allQuestions: QuestionDef[] = [
     section: "B",
     questionText: "Do your foreign financial assets exceed the FATCA reporting threshold?",
     contextLine: "FATCA thresholds vary by filing status — we'll calculate yours automatically.",
-    answerType: "yes-no-unsure",
+    answerType: "yes-no",
   },
   {
     id: "hasNonUSMutualFunds",
     section: "C",
     questionText: "Do you hold any mutual funds or ETFs registered outside the U.S.?",
     contextLine: "Non-US funds are classified as PFICs and have special (often costly) reporting rules.",
-    answerType: "yes-no-unsure",
+    answerType: "yes-no",
   },
   {
     id: "hasHomeCountryRetirement",
     section: "C",
     questionText: "Do you have a retirement or pension account in your home country?",
     contextLine: "Many home-country retirement accounts require treaty-based disclosures to the IRS.",
-    answerType: "yes-no-unsure",
+    answerType: "yes-no",
   },
   {
     id: "ownsForeignEntity",
     section: "D",
     questionText: "Do you own 10% or more of a business entity outside the U.S.?",
     contextLine: "Ownership stakes in foreign corporations or partnerships have separate reporting requirements.",
-    answerType: "yes-no-unsure",
+    answerType: "yes-no",
   },
   {
     id: "isBeneficiaryForeignTrust",
     section: "D",
     questionText: "Are you a beneficiary of a foreign trust?",
     contextLine: "Foreign trusts — including some family arrangements — require annual disclosure to the IRS.",
-    answerType: "yes-no-unsure",
+    answerType: "yes-no",
   },
   {
     id: "receivedLargeGiftFromNonUS",
     section: "D",
     questionText: "Did you receive a gift or inheritance exceeding $100,000 from a non-U.S. person?",
     contextLine: "Large gifts from foreign persons must be reported, even though they aren't taxed.",
-    answerType: "yes-no-unsure",
+    answerType: "yes-no",
   },
 ];
 
@@ -202,19 +202,12 @@ export interface TriggeredForm {
 
 export type ComplexityLevel = "simple" | "moderate" | "complex";
 
-export interface UnsureItem {
-  questionId: keyof QuestionnaireAnswers;
-  questionText: string;
-  relatedForm: string;
-}
-
 export interface QuestionnaireResults {
   taxResidency: string;
   taxForm: string;
   triggeredForms: TriggeredForm[];
   complexityLevel: ComplexityLevel;
   estimatedCPACost: string;
-  unsureItems: UnsureItem[];
 }
 
 function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; form: string } {
@@ -236,14 +229,9 @@ function determineTaxResidency(answers: QuestionnaireAnswers): { label: string; 
   return { label: "Resident Alien", form: "1040" };
 }
 
-function isYesOrUnsure(val: TriAnswer | undefined): boolean {
-  return val === true || val === "unsure";
-}
-
 export function computeResults(answers: QuestionnaireAnswers, selectedCountries: string[]): QuestionnaireResults {
   const residency = determineTaxResidency(answers);
   const forms: TriggeredForm[] = [];
-  const unsureItems: UnsureItem[] = [];
   let yesCount = 0;
 
   if (answers.hasForeignAccounts === true) {
@@ -284,12 +272,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       penaltyInfo: "$10,000 failure-to-file penalty, plus $10,000 for each 30-day period of continued non-filing (up to $60,000).",
       isAutoInferred: false,
     });
-  } else if (answers.foreignAssetsAboveFATCA === "unsure") {
-    unsureItems.push({
-      questionId: "foreignAssetsAboveFATCA",
-      questionText: "Whether your foreign assets exceed the FATCA reporting threshold",
-      relatedForm: "Form 8938 (FATCA)",
-    });
   }
 
   if (answers.hasNonUSMutualFunds === true) {
@@ -302,12 +284,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadlineCategory: "due-with-return",
       penaltyInfo: "Loss of favorable tax rates; excess distributions taxed at highest marginal rate plus interest charges.",
       isAutoInferred: false,
-    });
-  } else if (answers.hasNonUSMutualFunds === "unsure") {
-    unsureItems.push({
-      questionId: "hasNonUSMutualFunds",
-      questionText: "Whether you hold mutual funds registered outside the U.S.",
-      relatedForm: "Form 8621 (PFIC)",
     });
   }
 
@@ -322,12 +298,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       penaltyInfo: "$1,000 penalty per failure to disclose a treaty-based return position.",
       isAutoInferred: false,
     });
-  } else if (answers.hasHomeCountryRetirement === "unsure") {
-    unsureItems.push({
-      questionId: "hasHomeCountryRetirement",
-      questionText: "Whether you have a retirement or pension account in your home country",
-      relatedForm: "Form 8833 (Treaty Position)",
-    });
   }
 
   if (answers.ownsForeignEntity === true) {
@@ -340,12 +310,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 penalty per form, per year of non-filing.",
       isAutoInferred: false,
-    });
-  } else if (answers.ownsForeignEntity === "unsure") {
-    unsureItems.push({
-      questionId: "ownsForeignEntity",
-      questionText: "Whether you own 10%+ of a foreign business entity",
-      relatedForm: "Form 5471 (Foreign Corporation)",
     });
   }
 
@@ -369,12 +333,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       penaltyInfo: "35% of the gross value of distributions from the trust for failure to report.",
       isAutoInferred: false,
     });
-  } else if (answers.isBeneficiaryForeignTrust === "unsure") {
-    unsureItems.push({
-      questionId: "isBeneficiaryForeignTrust",
-      questionText: "Whether you are a beneficiary of a foreign trust",
-      relatedForm: "Form 3520 (Foreign Trust)",
-    });
   }
 
   if (answers.receivedLargeGiftFromNonUS === true) {
@@ -391,12 +349,6 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
         isAutoInferred: false,
       });
     }
-  } else if (answers.receivedLargeGiftFromNonUS === "unsure") {
-    unsureItems.push({
-      questionId: "receivedLargeGiftFromNonUS",
-      questionText: "Whether you received a gift exceeding $100,000 from a non-U.S. person",
-      relatedForm: "Form 3520 (Foreign Gift)",
-    });
   }
 
   let complexityLevel: ComplexityLevel;
@@ -427,6 +379,5 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     triggeredForms: forms,
     complexityLevel,
     estimatedCPACost,
-    unsureItems,
   };
 }
