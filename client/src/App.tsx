@@ -10,6 +10,7 @@ import Countries from "@/pages/Countries";
 import Personalize from "@/pages/Personalize";
 import Results from "@/pages/Results";
 import Admin from "@/pages/Admin";
+import FbarQuestionnaire from "@/pages/FbarQuestionnaire";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/countries" component={Countries} />
       <Route path="/personalize" component={Personalize} />
       <Route path="/results" component={Results} />
+      <Route path="/fbar" component={FbarQuestionnaire} />
       <Route path="/admin/analytics" component={Admin} />
       <Route component={NotFound} />
     </Switch>

@@ -93,6 +93,15 @@ The personalization flow uses a CPA-validated questionnaire decision tree locate
 - **Treaty check**: Form 8833 only triggers if selected country has a US tax treaty — `usTreatyCountries` set in questionnaireEngine.ts
 - **Deduplication**: Form 3520 deduplicated if triggered by both foreign trust and large gift scenarios
 
+## FBAR Pre-fill Questionnaire (March 2026)
+- **Route**: `/fbar` — Typeform-style flow collecting data to pre-fill FinCEN Form 114
+- **Entry point**: "Fill Now" button on the FBAR card in Results → "Fill & Download Form" option in FbarFillModal
+- **Screens**: Intro → Full Name → DOB → TIN → Address → Add Account (repeatable) → Account List → Review → Download
+- **Types**: `FbarFilerInfo`, `FbarAccount`, `FbarFormData` defined in `shared/schema.ts`
+- **Output**: Downloadable `.txt` reference sheet with FinCEN 114 line mappings (client-side generation via Blob)
+- **Smart defaults**: Reporting year 2024, Filer type Individual, Country defaults to US
+- **Files**: `client/src/pages/FbarQuestionnaire.tsx`, `client/src/components/FbarFillModal.tsx`
+
 ## Recent Changes (March 2026)
 - Replaced 5-question personalization with CPA-validated 11-question decision tree questionnaire
 - Added section-based progress (not question counts) to reduce cognitive load

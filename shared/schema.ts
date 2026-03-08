@@ -116,6 +116,44 @@ export const insertBetaSignupSchema = createInsertSchema(betaSignups).omit({ id:
 export type InsertBetaSignup = z.infer<typeof insertBetaSignupSchema>;
 export type BetaSignup = typeof betaSignups.$inferSelect;
 
+export const fbarAccountTypes = ["Bank", "Securities", "Other"] as const;
+export type FbarAccountType = typeof fbarAccountTypes[number];
+
+export const tinTypes = ["SSN", "ITIN", "EIN"] as const;
+export type TinType = typeof tinTypes[number];
+
+export interface FbarFilerInfo {
+  firstName: string;
+  middleInitial: string;
+  lastName: string;
+  dateOfBirth: string;
+  tinType: TinType;
+  tinNumber: string;
+  street: string;
+  city: string;
+  state: string;
+  zip: string;
+  country: string;
+}
+
+export interface FbarAccount {
+  id: string;
+  accountType: FbarAccountType;
+  institutionName: string;
+  accountNumber: string;
+  maxValue: string;
+  valueUnknown: boolean;
+  institutionCountry: string;
+  isJointlyOwned: boolean;
+}
+
+export interface FbarFormData {
+  reportingYear: string;
+  filerType: string;
+  filerInfo: FbarFilerInfo;
+  accounts: FbarAccount[];
+}
+
 export const chatbotQuestions = pgTable("chatbot_questions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   sessionId: varchar("session_id"),

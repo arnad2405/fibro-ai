@@ -573,7 +573,7 @@ export default function Results() {
         onStartPrefill={() => {
           trackEvent("fbar_start_prefill_clicked", { page: "results" });
           setShowFbarFillModal(false);
-          toast({ title: "Pre-fill form", description: "Starting the FBAR pre-fill questionnaire." });
+          navigate("/fbar");
         }}
       />
     </div>
