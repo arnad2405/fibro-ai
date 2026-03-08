@@ -80,7 +80,7 @@ export function BetaBanner({ sourcePage, className = "", externalOpen, onOpenCha
 
   return (
     <>
-      <div className="dark:bg-slate-900 border-b border-white/[0.06] text-slate-300 py-2 px-4 sm:py-2.5 sm:px-6 bg-[#122431]" onClick={handlePageClick}>
+      <div className="bg-teal-950 dark:bg-teal-950 border-b border-teal-800/40 text-slate-300 py-2 px-4 sm:py-2.5 sm:px-6" onClick={handlePageClick}>
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2 sm:gap-3">
           <span className="text-[11px] sm:text-xs">Early access now open</span>
           <span className="text-white/20">·</span>
