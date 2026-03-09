@@ -64,7 +64,7 @@ export const allQuestions: QuestionDef[] = [
     id: "foreignAccountsExceed10k",
     section: "B",
     questionText: "Did the combined balance of all your foreign accounts exceed $10,000 at any point during the tax year?",
-    contextLine: "Add up all account balances on their peak day — even for a single day. Include bank accounts, fixed deposits, brokerage accounts, and retirement funds. Convert to USD if needed.",
+    contextLine: "Add up all account balances on their peak day. Include bank accounts, fixed deposits, brokerage accounts, and retirement funds.",
     answerType: "yes-no",
   },
   {
