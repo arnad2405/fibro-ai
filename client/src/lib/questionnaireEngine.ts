@@ -40,10 +40,17 @@ export const allQuestions: QuestionDef[] = [
   {
     id: "yearsOnWorkVisa",
     section: "A",
-    questionText: "How long have you lived in the U.S. in total?",
-    contextLine: "Include all time in the U.S. across any visa types — total US presence determines your tax residency status.",
+    questionText: "How long have you been in the U.S. on your current visa?",
+    contextLine: "We'll use this to determine your tax residency classification.",
     answerType: "dropdown",
     options: yearsOnWorkVisaOptions,
+  },
+  {
+    id: "meetsSPT",
+    section: "A",
+    questionText: "Have you been physically present in the U.S. for at least 183 days during the current tax year?",
+    contextLine: "The IRS Substantial Presence Test requires 183+ days of physical presence in the current year (with no prior-year US presence) to be classified as a Resident Alien. Count every day you were in the U.S., including partial days.",
+    answerType: "yes-no",
   },
   {
     id: "filingStatus",
@@ -128,6 +135,27 @@ export function getFATCAThreshold(filingStatus?: string): { endOfYear: string; a
 }
 
 export function getDynamicQuestion(question: QuestionDef, answers: QuestionnaireAnswers): QuestionDef {
+  if (question.id === "yearsOnWorkVisa" && answers.visaType) {
+    if (answers.visaType === "Student visa (F-1 / OPT)") {
+      return {
+        ...question,
+        questionText: "How long have you been in F-1 or OPT student status in the U.S.?",
+        contextLine: "Count only years spent in F-1 or OPT status — do not include prior H-1B or other visa time. The IRS exempts F-1 students from the Substantial Presence Test for up to 5 calendar years in student status.",
+      };
+    }
+    if (answers.visaType === "Exchange visitor (J-1)") {
+      return {
+        ...question,
+        questionText: "How long have you been in J-1 exchange visitor status in the U.S.?",
+        contextLine: "Count only years in J-1 status, not prior H-1B or other visa time. The IRS exempts J-1 exchange visitors from the Substantial Presence Test for 2 calendar years; from year 3 onward you are treated as a Resident Alien.",
+      };
+    }
+    return {
+      ...question,
+      questionText: "How long have you lived in the U.S. in total?",
+      contextLine: "Include all time in the U.S. across any visa types. The IRS Substantial Presence Test counts all days on a work visa.",
+    };
+  }
   if (question.id === "pficAboveThreshold" && answers.filingStatus) {
     const isMFJ = answers.filingStatus === "Married Filing Jointly";
     const threshold = isMFJ ? "$50,000" : "$25,000";
@@ -173,6 +201,11 @@ export function getNextQuestion(
   const visa = answers.visaType;
   const skipYears = visa === "Green Card / US Citizen";
   if (!skipYears && !answered.has("yearsOnWorkVisa")) return questionMap.get("yearsOnWorkVisa")!;
+
+  const isWorkVisa = visa === "Work visa (H-1B, L-1, O-1, H4-EAD, etc.)";
+  if (isWorkVisa && answers.yearsOnWorkVisa === "Less than 1 year" && !answered.has("meetsSPT")) {
+    return questionMap.get("meetsSPT")!;
+  }
 
   if (!answered.has("filingStatus")) return questionMap.get("filingStatus")!;
 
@@ -229,6 +262,8 @@ export function getProgressPercent(answers: QuestionnaireAnswers, selectedCountr
     totalQuestions = skipYears ? 2 : (hasTreatyCountry ? 4 : 3);
   } else {
     let base = skipYears ? 10 : 11;
+    const isWorkVisa = answers.visaType === "Work visa (H-1B, L-1, O-1, H4-EAD, etc.)";
+    if (isWorkVisa && answers.yearsOnWorkVisa === "Less than 1 year") base += 1;
     if (answers.hasNonUSMutualFunds === true) base += 1;
     if (answers.hasForeignAccounts === false) base -= 1;
     totalQuestions = base;
@@ -302,6 +337,9 @@ export function determineTaxResidency(answers: QuestionnaireAnswers): { label: s
   if (years === "Less than 1 year") {
     if (isMFJ) {
       return { label: "Resident Alien (MFJ election)", form: "1040", isResident: true };
+    }
+    if (answers.meetsSPT === true) {
+      return { label: "Resident Alien", form: "1040", isResident: true };
     }
     return { label: "Non-Resident Alien", form: "1040-NR", isResident: false };
   }
