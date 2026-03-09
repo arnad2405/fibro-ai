@@ -308,7 +308,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 8938",
       formName: "FATCA — Statement of Specified Foreign Financial Assets",
-      description: `Report foreign financial assets over ${threshold}. Filed with your return — covers more asset types than FBAR.`,
+      description: `Report foreign financial assets over ${threshold}.`,
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 to $60,000 for failure to file.",
