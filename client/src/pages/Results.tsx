@@ -402,7 +402,6 @@ export default function Results() {
                                   </div>
                                 </div>
                               </div>
-                              <CheckCircle className="h-5 w-5 text-teal-500 flex-shrink-0 mt-1" />
                             </div>
                           </CardContent>
                         </Card>
