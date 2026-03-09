@@ -295,7 +295,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "FinCEN 114",
       formName: "FBAR — Report of Foreign Bank Accounts",
-      description: "Report all foreign accounts with combined balances exceeding $10,000. Filed with FinCEN, not the IRS.",
+      description: "Foreign accounts over $10,000 combined at any point. Filed with FinCEN — not the IRS.",
       deadline: "April 15 (auto-extends to October 15)",
       deadlineCategory: "extended-deadline",
       penaltyInfo: "Up to $10,000 per violation; $100,000+ if willful.",
@@ -308,7 +308,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 8938",
       formName: "FATCA — Statement of Specified Foreign Financial Assets",
-      description: `Report foreign assets exceeding ${threshold}. Filed with your return, separate from FBAR.`,
+      description: `Foreign financial assets over ${threshold}. Filed with your tax return — covers more asset types than FBAR.`,
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 to $60,000 for failure to file.",
@@ -319,7 +319,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 8621",
       formName: "PFIC — Passive Foreign Investment Company",
-      description: "Report each non-US mutual fund or ETF you hold. A separate form is required for each fund.",
+      description: "One form per non-U.S. fund or ETF. Most complex international form — each holding reported separately.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "Punitive tax rates on all distributions plus interest.",
@@ -332,7 +332,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       forms.push({
         formNumber: "Form 8833",
         formName: "Treaty-Based Return Position",
-        description: `Disclose treaty-based positions for your retirement account. US-${treatyCountries.join(", ")} treaty may allow tax deferral on retirement income.`,
+        description: `Claim the US-${treatyCountries.join("/")} treaty to defer U.S. tax on your home-country retirement account.`,
         deadline: "April 15",
         deadlineCategory: "due-with-return",
         penaltyInfo: "$1,000 per failure to disclose a treaty position.",
@@ -345,7 +345,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 5471",
       formName: "Information Return — U.S. Persons with Foreign Corporations",
-      description: "Report ownership of 10% or more in a foreign corporation.",
+      description: "Disclose your 10%+ stake in a foreign corporation. One of the most complex international returns.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 per form per year of non-filing.",
@@ -357,7 +357,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 3520-A",
       formName: "Annual Information Return of Foreign Trust with a U.S. Owner",
-      description: "Filed by the foreign trust, but as a U.S. beneficiary you must ensure it's submitted.",
+      description: "The trust files this — but you're responsible for ensuring it's submitted on time.",
       deadline: "March 15",
       deadlineCategory: "action-now",
       penaltyInfo: "$10,000 or 5% of the trust's U.S.-owned value.",
@@ -366,7 +366,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 3520",
       formName: "Annual Return — Transactions with Foreign Trusts",
-      description: "Report your relationship with a foreign trust and any distributions received.",
+      description: "Disclose distributions and transactions with your foreign trust.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "35% of trust distributions for failure to report.",
@@ -380,7 +380,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
       forms.push({
         formNumber: "Form 3520",
         formName: "Annual Return — Reporting Large Gifts from Foreign Persons",
-        description: "Report gifts or bequests exceeding $100,000 from non-U.S. persons.",
+        description: "Declare foreign gifts or inheritances over $100,000 received in the tax year.",
         deadline: "April 15",
         deadlineCategory: "due-with-return",
         penaltyInfo: "25% of the gift amount for failure to report.",
