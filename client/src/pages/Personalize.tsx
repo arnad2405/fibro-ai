@@ -12,7 +12,6 @@ import {
   getProgressPercent,
   getDynamicQuestion,
   sectionLabels,
-  sectionDescriptions,
   type QuestionDef,
   type SectionId,
 } from "@/lib/questionnaireEngine";
@@ -30,9 +29,6 @@ export default function Personalize() {
   const [started, setStarted] = useState(false);
   const [answers, setAnswers] = useState<QuestionnaireAnswers>({});
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [showSectionIntro, setShowSectionIntro] = useState(false);
-  const [introSection, setIntroSection] = useState<SectionId | null>(null);
-  const [prevSection, setPrevSection] = useState<SectionId | null>(null);
   const [questionHistory, setQuestionHistory] = useState<string[]>([]);
   const [reviewingIndex, setReviewingIndex] = useState<number | null>(null);
 
@@ -115,28 +111,11 @@ export default function Personalize() {
         return;
       }
 
-      if (currentQuestion && nextQ.section !== currentQuestion.section) {
-        setIntroSection(nextQ.section);
-        setShowSectionIntro(true);
-        setPrevSection(currentQuestion.section);
-      }
-
       setIsTransitioning(false);
     }, 200);
   }, [answers, countries, currentQuestion, reviewingIndex, questionHistory, setPersonalization, setIsPersonalized, trackEvent, navigate]);
 
-  const dismissSectionIntro = useCallback(() => {
-    setShowSectionIntro(false);
-    setIntroSection(null);
-  }, []);
-
   const handleBack = useCallback(() => {
-    if (showSectionIntro) {
-      setShowSectionIntro(false);
-      setIntroSection(null);
-      return;
-    }
-
     if (reviewingIndex !== null) {
       if (reviewingIndex > 0) {
         setIsTransitioning(true);
@@ -164,18 +143,8 @@ export default function Personalize() {
       setReviewingIndex(questionHistory.length - 1);
       setIsTransitioning(false);
     }, 200);
-  }, [showSectionIntro, questionHistory, reviewingIndex]);
+  }, [questionHistory, reviewingIndex]);
 
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Enter" && showSectionIntro) {
-        dismissSectionIntro();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [showSectionIntro, dismissSectionIntro]);
 
   if (!started) {
     return (
@@ -276,7 +245,7 @@ export default function Personalize() {
       <div className="max-w-3xl mx-auto w-full px-6 pt-3 pb-1">
         <div className="flex items-center gap-1">
           {(["A", "B", "C", "D"] as SectionId[]).map((s, i) => {
-            const currentSec = displayQuestion?.section ?? introSection ?? "A";
+            const currentSec = displayQuestion?.section ?? "A";
             const isPast = s < currentSec;
             const isCurrent = s === currentSec;
             return (
@@ -289,31 +258,7 @@ export default function Personalize() {
       <main className="flex-1 flex items-center justify-center px-6">
         <div className={`w-full max-w-xl mx-auto transition-opacity duration-200 ${isTransitioning ? "opacity-0" : "opacity-100"}`}>
 
-          {showSectionIntro && introSection && (
-            <div className="text-center space-y-6" data-testid={`section-intro-${introSection}`}>
-              <div className="w-14 h-14 rounded-2xl bg-teal-500/10 flex items-center justify-center mx-auto">
-                <Shield className="h-7 w-7 text-teal-500" />
-              </div>
-              <div>
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-foreground mb-3">
-                  {sectionLabels[introSection]}
-                </h2>
-                <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-                  {sectionDescriptions[introSection]}
-                </p>
-              </div>
-              <button
-                onClick={dismissSectionIntro}
-                className="bg-teal-500 hover:bg-teal-400 text-white rounded-xl px-8 py-3 transition-colors font-semibold flex items-center justify-center gap-2 mx-auto"
-                data-testid="button-continue-section"
-              >
-                Continue
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-
-          {!showSectionIntro && displayQuestion && (
+          {displayQuestion && (
             <div className="space-y-6" data-testid={`question-${displayQuestion.id}`}>
               <div>
                 <div className="flex items-center gap-2 mb-2">
