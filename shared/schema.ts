@@ -42,6 +42,7 @@ export interface QuestionnaireAnswers {
   foreignAccountsExceed10k?: boolean;
   foreignAssetsAboveFATCA?: boolean;
   hasNonUSMutualFunds?: boolean;
+  pficAboveThreshold?: boolean;
   hasHomeCountryRetirement?: boolean;
   ownsForeignEntity?: boolean;
   isBeneficiaryForeignTrust?: boolean;

@@ -82,6 +82,13 @@ export const allQuestions: QuestionDef[] = [
     answerType: "yes-no",
   },
   {
+    id: "pficAboveThreshold",
+    section: "C",
+    questionText: "Are your total non-U.S. fund holdings worth more than $25,000?",
+    contextLine: "The IRS de minimis exception exempts holdings under $25,000 (or $50,000 if married filing jointly) from PFIC reporting, provided no distributions were received and no shares were sold during the year.",
+    answerType: "yes-no",
+  },
+  {
     id: "hasHomeCountryRetirement",
     section: "C",
     questionText: "Do you have a retirement, pension, or provident fund account outside the U.S.?",
@@ -121,6 +128,15 @@ export function getFATCAThreshold(filingStatus?: string): { endOfYear: string; a
 }
 
 export function getDynamicQuestion(question: QuestionDef, answers: QuestionnaireAnswers): QuestionDef {
+  if (question.id === "pficAboveThreshold" && answers.filingStatus) {
+    const isMFJ = answers.filingStatus === "Married Filing Jointly";
+    const threshold = isMFJ ? "$50,000" : "$25,000";
+    return {
+      ...question,
+      questionText: `Are your total non-U.S. fund holdings worth more than ${threshold}?`,
+      contextLine: `The IRS de minimis exception exempts holdings under ${threshold} from PFIC reporting, provided no distributions were received and no shares were sold during the year.`,
+    };
+  }
   if (question.id === "foreignAssetsAboveFATCA" && answers.filingStatus) {
     const t = getFATCAThreshold(answers.filingStatus);
     const isMFJ = answers.filingStatus === "Married Filing Jointly";
@@ -180,6 +196,10 @@ export function getNextQuestion(
 
   if (!answered.has("hasNonUSMutualFunds")) return questionMap.get("hasNonUSMutualFunds")!;
 
+  if (answers.hasNonUSMutualFunds === true && !answered.has("pficAboveThreshold")) {
+    return questionMap.get("pficAboveThreshold")!;
+  }
+
   if (!answered.has("hasHomeCountryRetirement")) return questionMap.get("hasHomeCountryRetirement")!;
 
   if (!answered.has("ownsForeignEntity")) return questionMap.get("ownsForeignEntity")!;
@@ -208,8 +228,10 @@ export function getProgressPercent(answers: QuestionnaireAnswers, selectedCountr
     const hasTreatyCountry = selectedCountries.some(c => usTreatyCountries.has(c));
     totalQuestions = skipYears ? 2 : (hasTreatyCountry ? 4 : 3);
   } else {
-    const base = skipYears ? 10 : 11;
-    totalQuestions = answers.hasForeignAccounts === false ? base - 1 : base;
+    let base = skipYears ? 10 : 11;
+    if (answers.hasNonUSMutualFunds === true) base += 1;
+    if (answers.hasForeignAccounts === false) base -= 1;
+    totalQuestions = base;
   }
 
   const count = Object.keys(answers).filter(k => answers[k as keyof QuestionnaireAnswers] !== undefined).length;
@@ -315,7 +337,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     });
   }
 
-  if (answers.hasNonUSMutualFunds === true && isResident) {
+  if (answers.hasNonUSMutualFunds === true && answers.pficAboveThreshold === true && isResident) {
     forms.push({
       formNumber: "Form 8621",
       formName: "PFIC — Passive Foreign Investment Company",
@@ -355,22 +377,12 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
 
   if (answers.isBeneficiaryForeignTrust === true && isResident) {
     forms.push({
-      formNumber: "Form 3520-A",
-      formName: "Annual Information Return of Foreign Trust with a U.S. Owner",
-      description: "Filed by the foreign trust — your responsibility to ensure it's submitted.",
-      deadline: "March 15",
-      deadlineCategory: "action-now",
-      penaltyInfo: "$10,000 or 5% of the trust's U.S.-owned value.",
-
-    });
-    forms.push({
       formNumber: "Form 3520",
       formName: "Annual Return — Transactions with Foreign Trusts",
-      description: "Report distributions and transactions with your foreign trust.",
+      description: "Report distributions received from your foreign trust.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "35% of trust distributions for failure to report.",
-
     });
   }
 
