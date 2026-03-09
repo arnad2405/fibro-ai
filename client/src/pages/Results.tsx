@@ -367,7 +367,7 @@ export default function Results() {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
                                   <span className="text-sm sm:text-base font-bold text-foreground">{form.formNumber}</span>
-                                  {isFbar && (
+                                  {isFbar ? (
                                     <Button
                                       size="sm"
                                       className="ml-auto bg-teal-500 text-white text-xs sm:text-sm"
@@ -381,6 +381,10 @@ export default function Results() {
                                       <PenLine className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 sm:mr-1.5" />
                                       Fill Now
                                     </Button>
+                                  ) : (
+                                    <span className="ml-auto text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border whitespace-nowrap" data-testid={`badge-prefill-${form.formNumber.replace(/\s+/g, "-")}`}>
+                                      Pre-fill coming soon
+                                    </span>
                                   )}
                                 </div>
                                 <h3 className="text-sm sm:text-base font-semibold text-foreground mb-1">{form.formName}</h3>
