@@ -105,7 +105,7 @@ export const allQuestions: QuestionDef[] = [
   {
     id: "receivedLargeGiftFromNonUS",
     section: "D",
-    questionText: "Did you receive a gift or inheritance over $100,000 from a foreign national, foreign estate, or foreign entity during the tax year?",
+    questionText: "Did you receive a gift or inheritance over $100,000 from a foreign national, estate, or entity during the tax year?",
     contextLine: "Includes money or assets received from non-U.S. family members living abroad, or from a foreign estate. The amount is not taxed, but it must be reported to the IRS.",
     answerType: "yes-no",
   },
