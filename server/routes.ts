@@ -330,7 +330,7 @@ HARD LIMITS
       ];
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-4o",
+        model: "gpt-4o-mini",
         messages: chatMessages,
         max_tokens: 1500,
       });
