@@ -221,7 +221,7 @@ export function TaxCopilot({ countries, useCase, results, personalization }: Tax
 
   const renderCopilotContent = (isMobile: boolean = false) => (
     <>
-      <div className="flex items-center gap-3 px-5 py-[2px] sm:py-1 border-b border-border bg-gradient-to-r from-teal-600 to-teal-500">
+      <div className="flex items-center gap-3 px-5 py-[2px] sm:py-1 border-b border-border bg-gradient-to-r from-teal-600 to-teal-500 pt-[10px] pb-[10px]">
         <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
           <Sparkles className="h-4 w-4 text-white" />
         </div>
