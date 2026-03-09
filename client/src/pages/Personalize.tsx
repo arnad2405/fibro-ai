@@ -35,32 +35,9 @@ export default function Personalize() {
   useEffect(() => {
     if (!session?.selectedCountries?.length) {
       navigate("/countries");
-      return;
     }
     trackEvent("page_view", { page: "personalize" }, "/personalize");
-
-    const saved = session.personalization as QuestionnaireAnswers | undefined;
-    if (saved && Object.keys(saved).length > 0) {
-      const countries = session.selectedCountries || [];
-      const history: string[] = [];
-      let simulated: QuestionnaireAnswers = {};
-      let next = getNextQuestion(simulated, countries);
-      while (next) {
-        const qId = next.id as keyof QuestionnaireAnswers;
-        if ((saved as any)[qId] !== undefined) {
-          (simulated as any)[qId] = (saved as any)[qId];
-          history.push(qId);
-          next = getNextQuestion(simulated, countries);
-        } else {
-          break;
-        }
-      }
-      setAnswers(saved);
-      setQuestionHistory(history);
-      setStarted(true);
-      setReviewingIndex(history.length > 0 ? history.length - 1 : null);
-    }
-  }, []);
+  }, [session, navigate, trackEvent]);
 
   const countries = session?.selectedCountries || [];
 
@@ -147,16 +124,11 @@ export default function Personalize() {
           setIsTransitioning(false);
         }, 200);
       } else {
-        const allAnswered = getNextQuestion(answers, countries) === null;
-        if (allAnswered) {
-          navigate("/results");
-        } else {
-          setIsTransitioning(true);
-          setTimeout(() => {
-            setReviewingIndex(null);
-            setIsTransitioning(false);
-          }, 200);
-        }
+        setIsTransitioning(true);
+        setTimeout(() => {
+          setReviewingIndex(null);
+          setIsTransitioning(false);
+        }, 200);
       }
       return;
     }
@@ -171,7 +143,7 @@ export default function Personalize() {
       setReviewingIndex(questionHistory.length - 1);
       setIsTransitioning(false);
     }, 200);
-  }, [answers, countries, questionHistory, reviewingIndex, navigate]);
+  }, [questionHistory, reviewingIndex]);
 
 
   if (!started) {
