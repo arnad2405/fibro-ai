@@ -85,7 +85,7 @@ export const allQuestions: QuestionDef[] = [
     id: "hasHomeCountryRetirement",
     section: "C",
     questionText: "Do you have a retirement, pension, or provident fund account outside the U.S.?",
-    contextLine: "Examples: India (EPF, PPF, NPS), UK (SIPP, workplace pension), Canada (RRSP, RRIF), Australia (Superannuation), Germany (Rentenversicherung). Answer Yes if the account is held at a foreign institution.",
+    contextLine: "Examples: India (EPF, PPF, NPS), UK (SIPP, workplace pension), Canada (RRSP, RRIF), Australia (Superannuation), Germany (Rentenversicherung).",
     answerType: "yes-no",
   },
   {
