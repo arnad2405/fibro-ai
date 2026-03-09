@@ -77,7 +77,7 @@ export const allQuestions: QuestionDef[] = [
   {
     id: "hasNonUSMutualFunds",
     section: "C",
-    questionText: "Do you hold any mutual funds or ETFs that you purchased through a bank or broker outside the U.S.?",
+    questionText: "Do you hold any mutual funds or ETFs that you purchased outside the U.S.?",
     contextLine: "Examples: Indian mutual funds (SBI, HDFC, ICICI), Singapore unit trusts, UK OEICs, or Irish-domiciled ETFs. Does not include Vanguard or Fidelity funds held in a U.S. brokerage account.",
     answerType: "yes-no",
   },
