@@ -92,7 +92,7 @@ export const allQuestions: QuestionDef[] = [
     id: "ownsForeignEntity",
     section: "D",
     questionText: "Do you own 10%+ of a corporation, LLC, or partnership that is incorporated or registered outside the U.S.?",
-    contextLine: "This includes family businesses, startups, or any company registered outside the U.S. where you hold at least a 10% ownership stake — directly or indirectly.",
+    contextLine: "This includes family businesses, startups, or any company registered outside the U.S. where you hold at least a 10% stake, directly or indirectly.",
     answerType: "yes-no",
   },
   {
