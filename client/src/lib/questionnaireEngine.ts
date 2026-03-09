@@ -57,7 +57,7 @@ export const allQuestions: QuestionDef[] = [
     id: "hasForeignAccounts",
     section: "B",
     questionText: "Do you have any bank, brokerage, or retirement accounts held at a financial institution outside the U.S.?",
-    contextLine: "Include savings accounts, fixed deposits, NRE/NRO accounts, brokerage accounts, or any account where the bank or institution is based outside the U.S.",
+    contextLine: "Include savings accounts, fixed deposits, NRE/NRO accounts, brokerage accounts, or any account outside the U.S.",
     answerType: "yes-no",
   },
   {
