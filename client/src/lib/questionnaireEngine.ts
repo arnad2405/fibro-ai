@@ -295,7 +295,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "FinCEN 114",
       formName: "FBAR — Report of Foreign Bank Accounts",
-      description: "Report foreign accounts over $10,000 combined. Filed with FinCEN — not the IRS.",
+      description: "Report foreign accounts over $10,000 combined.",
       deadline: "April 15 (auto-extends to October 15)",
       deadlineCategory: "extended-deadline",
       penaltyInfo: "Up to $10,000 per violation; $100,000+ if willful.",
@@ -319,7 +319,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 8621",
       formName: "PFIC — Passive Foreign Investment Company",
-      description: "Report each non-U.S. fund or ETF separately. One form per holding — the most complex international form.",
+      description: "Report each non-U.S. fund or ETF. One form per holding.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "Punitive tax rates on all distributions plus interest.",
@@ -345,7 +345,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 5471",
       formName: "Information Return — U.S. Persons with Foreign Corporations",
-      description: "Report your 10%+ ownership in a foreign corporation. One of the most complex international returns.",
+      description: "Report your 10%+ ownership in a foreign corporation.",
       deadline: "April 15",
       deadlineCategory: "due-with-return",
       penaltyInfo: "$10,000 per form per year of non-filing.",
@@ -357,7 +357,7 @@ export function computeResults(answers: QuestionnaireAnswers, selectedCountries:
     forms.push({
       formNumber: "Form 3520-A",
       formName: "Annual Information Return of Foreign Trust with a U.S. Owner",
-      description: "Report filed by the trust — but ensuring it's submitted on time is your responsibility.",
+      description: "Filed by the foreign trust — your responsibility to ensure it's submitted.",
       deadline: "March 15",
       deadlineCategory: "action-now",
       penaltyInfo: "$10,000 or 5% of the trust's U.S.-owned value.",
