@@ -314,7 +314,7 @@ export function determineTaxResidency(answers: QuestionnaireAnswers): { label: s
   if (visa === "Student visa (F-1 / OPT)") {
     // F-1/OPT holders are exempt individuals for 5 years — NRA until year 5
     const years = answers.yearsOnWorkVisa;
-    if (years === "5-10 years" || years === "10+ years") {
+    if (years === "5+ years") {
       return { label: "Resident Alien", form: "1040", isResident: true };
     }
     if (isMFJ) {
@@ -325,7 +325,7 @@ export function determineTaxResidency(answers: QuestionnaireAnswers): { label: s
   if (visa === "Exchange visitor (J-1)") {
     // J-1 holders are exempt individuals for only 2 years — NRA for 1-2 years, RA from year 3+
     const years = answers.yearsOnWorkVisa;
-    if (years === "3-5 years" || years === "5-10 years" || years === "10+ years") {
+    if (years === "3-5 years" || years === "5+ years") {
       return { label: "Resident Alien", form: "1040", isResident: true };
     }
     if (isMFJ) {

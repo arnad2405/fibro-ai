@@ -21,8 +21,7 @@ export const yearsOnWorkVisaOptions = [
   "Less than 1 year",
   "1-2 years",
   "3-5 years",
-  "5-10 years",
-  "10+ years"
+  "5+ years",
 ] as const;
 export type YearsOnWorkVisa = typeof yearsOnWorkVisaOptions[number];
 
