@@ -29,7 +29,6 @@ export default function Countries() {
   const [selectedPrimary, setSelectedPrimary] = useState<string[]>([]);
   const [showOther, setShowOther] = useState(false);
   const [selectedOther, setSelectedOther] = useState<CountryOption[]>([]);
-  const [noneSelected, setNoneSelected] = useState(false);
 
   useEffect(() => {
     trackEvent("page_view", { page: "countries" }, "/countries");
@@ -39,10 +38,9 @@ export default function Countries() {
     .filter(c => !primaryCountries.some(pc => pc.name === c.name))
     .map(c => ({ value: c.name, label: c.name }));
 
-  const hasSelection = selectedPrimary.length > 0 || selectedOther.length > 0 || noneSelected;
+  const hasSelection = selectedPrimary.length > 0 || selectedOther.length > 0;
 
   const handlePrimaryToggle = (country: string) => {
-    setNoneSelected(false);
     setSelectedPrimary(prev => 
       prev.includes(country) 
         ? prev.filter(c => c !== country)
@@ -51,24 +49,14 @@ export default function Countries() {
   };
 
   const handleOtherToggle = () => {
-    setNoneSelected(false);
     setShowOther(!showOther);
     if (showOther) {
       setSelectedOther([]);
     }
   };
 
-  const handleNoneToggle = () => {
-    if (!noneSelected) {
-      setSelectedPrimary([]);
-      setShowOther(false);
-      setSelectedOther([]);
-    }
-    setNoneSelected(!noneSelected);
-  };
-
   const handleContinue = () => {
-    const countries = noneSelected ? [] : [
+    const countries = [
       ...selectedPrimary,
       ...selectedOther.map(o => o.value),
     ];
@@ -258,31 +246,6 @@ export default function Countries() {
             </div>
           )}
 
-          <Card
-            className={`cursor-pointer border-2 shadow-md hover-elevate ${
-              noneSelected 
-                ? "border-teal-500 bg-teal-50 dark:bg-teal-950/30" 
-                : "border-transparent"
-            }`}
-            onClick={handleNoneToggle}
-            data-testid="card-country-none"
-          >
-            <CardContent className="p-3.5 sm:p-5 flex items-center gap-3 sm:gap-4">
-              <div 
-                className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full border-2 flex items-center justify-center transition-colors ${
-                  noneSelected 
-                    ? "bg-teal-500 border-teal-500" 
-                    : "border-white/20 bg-slate-800/60"
-                }`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                {noneSelected && <CheckCircle2 className="h-4 w-4 sm:h-5 sm:w-5 text-white" />}
-              </div>
-              <Label className="text-base sm:text-lg font-medium cursor-pointer text-muted-foreground">
-                None of these — I only have U.S. assets
-              </Label>
-            </CardContent>
-          </Card>
         </div>
 
         <div className="sticky bottom-0 bg-slate-900 dark:bg-slate-950 pt-3 pb-4 sm:pt-4 sm:pb-6 border-t border-white/[0.06] -mx-4 px-4 sm:-mx-6 sm:px-6">
