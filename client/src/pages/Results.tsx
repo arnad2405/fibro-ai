@@ -153,7 +153,7 @@ export default function Results() {
   const [showFbarFillModal, setShowFbarFillModal] = useState(false);
   const [verifiedResults, setVerifiedResults] = useState<QuestionnaireResults | null>(null);
   const [verificationMeta, setVerificationMeta] = useState<{ confirmed: boolean; reasoning: string } | null>(null);
-  const [minLoadingDone, setMinLoadingDone] = useState(false);
+  const [minLoadingDone, setMinLoadingDone] = useState(!VERIFICATION_ENABLED);
   const hasTriggeredVerification = useRef(false);
   const { toast } = useToast();
 
@@ -208,10 +208,10 @@ export default function Results() {
       hasTriggeredVerification.current = true;
       if (VERIFICATION_ENABLED) {
         verifyMutation.mutate({ countries, answers: personalization, initialResults: results });
+        setTimeout(() => setMinLoadingDone(true), 5000);
       }
-      setTimeout(() => setMinLoadingDone(true), 5000);
     }
-  }, []);
+  }, [isPersonalized]);
 
   const activeResults = verifiedResults ?? results;
 
