@@ -2,7 +2,7 @@
 
 > **Live Product:** [fibro-ai.com](https://fibro-ai.com) | **Repo:** [github.com/arnad2405/fibro-ai](https://github.com/arnad2405/fibro-ai)
 
----
+-
 
 ## Table of Contents
 
