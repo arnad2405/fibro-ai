@@ -392,7 +392,7 @@ The 98-test suite exists specifically to catch cases where AI-assisted implement
 
 **Arnab Dutta** — Built everything in this repo. Designed the decision engine, FBAR pre-fill pipeline, AI Tax Copilot integration, and full-stack architecture. Ran 40+ customer discovery interviews.
 
-**Xaviera Ho** — Friend and collaborator whose firsthand experience navigating H-1B cross-border taxes was the original inspiration for Fibro AI. Contributed to product strategy, user research, and design direction. This codebase is Arnab's individual CS 153 submission.
+**Xaviera Ho** — Friend and collaborator whose firsthand experience navigating H-1B cross-border taxes was the original inspiration for Fibro AI. Contributed to product strategy, user research, and design direction. 
 
 **Libraries used:**
 - [shadcn/ui](https://ui.shadcn.com/) — Component library (MIT)
